@@ -1,0 +1,236 @@
+{
+  "open": {
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event"
+      }
+    ]
+  },
+  "close": {
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event"
+      }
+    ]
+  },
+  "page": {
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event"
+      }
+    ]
+  },
+  "study": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "ink": {
+    "sounds": [
+      {
+        "name": "minecraft:item.brush.brushing.generic",
+        "type": "event"
+      }
+    ]
+  },
+  "miss": {
+    "sounds": [
+      {
+        "name": "minecraft:block.sand.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "success": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "discovery": {
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event"
+      }
+    ]
+  },
+  "prepare": {
+    "sounds": [
+      "nymora_runas:permanence/prepare"
+    ]
+  },
+  "touch": {
+    "sounds": [
+      "nymora_runas:permanence/touch"
+    ]
+  },
+  "form": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "resonance": {
+    "sounds": [
+      "nymora_runas:ritual/resonance"
+    ]
+  },
+  "spirit": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.allay.ambient_without_item",
+        "type": "event"
+      }
+    ]
+  },
+  "impact": {
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.charge",
+        "type": "event"
+      }
+    ]
+  },
+  "ascend": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event"
+      }
+    ]
+  },
+  "arrive": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "dawn": {
+    "sounds": [
+      "nymora_runas:travel/dawn"
+    ]
+  },
+  "thread": {
+    "sounds": [
+      "nymora_runas:travel/thread"
+    ]
+  },
+  "answer": {
+    "sounds": [
+      "nymora_runas:travel/answer"
+    ]
+  },
+  "rise": {
+    "sounds": [
+      "nymora_runas:travel/rise"
+    ]
+  },
+  "release": {
+    "sounds": [
+      "nymora_runas:travel/release"
+    ]
+  },
+  "home": {
+    "sounds": [
+      "nymora_runas:travel/home"
+    ]
+  },
+  "stroke": {
+    "sounds": [
+      "nymora_runas:permanence/stroke"
+    ]
+  },
+  "seal": {
+    "sounds": [
+      "nymora_runas:permanence/seal"
+    ]
+  },
+  "ink_end": {
+    "sounds": [
+      "nymora_runas:permanence/finish"
+    ]
+  },
+  "heartbeat": {
+    "sounds": [
+      "nymora_runas:ritual/heartbeat"
+    ]
+  },
+  "gather": {
+    "sounds": [
+      "nymora_runas:ritual/gather"
+    ]
+  },
+  "cross": {
+    "sounds": [
+      "nymora_runas:ritual/cross"
+    ]
+  },
+  "settle": {
+    "sounds": [
+      "nymora_runas:ritual/settle"
+    ]
+  },
+  "fracture": {
+    "sounds": [
+      "nymora_runas:ritual/fracture"
+    ]
+  },
+  "shift": {
+    "sounds": [
+      "nymora_runas:ritual/shift"
+    ]
+  },
+  "snap": {
+    "sounds": [
+      "nymora_runas:ritual/snap"
+    ]
+  },
+  "collapse": {
+    "sounds": [
+      "nymora_runas:ritual/collapse"
+    ]
+  },
+  "activate": {
+    "sounds": [
+      "nymora_runas:permanence/activate"
+    ]
+  },
+  "absorb": {
+    "sounds": [
+      "nymora_runas:permanence/absorb"
+    ]
+  },
+  "search": {
+    "sounds": [
+      "nymora_runas:permanence/search"
+    ]
+  },
+  "absorb_short": {
+    "sounds": [
+      "nymora_runas:permanence/absorb_short"
+    ]
+  },
+  "search_short": {
+    "sounds": [
+      "nymora_runas:permanence/search_short"
+    ]
+  },
+  "core": {
+    "sounds": [
+      "nymora_runas:permanence/core"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.80'
+}
+group = 'br.com.nymora'
+version = '0.6.0'
+base { archivesName = 'nymora-runas' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+dependencies { compileOnly fileTree(dir: '../mods', include: ['photon-*.jar','ldlib2-*.jar']) }
+neoForge {
+    version = '21.1.266'
+    runs {
+        client { client() }
+        server {
+            server()
+            // Keep client-only launch services (Sodium, Iris) out of the dedicated server.
+            gameDirectory = project.layout.projectDirectory.dir('run-server-check')
+            programArgument '--nogui'
+        }
+    }
+    mods { nymora_runas { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('testRitual', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.runas.RitualRulesTest'
+}
+check.dependsOn testRitual
+
+// ModDev writes absolute paths. Regenerate them when switching between IDE and CLI caches.
+def launchCache = gradle.gradleUserHomeDir.absolutePath
+tasks.matching { it.name in ['prepareClientRun', 'prepareServerRun',
+                             'writeClientLegacyClasspath', 'writeServerLegacyClasspath'] }.configureEach {
+    inputs.property('nymoraLaunchCache', launchCache)
+}
+// IntelliJ delegates both generated Application configurations to this JavaExec task.
+tasks.withType(JavaExec).configureEach {
+    if (name.startsWith('net.neoforged.devlaunch.Main.main')) {
+        dependsOn 'prepareClientRun', 'prepareServerRun'
+    }
+}
+
+// Retain the v0.1 art in the source tree for comparison only.
+tasks.named('processResources') {
+    exclude 'assets/nymora_runas/textures/gui/rope*.png', 'assets/nymora_runas/textures/gui/empty.png',
+            'assets/nymora_runas/textures/gui/disabled.png', 'assets/nymora_runas/textures/gui/paper.png',
+            'assets/nymora_runas/textures/ritual/palette.png', 'assets/nymora_runas/textures/ritual/ivory.png',
+            'assets/nymora_runas/textures/ritual/fox.png',
+            'assets/nymora_runas/textures/ritual/base.png',
+            'assets/nymora_runas/textures/ritual/seal.png',
+            'assets/nymora_runas/textures/ritual/arc_*.png',
+            'assets/nymora_runas/textures/ritual/red_arc_*.png',
+            'assets/nymora_runas/textures/ritual/circle_base.png',
+            'assets/nymora_runas/textures/ritual/circle_core.png',
+            'assets/nymora_runas/textures/ritual/circle_inner_runes.png',
+            'assets/nymora_runas/textures/ritual/circle_outer_runes.png',
+            'assets/nymora_runas/textures/ritual/red_circle_base.png',
+            'assets/nymora_runas/textures/ritual/word_*.png'
+}
+

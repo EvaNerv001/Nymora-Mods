@@ -1,0 +1,9 @@
+{
+  "item.nymora_runas.cinzel": "Pincel Rúnico",
+  "item.nymora_runas.vinculo": "Bússola Rúnica",
+  "block.nymora_runas.ritual": "Círculo Rúnico",
+  "item.nymora_runas.grimorio": "Grimório de Nymora",
+  "death.attack.nymora_runas.veils": "%1$s foi desfeito, mas jamais reconstruído.",
+  "item.nymora_runas.permanence_necklace": "Colar da Permanência",
+  "tooltip.nymora_runas.permanence": "A memória da forma, preservada entre mundos."
+}

@@ -1,0 +1,9 @@
+{
+  "nymora_events.configuration.detail": "Detalhe das partículas",
+  "nymora_events.configuration.groundMist": "Bruma em partículas",
+  "nymora_events.configuration.ash": "Cinzas",
+  "nymora_events.configuration.spores": "Esporos",
+  "nymora_events.configuration.mistScale": "Densidade da névoa",
+  "nymora_events.configuration.ambientSound": "Sons ambientais",
+  "nymora_events.configuration.ambientVolume": "Volume ambiental"
+}

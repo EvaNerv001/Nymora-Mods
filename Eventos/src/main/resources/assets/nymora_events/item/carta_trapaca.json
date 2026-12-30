@@ -1,0 +1,79 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "front": "nymora_events:item/carta_trapaca",
+    "back": "nymora_events:item/carta_verso",
+    "edge": "nymora_events:item/carta_borda",
+    "particle": "nymora_events:item/carta_borda"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0.5,
+        7.8
+      ],
+      "to": [
+        13,
+        15.5,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

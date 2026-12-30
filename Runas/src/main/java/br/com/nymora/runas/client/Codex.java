@@ -1,0 +1,580 @@
+package br.com.nymora.runas.client;
+
+import br.com.nymora.runas.*;
+import com.google.gson.Gson;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.*;
+
+final class Codex extends Screen {
+    record Lesson(String name,String functionName,String meaning,String note,String task){}
+    record Page(String chapter,String title,String left,String right,Integer rune,String mode){}
+    record Manuscript(Lesson[] lessons,List<Page> pages){}
+    private final Manuscript book;
+    private final List<Page> pages=new ArrayList<>();
+    private final List<Integer> chapters=new ArrayList<>();
+    private Study.Journal journal;
+    private static final ResourceLocation PANEL=gui("folio"),COVER=gui("cover"),TAB=gui("ribbon"),MAP=Runas.id("textures/codex/ink/v5.png");
+    private static final ResourceLocation[] INK=new ResourceLocation[6],LIT=new ResourceLocation[6];
+    static {for(int i=0;i<6;i++){INK[i]=Runas.id("textures/codex/ink/r"+i+".png");LIT[i]=Runas.id("textures/codex/ink/l"+i+".png");}}
+    private static ResourceLocation gui(String id){return Runas.id("textures/gui/"+id+".png");}
+    static final int BROWN=0xff39291e,RED=0xff8d3025,GOLD=0xffffcf68,FAINT=0xffa67850;
+    private static final int[] ORDER={4,1,5,0,3,2};
+    private final List<Integer> slots=new ArrayList<>();
+    private int index,offset,hoverX,hoverY,dir,selected=-1;
+    private long opened=System.nanoTime(),turned,started=opened,discovery,miss,offPath,scratch;
+    private float typeScale,scale,ox,oy;
+    private boolean assist;
+    private String note="";
+    private Script.Result simulation;
+    private Penmanship.Trace trace,failed;
+    private long inked;
+    private int errorX,errorY;
+    private static final ResourceLocation[] GUIDE=new ResourceLocation[7];
+    static {for(int i=0;i<7;i++)GUIDE[i]=Runas.id("textures/codex/ink/guide"+i+".png");}
+    private float practiceScale(){return switch(symbol()){case 0->1.25f;case 3,4->1.125f;default->1f;};}
+    private Codex(Study.Journal state,Manuscript data){
+        super(Component.literal("Grimório de Nymora"));journal=state;book=data;
+    }
+    static void receive(Study.Journal state){
+        var mc=Minecraft.getInstance();
+        if(state.open()){
+            try(var reader=mc.getResourceManager().openAsReader(Runas.id("manuscrito.json"))){
+                Manuscript data=new Gson().fromJson(reader,Manuscript.class);
+                if(data.lessons.length!=6||data.pages.isEmpty())throw new IllegalArgumentException();
+                var c=new Codex(state,GrimoireLore.apply(data));mc.setScreen(c);c.sound(Chime.OPEN);
+            }catch(Exception ex){if(mc.player!=null)mc.player.displayClientMessage(Component.literal("Falha no Grimório. Confira os TXT e manuscrito.json."),true);}
+        }else if(mc.screen instanceof Codex c){
+            var before=c.journal;
+            c.journal=state;c.note=state.note();
+            if(before.rune()>=0&&state.rune()<0||!before.found()&&state.found()){
+                c.discovery=System.nanoTime();c.sound(Chime.DISCOVERY);
+            }else if(state.stroke()>before.stroke()||state.progress()>before.progress())c.sound(Chime.SUCCESS);
+        }
+    }
+    protected void init(){
+        float pixel=(float)minecraft.getWindow().getGuiScale();
+        float target=Math.min(width*.88f/420,height*.97f/260)*pixel;
+        scale=(target>=1?(Math.floor(target)/target<.83?target:(int)target):target)/pixel;
+        ox=(width-420*scale)/2;oy=(height-260*scale)/2;
+        trace=failed=null;offPath=0;
+        float previous=typeScale;
+        float pixels=scale*pixel;
+        typeScale=Math.clamp(Math.round(pixels*.93f)/pixels,.89f,1f);
+        if(previous==typeScale&&!pages.isEmpty())return;
+        int chapterIndex=0,within=index;
+        for(int i=0;i<chapters.size();i++)if(index>=chapters.get(i)){chapterIndex=i;within=index-chapters.get(i);}
+        pages.clear();chapters.clear();
+        String chapter="";
+        for(Page p:book.pages){
+            if("fragment".equals(p.mode)){pages.add(p);continue;}
+            if(!chapter.equals(p.chapter)){chapters.add(pages.size());chapter=p.chapter;}
+            if("txt".equals(p.mode)){
+                List<String> leaves=br.com.nymora.runas.Folio.paginate(p.left,body->
+                    font.getSplitter().splitLines(body,measure(150),net.minecraft.network.chat.Style.EMPTY)
+                        .stream().map(net.minecraft.network.chat.FormattedText::getString).toList());
+                for(int a=0;a<leaves.size();a+=2)
+                    pages.add(new Page(p.chapter,p.title,leaves.get(a),a+1<leaves.size()?leaves.get(a+1):"",null,"txt"));
+                continue;
+            }
+            if(p.rune!=null||p.mode!=null&&!"read".equals(p.mode)){pages.add(p);continue;}
+            var l=font.getSplitter().splitLines(p.left,measure(152),net.minecraft.network.chat.Style.EMPTY);
+            var r=font.getSplitter().splitLines(p.right,measure(152),net.minecraft.network.chat.Style.EMPTY);
+            for(int i=0;i<Math.max(1,Math.max(l.size(),r.size()));i+=10){
+                pages.add(new Page(p.chapter,p.title,join(l,i),join(r,i),null,p.mode));
+            }
+        }
+        if(index>0)index=Math.min(pages.size()-1,chapters.get(chapterIndex)+within);
+    }
+    private String join(List<net.minecraft.network.chat.FormattedText> lines,int i){
+        return lines.stream().skip(i).limit(10).map(net.minecraft.network.chat.FormattedText::getString).collect(java.util.stream.Collectors.joining("\n"));
+    }
+    public boolean isPauseScreen(){return false;}
+    private Page page(){return pages.get(index);}
+    private void send(int kind,int... values){PacketDistributor.sendToServer(new Study.Action(kind,values));}
+    private void sound(Chime cue){
+        if(minecraft.player!=null)minecraft.player.playSound(cue.sound(),cue==Chime.INK?.16f:.45f,.92f+minecraft.player.getRandom().nextFloat()*.15f);
+    }
+    @Override public void removed(){
+        if(minecraft.getConnection()!=null)send(Study.END);
+        sound(Chime.CLOSE);trace=null;
+    }
+    private void go(int next){
+        if(next<0||next>=pages.size()||next==index)return;
+        if(journal.rune()>=0)send(Study.END);
+        dir=Integer.signum(next-index);index=next;turned=started=System.nanoTime();note="";simulation=null;
+        selected=-1;trace=failed=null;discovery=0;sound(Chime.PAGE);
+        if(page().rune!=null)send(Study.READ,page().rune);
+        if("record".equals(page().mode)&&journal.found())send(Study.PREPARE);
+    }
+    private void find(String mode){
+        for(int i=0;i<pages.size();i++)if(mode.equals(pages.get(i).mode)){go(i);break;}
+    }
+    private boolean hit(int x,int y,int w,int h){return hoverX>=x&&hoverX<x+w&&hoverY>=y&&hoverY<y+h;}
+    private void mouse(double x,double y){hoverX=(int)Math.round((x-ox)/scale);hoverY=(int)Math.round((y-oy)/scale);}
+    public boolean mouseScrolled(double x,double y,double dx,double dy){go(index+(dy<0?1:-1));return true;}
+    public boolean keyPressed(int k,int scan,int mods){
+        if(k==262||k==263){go(index+(k==262?1:-1));return true;}
+        return super.keyPressed(k,scan,mods);
+    }
+    private boolean known(int i){return (journal.known()&(1<<i))!=0;}
+    private long elapsed(){return minecraft.level.getGameTime()-journal.epoch();}
+    private boolean tracing(){return journal.stroke()<Penmanship.SIGNS[journal.rune()].paths().length;}
+    private int symbol(){return tracing()?journal.rune():6;}
+    private void play(int... args){
+        int[] values=new int[args.length+2];values[0]=journal.token();values[1]=journal.stroke();
+        System.arraycopy(args,0,values,2,args.length);send(Study.PLAY,values);
+    }
+    private void cancelInk(){
+        if(trace!=null){failed=trace;miss=System.nanoTime();trace=null;sound(Chime.MISS);}
+    }
+    private void sample(){
+        if(trace==null)return;
+        long now=System.nanoTime();
+        float factor=practiceScale();
+        int x=64+Math.round((hoverX-313)/factor),y=64+Math.round((hoverY-130)/factor);
+        if(offPath==0&&trace.size>0&&trace.samples[trace.size-1]==Penmanship.pack(x+64,y+64))return;
+        if(offPath!=0&&now-offPath>100000000L){cancelInk();return;}
+        if(x< -16||y< -16||x>144||y>144||!trace.add(Penmanship.pack(x+64,y+64))){
+            errorX=Math.clamp(249+x,249,377);errorY=Math.clamp(66+y,66,194);
+            if(trace.size==0){cancelInk();return;}
+            if(offPath==0)offPath=now;
+            return;
+        }
+        offPath=0;
+        if(now-scratch>380000000L){sound(Chime.INK);scratch=now;}
+        if(trace.complete()){
+            inked=now;
+            int[] path=Arrays.copyOf(trace.samples,trace.size);
+            if(tracing()){
+                int[] values=new int[path.length+2];values[0]=journal.token();values[1]=journal.stroke();
+                System.arraycopy(path,0,values,2,path.length);send(Study.INK,values);
+            }else play(path);
+            trace=null;
+        }
+    }
+    public boolean mouseDragged(double x,double y,int b,double dx,double dy){
+        if(b==0&&trace!=null){mouse(x,y);sample();return true;}return false;
+    }
+    public boolean mouseReleased(double x,double y,int b){
+        if(b==0&&trace!=null){mouse(x,y);errorX=hoverX;errorY=hoverY;cancelInk();}return true;
+    }
+    @Override public void tick(){if(!minecraft.isWindowActive())cancelInk();}
+    private void exercise(int r){
+        if(tracing()||r==0){
+            trace=new Penmanship.Trace(symbol(),tracing()?journal.stroke():0,assist);
+            offPath=0;failed=null;sample();return;
+        }
+        int x=hoverX-313,y=hoverY-130;
+        switch(r){
+            case 1,5 -> {for(int i=0;i<4;i++)if(hit(299+DX[i],116+DY[i],29,29))play(i);}
+            case 2 -> {for(int i=0;i<4;i++){
+                if(hit(245,63+i*34,32,30))selected=i;
+                if(selected>=0&&hit(349,63+i*34,32,30)){play(selected,i);selected=-1;}
+            }}
+            case 3 -> {if(Math.hypot(x,y)<28)play((int)elapsed());}
+            case 4 -> {for(int i=0;i<3;i++)if(Math.abs(Math.hypot(x,y)-22-i*20)<10)play(i);}
+        }
+    }
+    public boolean mouseClicked(double x,double y,int button){
+        if(button!=0||System.nanoTime()-opened<460000000L)return false;mouse(x,y);
+        if(hit(20,218,57,22)){go(index-1);return true;}
+        if(hit(342,218,58,22)){go(index+1);return true;}
+        if(hit(28,0,19,32)){find("lab");return true;}
+        if(hit(373,0,19,32)){find("record");return true;}
+        if(hit(128,218,63,22)){go(0);return true;}
+        Page p=page();
+        if(index==0){
+            if(hit(232,20,24,23)&&offset>0){offset-=8;sound(Chime.PAGE);return true;}
+            if(hit(370,20,25,23)&&offset+8<chapters.size()){offset+=8;sound(Chime.PAGE);return true;}
+            for(int i=0;i<8&&i+offset<chapters.size();i++)if(hit(231,49+i*20,165,19)){go(chapters.get(i+offset));return true;}
+        }else if(p.rune!=null){
+            int r=p.rune;
+            if(journal.rune()==r)exercise(r);
+            else if(hit(242,174,142,22)){send(Study.OBSERVE,r,assist?1:0);sound(Chime.STUDY);started=System.nanoTime();}
+            else if(hit(241,197,144,19))assist=!assist;
+        }else if("lab".equals(p.mode)){
+            for(int i=0;i<6;i++)if(hit(30+i%3*52,103+i/3*53,48,47)&&known(ORDER[i])&&slots.size()<6){
+                slots.add(ORDER[i]);simulation=null;note="";sound(Chime.INK);
+            }
+            if(hit(232,103,76,21)&&!slots.isEmpty()){slots.remove(slots.size()-1);simulation=null;}
+            if(hit(318,103,76,21)){
+                int[] values=slots.stream().mapToInt(Integer::intValue).toArray();
+                simulation=Script.simulate(values,journal.known());started=System.nanoTime();send(Study.TRY,values);
+            }
+        }else if("record".equals(p.mode)&&journal.found()){
+            if(hit(239,165,148,21))send(Study.PREPARE);
+            if(hit(239,191,148,21))send(Study.SHARE);
+        }
+        return true;
+    }
+    private static final int[] DX={0,53,0,-53},DY={-53,0,53,0};
+    private int measure(int w){return (int)(w/typeScale);}
+    private void text(GuiGraphics g,String s,int x,int y,int color){
+        g.pose().pushPose();g.pose().translate(x,y+1,0);g.pose().scale(typeScale,typeScale,1);
+        g.drawString(font,s,0,0,color,false);g.pose().popPose();
+    }
+    private void center(GuiGraphics g,String s,int x,int y,int color){text(g,s,x-Math.round(font.width(s)*typeScale/2),y,color);}
+    private String fit(String s,int width){
+        int max=measure(width);
+        return font.width(s)<=max?s:font.plainSubstrByWidth(s,max-font.width("…"))+"…";
+    }
+    private void wrap(GuiGraphics g,String s,int x,int y,int width,int color){
+        g.pose().pushPose();g.pose().translate(x,y+1,0);g.pose().scale(typeScale,typeScale,1);
+        int row=0;
+        for(var line:font.split(Component.literal(s),measure(width))){
+            g.drawString(font,line,0,Math.round(row++*13/typeScale),color,false);
+        }
+        g.pose().popPose();
+    }
+    private void button(GuiGraphics g,String s,int x,int y,int w){
+        boolean h=hit(x,y,w,21);
+        g.fill(x+2,y+1,x+w-2,y+19,h?0x408d3025:0x2068402d);
+        if(h){
+            g.fill(x+3,y+8,x+6,y+11,RED);
+            g.fill(x+w-6,y+8,x+w-3,y+11,RED);
+        }
+        for(int a:new int[]{y,y+19})g.fill(x+5,a,x+w-5,a+1,h?RED:FAINT);
+        center(g,fit(s,w-16),x+w/2,y+6,h?RED:BROWN);
+    }
+    private void rune(GuiGraphics g,int i,int x,int y,int size,boolean lit){
+        g.blit(lit?LIT[i]:INK[i],x-size/2,y-size/2,0,0,size,size,size,size);
+    }
+    private void flame(GuiGraphics g,int x,int y){
+        g.fill(x-4,y-4,x+5,y+5,0x55ffaf28);g.fill(x-2,y-2,x+3,y+3,RED);
+        g.fill(x-1,y-3,x+2,y+2,GOLD);g.fill(x,y-1,x+1,y+1,-1);
+    }
+    private void line(GuiGraphics g,int x,int y,int a,int b,int color,int w){
+        int n=Math.max(1,Math.max(Math.abs(a-x),Math.abs(b-y)));
+        for(int i=0;i<=n;i++){
+            int u=x+(a-x)*i/n-w/2,v=y+(b-y)*i/n-w/2;g.fill(u,v,u+w,v+w,color);
+        }
+    }
+    private void ring(GuiGraphics g,int x,int y,int radius,double opening,int color){
+        for(int i=0;i<96;i++){
+            double a=i*Math.PI/48;
+            if(Math.cos(a-opening)>.974)continue;
+            int u=x+(int)Math.round(Math.cos(a)*radius),v=y+(int)Math.round(Math.sin(a)*radius);
+            g.fill(u-1,v-1,u+2,v+2,color);
+        }
+    }
+    private void calligraphy(GuiGraphics g,long now){
+        int[][] paths=Penmanship.SIGNS[symbol()].paths();int stage=tracing()?journal.stroke():0;
+        g.pose().pushPose();
+        float zoom=practiceScale();
+        g.pose().translate(313,130,0);g.pose().scale(zoom,zoom,1);g.pose().translate(-313,-130,0);
+        float pulse=1-Math.clamp((now-inked)/390000000f,0,1);
+        RenderSystem.setShaderColor(1,1,1,.38f);
+        g.blit(GUIDE[symbol()],249,66,0,0,128,128,128,128);
+        RenderSystem.setShaderColor(1,1,1,1);
+        for(int j=0;j<paths.length;j++){
+            int[] p=paths[j];
+            for(int k=2;k<p.length;k+=2)
+                line(g,249+p[k-2]*8,66+p[k-1]*8,249+p[k]*8,66+p[k+1]*8,
+                    j<stage?BROWN:j==stage?0x9c714425:0x50856142,j<stage?4:1);
+        }
+        int[] path=paths[stage];
+        if(!tracing()){
+            for(int dy=-8;dy<=8;dy++){
+                int w=8-Math.abs(dy);
+                g.fill(369-w,106+dy,370+w,107+dy,RED);
+                if(w>2)g.fill(371-w,106+dy,368+w,107+dy,GOLD);
+            }
+        }
+        if(trace==null){
+            double t=(now-started)/600000000.0%(path.length/2-1);
+            int k=(int)t*2;t-=Math.floor(t);
+            int x=249+(int)(8*(path[k]*(1-t)+path[k+2]*t)),y=66+(int)(8*(path[k+1]*(1-t)+path[k+3]*t));
+            g.fill(x-1,y-1,x+2,y+2,RED);
+            flame(g,249+path[0]*8,66+path[1]*8);
+        }
+        double fade=(now-miss)/450000000.0;
+        Penmanship.Trace t=trace==null&&fade<1?failed:trace;
+        if(t!=null){
+            for(int i=1;i<t.size;i++){
+                int a=t.samples[i-1],b=t.samples[i];
+                int x=185+(b>>8),y=2+(b&255);
+                line(g,185+(a>>8),2+(a&255),x,y,t==trace?BROWN:((int)(220*(1-fade))<<24)|0xc14d26,4);
+                if(t!=trace&&i%4==0)g.fill(x,y-(int)(12*fade),x+2,y+2-(int)(12*fade),FAINT);
+                if(t==trace&&i>t.size-6)g.fill(x,y,x+2,y+2,GOLD);
+            }
+        }
+        if(trace!=null&&trace.size>0){
+            int tip=trace.samples[trace.size-1];
+            int tipX=185+(tip>>8),tipY=2+(tip&255);
+            flame(g,tipX,tipY);
+            for(int i=0;i<3;i++){
+                float u=((now-started)/360000000f+i*.33f)%1;
+                int px=tipX+(i-1)*3,py=tipY-(int)(u*9);
+                g.fill(px,py,px+1,py+2,((int)((1-u)*210)<<24)|0xc89336);
+            }
+        }
+        if(fade<1&&failed!=null)ring(g,errorX,errorY,4+(int)(fade*6),0,((int)(210*(1-fade))<<24)|0x8d3025);
+        if(pulse>0&&stage>0){
+            int[] prev=paths[stage-1];
+            int x=249+prev[prev.length-2]*8,y=66+prev[prev.length-1]*8;
+            ring(g,x,y,3+(int)(8*(1-pulse)),0,((int)(pulse*200)<<24)|0xc59038);
+        }
+        g.pose().popPose();
+        center(g,fade<1&&failed!=null?"Retome na centelha":tracing()?"Traço "+(stage+1)+" de "+paths.length:"Conduza a brasa",313,203,RED);
+    }
+    private void game(GuiGraphics g,int r,long now,float partial){
+        if(tracing()||r==0){calligraphy(g,now);return;}
+        int p=journal.progress(),pat=journal.pattern();double t=elapsed()+partial;
+        switch(r){
+            case 1,5 -> {
+                ring(g,313,130,53,0,FAINT);
+                for(int k=0;k<4;k++){
+                    int x=313+DX[k],y=130+DY[k];
+                    boolean lit=r==1?(p&(1<<k))!=0:t<48&&t%12<9&&((pat>>(2*(int)(t/12)))&3)==k;
+                    if(r==1&&!lit)g.fill(x-10,y-10,x+10,y+10,0xfff1e1ba);
+                    if(lit)g.fill(x-11,y-11,x+11,y+11,RED);
+                    rune(g,k,x,y,20,lit);
+                    if(lit)flame(g,x+8,y+7);
+                    else if(r==1)flame(g,313+(int)(DX[k]*(t%32)/28),130+(int)(DY[k]*(t%32)/28));
+                }
+                if(r==5)center(g,t<48?"Observe":p+" / 4",313,126,RED);
+                else flame(g,313,130);
+            }
+            case 2 -> {
+                for(int k=0;k<4;k++){
+                    int right=(k+1+pat%3)%4,y=78+k*34,b=78+right*34;
+                    boolean ok=(p&(1<<k))!=0;
+                    rune(g,k,261,y,22,selected==k||ok);rune(g,k,365,b,22,ok);
+                    if(ok){
+                        line(g,274,y,352,b,RED,2);
+                        flame(g,274+(int)(78*(t%35)/35),y+(int)((b-y)*(t%35)/35));
+                    }
+                }
+            }
+            case 3 -> {
+                for(int k=0;k<2;k++){
+                    double a=t*.057+k*Study.phase(t,p);int radius=41+k*19;
+                    ring(g,313,130,radius,a,FAINT);flame(g,313+(int)(radius*Math.cos(a)),130+(int)(radius*Math.sin(a)));
+                }
+                rune(g,3,313,130,32,Study.aligned((int)t,p,assist));
+                if(note.isEmpty())center(g,p+" / 3",313,203,RED);
+            }
+            case 4 -> {
+                for(int k=0;k<3;k++){
+                    int pos=(pat>>(2*k))&3;
+                    double a=(pos-1)*Math.PI/2;
+                    ring(g,313,130,22+k*20,a,RED);
+                    line(g,313+DX[pos]*(12+k*20)/53,130+DY[pos]*(12+k*20)/53,
+                        313+DX[pos]*(32+k*20)/53,130+DY[pos]*(32+k*20)/53,pos==0?GOLD:BROWN,3);
+                }
+                flame(g,313,130);
+            }
+        }
+        if(!note.isEmpty())wrap(g,note,234,194,158,RED);
+    }
+    private void study(GuiGraphics g,int i,long now,float partial){
+        Lesson l=book.lessons[i];boolean active=journal.rune()==i;
+        center(g,fit(l.name+"  ·  "+l.functionName,152),106,32,RED);
+        wrap(g,l.meaning,29,56,156,BROWN);
+        double t=(now-discovery)/1e9;
+        int lines=font.split(Component.literal(l.meaning),measure(156)).size();
+        int top=Math.min(158,Math.max(103,59+13*lines));
+        int radius=(198-top)/2,cy=top+radius;
+        ring(g,106,cy,radius,t*1.6,FAINT);
+        rune(g,i,106,cy,radius*2-12,known(i)&&t<1.4);
+        if(t<1.4)for(int k=0;k<5;k++)flame(g,106+(int)(Math.cos(t*5+k)*t*radius*.65),cy+(int)(Math.sin(t*5+k)*t*radius*.65));
+        center(g,switch(Study.state(journal,i)){
+            case MASTERED->"Dominada";case STUDYING->"Em estudo";case DISCOVERED->"Descoberta";default->"Desconhecida";
+        },106,202,RED);
+        if(active){
+            wrap(g,tracing()?"Segure na centelha e siga a linha. Solte entre traços.":l.task,234,30,153,BROWN);
+            game(g,i,now,partial);
+        }else{
+            center(g,known(i)?"Notas de campo":"Ofício da pena",313,32,RED);
+            String s=known(i)?l.note:"Apoie a pena na luz. Siga cada traço e descubra o que desperta na tinta.";
+            wrap(g,s.substring(0,Math.min(s.length(),(int)(t*120))),235,58,155,BROWN);
+            if(!note.isEmpty())wrap(g,note,235,121,155,RED);
+            button(g,known(i)?"Praticar de novo":"Iniciar estudo",242,174,142);
+            center(g,"Assistência   "+(assist?"sim":"não"),313,201,hit(241,197,144,19)?RED:BROWN);
+        }
+    }
+    private void content(GuiGraphics g,long now,float partial){
+        Page p=page();double time=(now-started)*1e-9;
+        if(index==0){
+            center(g,"G R I M Ó R I O",106,31,RED);
+            g.blit(MAP,52,47,0,0,108,108,108,108);
+            center(g,"N Y M O R A",106,160,BROWN);
+            wrap(g,p.left,29,176,158,BROWN);
+            center(g,"Índice  ·  "+(offset/8+1)+" / "+((chapters.size()+7)/8),313,30,RED);
+            if(offset>0)center(g,"‹",244,30,RED);
+            if(offset+8<chapters.size())center(g,"›",382,30,RED);
+            for(int i=0;i<8&&offset+i<chapters.size();i++){
+                int n=chapters.get(i+offset),y=54+i*20;
+                Page chapter=pages.get(n);
+                boolean h=hit(231,y-5,165,19);
+                if(h)g.fill(230,y-5,395,y+13,0x358d3025);
+                text(g,font.plainSubstrByWidth(chapter.chapter,measure(21)),232,y,RED);
+                String number=""+(n*2+1);
+                int right=392-Math.round(font.width(number)*typeScale);
+                String title=fit(chapter.title,right-260);
+                text(g,title,255,y,h?RED:BROWN);
+                for(int dot=261+Math.round(font.width(title)*typeScale);dot<right-4;dot+=4)
+                    g.fill(dot,y+7,dot+1,y+8,FAINT);
+                text(g,number,right,y,RED);
+            }
+            center(g,Integer.bitCount(journal.known())+" de 6 dominadas",276,224,RED);
+        }else if(p.rune!=null)study(g,p.rune,now,partial);
+        else if("lab".equals(p.mode)){
+            center(g,p.title,106,31,RED);wrap(g,p.left,29,53,156,BROWN);
+            for(int i=0;i<6;i++){
+                int x=30+i%3*52,y=103+i/3*53,r=ORDER[i];
+                if(!known(r)){center(g,"·",x+24,y+14,FAINT);continue;}
+                rune(g,r,x+24,y+14,26,hit(x,y,48,47));center(g,book.lessons[r].name,x+24,y+33,RED);
+            }
+            center(g,"Fluxo da essência",313,31,RED);
+            for(int i=0;i<6;i++){
+                int x=234+i*27;
+                g.fill(x,54,x+23,81,0x304a241b);
+                if(i<slots.size())rune(g,slots.get(i),x+11,67,19,simulation!=null&&i<simulation.reached()&&time*3>i);
+            }
+            button(g,"Retirar",232,103,76);button(g,"Testar",318,103,76);
+            if(simulation!=null){
+                double end=simulation.reached(),step=Math.min(time*3,end);
+                if(!simulation.success()&&time*3>end)step=Math.max(0,2*end-time*3);
+                if(step>0)flame(g,238+(int)(step*25),89);
+                if(time*3>=end){
+                    wrap(g,simulation.note(),234,137,158,RED);
+                    if(simulation.success())center(g,"Veja a fita direita",313,195,BROWN);
+                    else if(!slots.isEmpty()){
+                        double u=Math.min(1,(time*3-end)*.6);
+                        int radius=(int)(24*(1-u));
+                        if(radius>1)ring(g,313,190,radius,time,RED);
+                        if(slots.getFirst()==0&&end==1)flame(g,313+(int)(u*32),191-(int)(u*20));
+                    }
+                }
+            }else wrap(g,"Encaixe da esquerda para a direita. Retire o último para revisar.",234,139,155,BROWN);
+        }else if("record".equals(p.mode)&&journal.found()){
+            center(g,"A Travessia",106,32,RED);
+            g.blit(MAP,36,48,0,0,140,140,140,140);
+            for(int i=0;i<6;i++)rune(g,i,41+i*26,203,18,false);
+            center(g,Study.ritual(journal)==Study.Ritual.MASTERED?"Fórmula dominada":"Fórmula descoberta",313,31,RED);
+            wrap(g,"A bússola guarda cinco vínculos. Permaneça no círculo por três segundos e escolha um destino.",234,54,157,BROWN);
+            wrap(g,note,234,122,157,RED);
+            button(g,journal.ready()?"Página marcada":"Marcar fórmula",239,165,148);
+            button(g,"Mostrar aos próximos",239,191,148);
+        }else if(!"fragment".equals(p.mode)){
+            center(g,fit("Capítulo "+p.chapter,150),106,32,RED);center(g,fit(p.title,152),313,32,RED);
+            for(int mid:new int[]{106,313}){
+                g.fill(mid-58,46,mid+58,47,0x708b6039);
+                g.fill(mid-1,45,mid+2,48,RED);
+            }
+            if("txt".equals(p.mode)){
+                leaf(g,p.left,31);
+                leaf(g,p.right,238);
+            }else{
+                wrap(g,p.left,30,54,152,BROWN);wrap(g,p.right,237,54,152,BROWN);
+            }
+            if(!"txt".equals(p.mode)&&font.split(Component.literal(p.right),measure(152)).size()<7){
+                rune(g,index%6,313,178,48,false);
+                flame(g,313+(int)(30*Math.cos(time)),178+(int)(30*Math.sin(time)));
+            }
+        }
+        if(index>0){
+            text(g,"‹ Voltar",28,224,hit(20,218,57,22)?BROWN:RED);
+            text(g,"Índice",146,224,hit(128,218,63,22)?BROWN:RED);
+            center(g,""+(2*index+1),106,224,BROWN);
+            center(g,""+(2*index+2),312,224,BROWN);
+        }
+        if(index+1<pages.size())text(g,"Avançar ›",346,224,hit(342,218,58,22)?BROWN:RED);
+    }
+    private static final ResourceLocation COMPASS=Runas.id("textures/item/vinculo.png");
+    private static final ResourceLocation COLLAR=Runas.id("textures/codex/necklace.png"),PEN=Runas.id("textures/item/cinzel.png");
+    private static final String LETTERS="ABCDEHIMNORSUV";
+    private static final ResourceLocation[] GLYPHS=LETTERS.chars().mapToObj(c->Runas.id("textures/codex/ink/letter_"+Character.toLowerCase((char)c)+".png")).toArray(ResourceLocation[]::new);
+
+    private void figure(GuiGraphics g,String id,int x,int y){
+        float phase=(System.nanoTime()-started)*1e-9f;
+        switch(id){
+            case "@circulo"->g.blit(MAP,x,y,0,0,150,150,150,150);
+            case "@alfabeto1","@alfabeto2"->{
+                int offset=id.endsWith("1")?0:7;
+                for(int i=0;i<7;i++){
+                    int cx=x+24+i%3*51,cy=y+17+i/3*50;
+                    g.blit(GLYPHS[i+offset],cx-18,cy-18,0,0,36,36,36,36);
+                    center(g,LETTERS.substring(i+offset,i+offset+1),cx,cy+18,RED);
+                }
+                text(g,offset==0?"Letra e traço":"Leia os anéis",x+51,y+116,RED);
+                g.fill(x+51,y+131,x+135,y+132,FAINT);
+            }
+            case "@pincel","@compasso"->g.blit(id.equals("@pincel")?PEN:COMPASS,x+31,y+4,0,0,88,88,88,88);
+            case "@colar"->{
+                g.blit(COLLAR,x+27,y,0,0,96,96,96,96);
+                for(int i=0;i<4;i++){
+                    float u=SpiritPath.smoother((phase*.37f+i*.25f)%1);
+                    int size=Math.round(18*(1-u));
+                    if(size<2)continue;
+                    int dx=(int)((i%2==0?-63:63)*(1-u)),dy=(int)((i<2?-42:21)*(1-u));
+                    g.blit(GLYPHS[i],x+75+dx-size/2,y+66+dy-size/2,0,0,size,size,size,size);
+                }
+            }
+            case "@fundamentos","@dissonante"->{
+                boolean displaced=id.equals("@dissonante");
+                float f=displaced?SpiritPath.smoother(.5f-.5f*(float)Math.cos(phase*1.55)):0;
+                for(int i=0;i<6;i++){
+                    int j=displaced?DistortionPreset.CHAOTIC_RECONSTRUCTION.destination(i):i;
+                    int dx=Math.round(24*(i+(j-i)*f));
+                    rune(g,i,x+15+dx,y+24+(i%2==0?1:-1)*Math.round(10*4*f*(1-f)),21,false);
+                }
+            }
+        }
+    }
+    private void leaf(GuiGraphics g,String body,int x){
+        int y=54;
+        for(String line:body.split("\n",-1)){
+            if(line.equals("@bussola")){
+                g.blit(COMPASS,x+59,y+2,0,0,32,32,32,32);
+                g.fill(x+20,y+18,x+49,y+19,FAINT);
+                g.fill(x+101,y+18,x+130,y+19,FAINT);
+            }else if(line.startsWith("@titulo "))center(g,line.substring(8),x+75,y,RED);
+            else if(line.startsWith("@"))figure(g,line,x,y);
+            else if(line.startsWith("! "))text(g,line.substring(2),x,y,RED);
+            else text(g,line,x,y,BROWN);
+            y+=13;
+        }
+    }
+    public void render(GuiGraphics g,int mx,int my,float partial){
+        long now=System.nanoTime();mouse(mx,my);
+        if(offPath>0&&now-offPath>100000000L)cancelInk();
+        g.fill(0,0,width,height,0x840d0812);
+        g.pose().pushPose();g.pose().translate(ox,oy,0);g.pose().scale(scale,scale,1);
+        RenderSystem.enableBlend();
+        float u=Math.clamp((now-opened)/460000000f,0,1);
+        u=u*u*(3-2*u);
+        if(u<1){
+            g.pose().translate(210,130,0);g.pose().scale(.88f+.12f*u,.88f+.12f*u,1);g.pose().translate(-210,-130,0);
+        }
+        if(u>.25){
+            g.pose().pushPose();g.pose().translate(210,0,0);g.pose().scale((u-.25f)/.75f,1,1);g.pose().translate(-210,0,0);
+            g.blit(PANEL,0,0,0,0,420,260,420,260);
+            if(u>.86)content(g,now,partial);
+            for(int x:new int[]{30,376})g.blit(TAB,x,hit(x-2,0,19,32)?3:(int)(-4*u),0,0,12,32,12,32);
+            float f=(now-turned)/280000000f;
+            if(f<1){
+                int edge=210+dir*(int)(190*Math.cos(f*Math.PI));
+                int w=Math.abs(edge-210);
+                g.fill(edge-6,14,edge+6,241,0x30552616);
+                for(int k=0;k<w;k+=3){
+                    int a=210+(edge>210?k:-k-3),b=(int)(6*Math.sin(k*Math.PI/w)*Math.sin(f*Math.PI));
+                    g.fill(a,16-b,a+3,241-b,k<12?0xffc7a577:0xffeedab2);
+                }
+            }
+            g.pose().popPose();
+        }
+        if(u<.72){
+            g.pose().pushPose();g.pose().translate(105+103*u,0,0);g.pose().scale(1-u/.72f,1,1);
+            g.blit(COVER,0,0,0,0,210,260,210,260);g.pose().popPose();
+        }
+        g.pose().popPose();RenderSystem.disableBlend();
+    }
+}

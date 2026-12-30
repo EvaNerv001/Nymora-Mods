@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="nymora_runas"
+version="0.6.0"
+displayName="Nymora - Portais Runicos"
+authors="Nymora"
+description="Rituais de viagem e vinculos pessoais."
+[[dependencies.nymora_runas]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.nymora_runas]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[mixins]]
+config="nymora_runas.mixins.json"

@@ -1,0 +1,76 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+group = 'br.com.nymora'
+dependencies {
+    testImplementation 'org.joml:joml:1.10.5'
+    testRuntimeOnly 'com.google.code.gson:gson:2.10.1'
+}
+version = '1.6.0'
+base { archivesName = 'nymora-events' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+neoForge {
+    version = providers.gradleProperty('neo_version').get()
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods { nymora_events { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('testTimeline', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.TimelineTest'
+}
+tasks.register('testAtmosphereBudget', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.AtmosphereBudgetTest'
+}
+check.dependsOn testTimeline, testAtmosphereBudget
+tasks.register('testAtmosphereState', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.AtmosphereStateTest'
+}
+check.dependsOn testAtmosphereState
+
+tasks.register('testTavernMatch', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.tavern.TavernMatchTest'
+}
+check.dependsOn testTavernMatch
+
+tasks.register('testTavernView', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.tavern.TavernViewTest'
+}
+check.dependsOn testTavernView
+
+tasks.register('testDemonAnimation', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.tavern.DemonAnimationTest'
+}
+check.dependsOn testDemonAnimation
+
+tasks.register('testDemonModel', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath, sourceSets.main.runtimeClasspath
+    mainClass = 'br.com.nymora.events.tavern.client.DemonModelTest'
+}
+check.dependsOn testDemonModel
+
+tasks.register('testPhysicalDuel', JavaExec) {
+    dependsOn testClasses
+    classpath sourceSets.test.runtimeClasspath
+    mainClass = 'br.com.nymora.events.PhysicalDuelTest'
+}
+check.dependsOn testPhysicalDuel
+
+// Keep the archived UI sources for reference without registering or shipping them.
+sourceSets.main.java.exclude '**/TavernService.java', '**/TavernScreen.java', '**/TavernViewPayload.java'

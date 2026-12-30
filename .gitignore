@@ -1,0 +1,12 @@
+**/build/
+**/run/
+**/.gradle/
+**/.idea/
+**/mods/
+*.jar
+*.log
+.env*
+*.key
+*.pem
+*.pfx
+*.jks

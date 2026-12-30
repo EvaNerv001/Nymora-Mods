@@ -1,0 +1,268 @@
+package etherealms.races.client.render;
+
+/** Player-relative positions, world axes (+X, +Y, -Z), in blocks. One update per game tick. */
+final class NagaBody {
+    interface Floor { double at(double x,double z); }
+    interface Contact { double top(double x,double z,double width,double previous); }
+    Contact terrain;
+    boolean supported;
+    private final double[] supportY;
+    final int n;
+    final double[] x,y,z,oldX,oldY,oldZ,length,radius;
+    private final double[] vx,vy,vz,ground,bearing;
+    double rootX,rootY=-1,rootZ;
+    final double[] waterline;
+    private final double[] immersion;
+    private boolean ready;
+    private double glide, phase, idle, forward, drive, water, floatation, flying, air, sink;
+    private double lastX,lastY,lastZ,upDrag;
+    private boolean wasFlying, wasAirborne;
+    private double landing;
+    private double previousDy, climb, releaseWeight, releaseStart;
+    private int fallTicks;
+    boolean interpolateFlight;
+    private static final double LIMIT=.49;
+    private static double clamp(double x,double lo,double hi) { return Math.max(lo,Math.min(x,hi)); }
+    private static double wrap(double a) { return Math.atan2(Math.sin(a),Math.cos(a)); }
+
+    NagaBody(int count) {
+        n=count;
+        supportY=new double[n+1];
+        waterline=new double[n+1]; immersion=new double[n+1];
+        java.util.Arrays.fill(waterline,Double.NaN);
+        x=new double[n+1]; y=new double[n+1]; z=new double[n+1];
+        oldX=new double[n+1]; oldY=new double[n+1]; oldZ=new double[n+1];
+        vx=new double[n+1]; vy=new double[n+1]; vz=new double[n+1];
+        length=new double[n]; radius=new double[n]; bearing=new double[n]; ground=new double[n+1];
+    }
+
+    void step(double px,double py,double pz,double yaw,double unit,double hip,
+              double dx,double dy,double dz,boolean fly,boolean wet,boolean airborne,
+              double surface,boolean diving,double attack,Floor floor) {
+        boolean first=!ready || Math.abs(px-lastX)+Math.abs(py-lastY)+Math.abs(pz-lastZ)>8;
+        boolean solid=terrain!=null && !fly && !wet;
+        boolean continuous=solid && supported && !first;
+        supported=solid;
+        double deltaY=first?0:py-lastY;
+        boolean released=wasFlying && !fly;
+        if(first) {
+            drive=glide=sink=air=upDrag=landing=0;
+            java.util.Arrays.fill(immersion,0);
+        }
+        if(!first && (released || wasAirborne) && solid && !airborne) landing=1;
+        else landing*=.61;
+        // A downward velocity with flight still enabled is a controlled descent.
+        boolean falling=airborne && !wet && !fly;
+        boolean landingFromFlight=!first && !wet && !fly && !airborne && (released || fallTicks>0);
+        double acceleration=first ? 0 : clamp(previousDy-dy,-.2,.2);
+        previousDy=dy;
+        if(first || wet || !falling) {
+            fallTicks=0;
+            releaseWeight=0;
+        } else if(released || fallTicks>0) {
+            if(released) releaseStart=flying;
+            double duration=8-2*clamp(-dy,0,1)-clamp(acceleration*5,0,1);
+            double progress=clamp(++fallTicks/duration,0,1);
+            double remaining=releaseStart*(1-progress*progress*(3-2*progress));
+            releaseWeight=released ? remaining : Math.min(releaseWeight,remaining);
+        }
+        interpolateFlight=!first && !wet && (fly || fallTicks>0 || landingFromFlight);
+        if(first || wet || landingFromFlight) climb=0;
+        double rising=fly ? clamp(dy/.32,0,1) : 0;
+        climb+=(rising-climb)*(rising>climb?.31:.23);
+        wasFlying=fly;
+        wasAirborne=airborne;
+        ready=true;
+        lastX=px; lastY=py; lastZ=pz;
+        double speed=Math.hypot(dx,dz), speed3=Math.hypot(speed,dy);
+        double travel=speed>.006 ? Math.atan2(-dx,dz) : yaw;
+        double effort=clamp((wet?speed3:speed)/.28,0,1);
+        drive+=(effort-drive)*.36;
+        water+=((wet?1:0)-water)*(first?1:.34);
+        flying+=((fly?1:0)-flying)*(first?1:fly?.28:released?.68:.54);
+        if(landingFromFlight) flying=0;
+        air+=((airborne?1:0)-air)*(released?.66:airborne?.34:.58);
+        floatation+=((wet && !diving?1:0)-floatation)*(first?1:.32);
+        sink+=(clamp(-dy,-1,1)-sink)*.28;
+        idle+=.065;
+        phase+=.023+drive*.45+water*(.065+.085*drive)+.036*(1-drive)*(1-flying);
+        if(first) forward=yaw;
+        // Turn through a reversal instead of interpolating antiparallel vectors through zero.
+        // Keep a world-space heading at rest. Body yaw may follow a camera turn.
+        if(speed>.006) forward+=clamp(wrap(travel-forward),-.24,.24);
+        double h=hip*unit;
+        glide+=(clamp(speed/.38,0,1)-glide)*.21;
+        double aim=forward;
+        double heading=aim;
+        double gx=0,gz=0;
+        double ascent=wet ? (1-Math.exp(-Math.max(0,dy-.006)*35))*clamp(dy/Math.max(.02,speed3)*1.5,0,1) : 0;
+        upDrag+=(ascent-upDrag)*(ascent>upDrag?.46:.21);
+        if(!wet || first || (diving && dy<0)) upDrag=ascent;
+        for(int i=0;i<n;i++) {
+            double u=(double)i/n;
+            double route=aim;
+            if(!first && i>3 && drive>.08 && flying<.5) {
+                // The previous centreline is a spatial history of the turn.
+                double path=Math.atan2(x[i+1]-dx-gx,z[i+1]+dz-gz);
+                route+=clamp(wrap(path-route),-1.5,1.5)*drive*.72;
+            }
+            // Move the change of direction down the spine rather than yawing the chain as a unit.
+            if(i>0 && !first) route+=wrap(heading-route)*(.34+.42*u);
+            if(first) bearing[i]=aim;
+            double lag=.66-.40*u;
+            bearing[i]+=clamp(wrap(route-bearing[i])*lag,-.37,.37);
+            heading+=clamp(wrap(bearing[i]-heading),-.20,.20);
+            bearing[i]=heading;
+            double span=length[i]*unit*Math.min(1,i*.30);
+            gx+=span*Math.sin(heading); gz+=span*Math.cos(heading);
+        }
+        // Sample the displaced chain, then share support across the two sides of a ledge.
+        double sx=0,sz=0;
+        ground[0]=0;
+        if(!solid) java.util.Arrays.fill(supportY,Double.NaN);
+
+        for(int i=0;i<n;i++) {
+            double offset=wave(i,attack);
+            double span=length[i]*unit*Math.min(1,i*.30);
+            sx+=span*Math.sin(bearing[i]+offset); sz+=span*Math.cos(bearing[i]+offset);
+            if(solid) {
+                int j=i+1;
+                double prior=first ? Double.NaN : supportY[j];
+                double width=radius[i]*unit*1.22+.065;
+                double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
+                // Keep the measured contact separate from the smoothed descent.
+                supportY[j]=top;
+                double floorY=top-py;
+                if(continuous) {
+                    double prev=ground[j]-deltaY;
+                    // Ease onto an approaching lip while the extra footprint still clears it.
+                    if(speed<.04 && !airborne && Math.abs(deltaY)<.04)
+                        floorY=Math.min(floorY,prev+.11);
+                    floorY=Math.max(floorY,prev-.085);
+                }
+                ground[j]=floorY;
+            } else if((i&1)==1 || i==n-1) {
+                double qx=first?sx:x[i+1];
+                double qz=first?sz:z[i+1];
+                ground[i+1]=floor==null ? -8 : floor.at(px+qx,pz-qz)-py;
+                if(i>0 && (i&1)==1) ground[i]=(ground[i-1]+ground[i+1])*.5;
+            }
+        }
+        for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*.64);
+        for(int i=2;i<=n;i++) ground[i]=Math.max(ground[i],ground[i-1]-length[i-1]*unit*.72);
+
+        // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
+        double ax=0,ay=-1,az=0;
+        double pvx=0,pvy=0,pvz=0;
+        oldY[0]=y[0];
+        y[0]=h;
+
+        for(int i=0;i<n;i++) {
+            int j=i+1;
+            double u=(double)i/n, l=length[i]*unit;
+            double a=bearing[i]+wave(i,attack);
+            double support=ground[j]+radius[i]*unit+(solid?.012:0);
+            double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
+            double fall=air*clamp(sink*2,-1,1)*u;
+            double slope=clamp((belly-y[i])/(l*1.65),-.74,.74);
+            if(i<4) slope=Math.min(slope,-1+.19*i);
+            slope+=(fall*.84-.06-slope)*air*.88;
+            double waterSlope=clamp(-dy/Math.max(.035,speed3),-.94,.94)*drive;
+            double buoyancy=clamp((surface-.52*radius[i]*unit-y[i])*2.3,-.72,.72);
+            // Contact belongs to the segment, including when the player's feet are still dry.
+            double line=waterline[j];
+            double contact=0;
+            if(Double.isFinite(line)) {
+                double r=Math.max(.025,radius[i]*unit);
+                contact=clamp((line-y[j]+r)/(1.45*r),0,1);
+                buoyancy=clamp((line-.48*r-y[i])*2.3,-.72,.72);
+            }
+            immersion[j]+=(contact-immersion[j])*(contact>immersion[j]?.38:.22);
+            double fluid=Math.max(water,immersion[j]);
+            double lift=Math.max(floatation,immersion[j]*(1-water));
+            double dragWeight=upDrag*(.96-.10*u);
+            lift*=1-dragWeight;
+            waterSlope+=(-.91+.18*u-waterSlope)*dragWeight;
+            waterSlope+=(buoyancy-waterSlope)*lift;
+            slope+=(waterSlope-slope)*fluid;
+            double hanging=-Math.cos(.085+1.22*glide+.045*Math.sin(idle-i*.18)+.32*Math.max(0,sink));
+            double flex=interpolateFlight ? climb*(1-immersion[j]) : 0;
+            if(flex>0) {
+                // Bend progressively along the trailing body even with no lateral input.
+                double pulse=Math.sin(idle*2.6-i*.32);
+                double angle=.22+.19*u+.14*pulse+.32*glide;
+                hanging+=(-Math.cos(angle)-hanging)*flex*(1-.75*glide);
+                a+=flex*(.14+.35*u)*Math.sin(idle*2.6-i*.32+.8);
+            }
+            if(fallTicks>0 && releaseWeight>0 && immersion[j]<.01) {
+                // Blend angles: a linear blend of slopes snaps away from vertical.
+                double clearance=clamp((y[i]-support)/(l*3),0,1);
+                double keep=releaseWeight*clearance;
+                double angle=Math.acos(clamp(slope,-1,1));
+                slope=Math.cos(angle+(Math.acos(hanging)-angle)*keep);
+            } else slope+=(hanging-slope)*flying*(1-immersion[j]);
+            slope=clamp(slope,-1,1);
+            double flat=Math.sqrt(Math.max(0,1-slope*slope));
+            double tx=Math.sin(a)*flat,ty=slope,tz=Math.cos(a)*flat;
+            double ox=x[j],oy=y[j],oz=z[j];
+            if(!first) {
+                double inertia=(.42+.22*u-.22*fluid)*(1-.58*landing);
+                double spring=.64-.24*u+.09*fluid+.18*landing;
+                spring-=flex*(.04+.09*u);
+                inertia+=flex*.065*u;
+                // Predict relative to the moving parent. Translation is already carried by the root.
+                double rx=ox-oldX[i]+inertia*(vx[j]-pvx);
+                double ry=oy-oldY[i]+inertia*(vy[j]-pvy);
+                double rz=oz-oldZ[i]+inertia*(vz[j]-pvz);
+                tx+=(rx/l-tx)*(1-spring);
+                ty+=(ry/l-ty)*(1-spring);
+                tz+=(rz/l-tz)*(1-spring);
+                ty-=.045*(1-fluid)*(1-flying);
+            }
+            if(floor!=null) ty=Math.max(ty,clamp((support-y[i])/l,-1,1));
+            double mag=Math.sqrt(tx*tx+ty*ty+tz*tz);
+            if(mag<1e-7) { tx=ax; ty=ay; tz=az; mag=1; }
+            tx/=mag; ty/=mag; tz/=mag;
+            if(i==0) { tx=rootX; ty=rootY; tz=rootZ; }
+            if(i>0) {
+                double dot=tx*ax+ty*ay+tz*az;
+                if(dot<Math.cos(LIMIT)) {
+                    double k=Math.sin(LIMIT)/Math.sqrt(Math.max(1e-12,1-dot*dot));
+                    if(dot<-.999999) { tx=ax; ty=ay; tz=az; }
+                    else {
+                        tx=ax*Math.cos(LIMIT)+(tx-dot*ax)*k;
+                        ty=ay*Math.cos(LIMIT)+(ty-dot*ay)*k;
+                        tz=az*Math.cos(LIMIT)+(tz-dot*az)*k;
+                    }
+                }
+            }
+            // Normalisation and the bend constraint can undo the pre-contact correction.
+            // Project on the support plane while preserving the length and bend cone.
+            if(solid && i>0 && y[i]+l*ty<support) {
+                double up=clamp((support-y[i])/l,-1,1);
+                double lateral=Math.sqrt(Math.max(0,1-up*up))/Math.max(1e-9,Math.hypot(tx,tz));
+                if(Math.hypot(tx,tz)>1e-8 && lateral*(tx*ax+tz*az)+up*ay>=Math.cos(LIMIT)-1e-9) {
+                    tx*=lateral; tz*=lateral; ty=up;
+                }
+            }
+            ax=tx; ay=ty; az=tz;
+            x[j]=x[i]+l*ax; y[j]=y[i]+l*ay; z[j]=z[i]+l*az;
+            oldX[j]=first?x[j]:ox; oldY[j]=first?y[j]:oy; oldZ[j]=first?z[j]:oz;
+            pvx=vx[j]; pvy=vy[j]; pvz=vz[j];
+            vx[j]=x[j]-oldX[j]; vy[j]=y[j]-oldY[j]; vz[j]=z[j]-oldZ[j];
+            if(solid && y[j]<=support+.018) vy[j]=Math.max(0,vy[j]+deltaY)-deltaY;
+        }
+        if(first) oldY[0]=h;
+    }
+
+    private double wave(int i,double attack) {
+        double amplitude=(.065+.55*drive)*(1-.82*flying)*(1-.48*air);
+        // Long low-amplitude waves at rest, with an independent finer tip motion.
+        double u=(double)i/n;
+        double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)
+            +.095*u*u*Math.sin(idle*1.31-i*.48));
+        return Math.min(1,i*.21)*(rest+amplitude*Math.sin(phase-i*.39)
+            +.12*Math.sin(attack*Math.PI)*Math.sin(i*.31));
+    }
+}
+

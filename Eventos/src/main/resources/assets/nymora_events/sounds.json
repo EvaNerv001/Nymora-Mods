@@ -1,0 +1,22 @@
+{
+  "forest_wind": {
+    "sounds": [
+      "nymora_events:forest_wind"
+    ]
+  },
+  "ash_wind": {
+    "sounds": [
+      "nymora_events:ash_wind"
+    ]
+  },
+  "end_wind": {
+    "sounds": [
+      "nymora_events:end_wind"
+    ]
+  },
+  "eclipse": {
+    "sounds": [
+      "nymora_events:eclipse"
+    ]
+  }
+}

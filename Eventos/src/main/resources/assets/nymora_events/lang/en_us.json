@@ -1,0 +1,9 @@
+{
+  "nymora_events.configuration.detail": "Particle detail",
+  "nymora_events.configuration.groundMist": "Mist wisps",
+  "nymora_events.configuration.ash": "Ash",
+  "nymora_events.configuration.spores": "Spores",
+  "nymora_events.configuration.mistScale": "Fog density",
+  "nymora_events.configuration.ambientSound": "Ambient sounds",
+  "nymora_events.configuration.ambientVolume": "Ambient volume"
+}

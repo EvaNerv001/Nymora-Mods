@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="nymora_events"
+version="1.6.0"
+displayName="Nymora Events"
+authors="Nymora"
+description="Eventos ambientais e minigames de Nymora."
+[[dependencies.nymora_events]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.266]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.nymora_events]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.nymora_events]]
+modId="iris"
+type="optional"
+versionRange="[1.8,1.9)"
+ordering="AFTER"
+side="CLIENT"
+[[mixins]]
+config="nymora_events.mixins.json"

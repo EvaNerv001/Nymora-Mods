@@ -1,0 +1,9 @@
+newmtl luthier
+Ka 0 0 0
+Kd 1 1 1
+map_Kd etherealms_races:item/arcane_lute_3d
+
+newmtl lumen
+Ka 1 1 1
+Kd 1 1 1
+map_Kd etherealms_races:item/arcane_lute_3d

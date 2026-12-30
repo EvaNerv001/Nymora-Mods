@@ -1,0 +1,8 @@
+{
+  "required":false,
+  "minVersion":"0.8",
+  "package":"br.com.nymora.events.mixin",
+  "compatibilityLevel":"JAVA_21",
+  "client":["IrisUniformMixin","TavernPlayerModelMixin","TavernHeldItemMixin","TavernSceneCullingMixin"],
+  "injectors":{"defaultRequire":0}
+}
