@@ -10,6 +10,7 @@ public final class ModNetwork {
         music.playBidirectional(BardPacket.TYPE, BardPacket.CODEC, BardPacket::handle);
         music.playToClient(BardRecital.TYPE, BardRecital.CODEC, (p,ctx)->ctx.enqueueWork(()->BardRecital.receive.accept(p)));
         music.playToClient(LutePacket.TYPE, LutePacket.CODEC, LutePacket::handle);
+        r.playToClient(NagaBitePacket.TYPE, NagaBitePacket.CODEC, NagaBitePacket::handle);
         r.playToClient(NagaFlightPacket.TYPE, NagaFlightPacket.CODEC, NagaFlightPacket::handle);
         r.playToClient(ShadowTestPacket.TYPE, ShadowTestPacket.CODEC, ShadowTestPacket::handle);
         r.playToClient(OrcFx.TYPE, OrcFx.CODEC, (p, ctx) -> ctx.enqueueWork(() -> etherealms.races.race.SkillState.orcFx(p.id(), p.phase())));

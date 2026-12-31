@@ -28,7 +28,7 @@ Z = **DANO**, X = **UTILIDADE**. Ids e ícones não mudaram. Os números ficam n
 | Vampiro | Forma de Morcego | 6 s invisível, muito rápido, visão noturna, monstros perdem o alvo; golpes roubam vida. |
 | Tritão | Maré | Onda de 12 blocos: dano (+na água/chuva), apaga fogo, empurra e atrasa. |
 | Tritão | Fôlego Aquático | 1 min de respiração/Graça do Golfinho/condutor; guelras úmidas (sem sufocar em terra 45 s); aliados respiram; cura na água. |
-| Nagá | Cuspe Venenoso | Veneno + fraqueza, respinga em volta. Alvo já envenenado: +4 de dano e veneno mais forte. |
+| Nagá | Investida Venenosa | Bote terrestre de até 3,25 blocos, mordida e recuo. Veneno + fraqueza, respinga em volta. Alvo já envenenado: +4 de dano e veneno mais forte. |
 | Nagá | Pele Serpentina | Limpa efeitos, Resistência II + Regeneração II 6 s, esmaga inimigos colados, envenena quem bater em você. |
 | Sátiro | Chifrada | Avanço (mais forte correndo) + atordoamento; se bater na parede, +4 e fica preso. |
 | Sátiro | Flauta de Pã | Melodia de 5 s: cura/velocidade aos aliados, lentidão aos inimigos; acorde final com Pulo/Pressa e empurrão. |

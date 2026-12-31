@@ -319,7 +319,7 @@
   "etherealms.skill.aqua_breath": "Bolha Protetora",
   "etherealms.skill.aqua_breath.desc": "UTILITY: breathe and swim better in water for 1 min; gills stay moist on land for 45 s. Heals you in water.",
   "etherealms.skill.venom_spit": "Investida Venenosa",
-  "etherealms.skill.venom_spit.desc": "DAMAGE: spit that poisons, weakens and splashes onto nearby enemies. Much more damage to an already poisoned target.",
+  "etherealms.skill.venom_spit.desc": "DAMAGE: Lunge up to 3.25 blocks from the ground, bite and recoil. The bite poisons, weakens and splashes nearby enemies. Extra damage against poisoned targets.",
   "etherealms.skill.coil": "Pele Serpentina",
   "etherealms.skill.coil.desc": "UTILITY: removes negative effects and coils up for 6 s: Resistance and Regeneration. Anyone who hits you is poisoned.",
   "etherealms.skill.peak_leap": "Peak Leap",

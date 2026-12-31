@@ -319,7 +319,7 @@
   "etherealms.skill.aqua_breath": "Bolha Protetora",
   "etherealms.skill.aqua_breath.desc": "UTILIDADE: respira e nada melhor na água por 1 min; as guelras não secam em terra por 45 s. Cura na água.",
   "etherealms.skill.venom_spit": "Investida Venenosa",
-  "etherealms.skill.venom_spit.desc": "DANO: cuspe que envenena, enfraquece e respinga em quem está perto. Em alvo já envenenado causa muito mais.",
+  "etherealms.skill.venom_spit.desc": "DANO: no chão, dê um bote de até 3,25 blocos e recue. A mordida envenena, enfraquece e respinga nos inimigos próximos. Mais dano contra alvos envenenados.",
   "etherealms.skill.coil": "Pele Serpentina",
   "etherealms.skill.coil.desc": "UTILIDADE: limpa efeitos negativos e se enrola por 6 s: Resistência e Regeneração. Quem te bater é envenenado.",
   "etherealms.skill.peak_leap": "Salto dos Picos",

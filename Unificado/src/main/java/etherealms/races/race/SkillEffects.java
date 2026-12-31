@@ -214,7 +214,7 @@ public final class SkillEffects {
             case "radiance" -> radiance(sp);
             case "blood_drain" -> { if (!bloodDrain(sp)) return false; }
             case "tidal_wave" -> tidalWave(sp);
-            case "venom_spit" -> { if (!venomSpit(sp)) return false; }
+            case "venom_spit" -> { if (!venomBite(sp)) return false; }
             case "headbutt" -> headbutt(sp);
             case "hell_chains" -> { if (!hellChains(sp)) return false; }
             case "forge_strike" -> { if (!forgeStrike(sp)) return false; }
@@ -938,15 +938,61 @@ public final class SkillEffects {
     }
 
     // ===================================================== NAGÁ =====================================================
-    /** Cuspe Venenoso: envenena e enfraquece o alvo e respinga veneno em quem está perto dele. Alvo JÁ envenenado: toxina reativa (+4 de dano, veneno mais forte). */
-    private static boolean venomSpit(ServerPlayer sp) {
-        LivingEntity t = aim(sp, 11); if (t == null) return false;
+    /** Z da Nagá. A colisão vanilla limita o avanço. A mordida exige contato após o impulso. */
+    private static boolean venomBite(ServerPlayer sp) {
+        if (!sp.onGround() || sp.isPassenger() || sp.isSwimming()) return false;
+        LivingEntity t = cone(sp, 3.25, .8).stream()
+            .filter(e -> sp.hasLineOfSight(e) && biteHeight(sp, e))
+            .min(java.util.Comparator.comparingDouble(e -> gapH(sp, e))).orElse(null);
+        if (t == null) return false;
+        var level = sp.level();
+        Vec3 start = sp.position();
+        Vec3 dir = t.position().subtract(start).multiply(1, 0, 1).normalize();
+        if (dir.lengthSqr() < .01) return false;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, new etherealms.races.network.NagaBitePacket(sp.getId()));
+        burst(sp, ParticleTypes.ITEM_SLIME, sp.getEyePosition().add(dir.scale(.34)).add(0,-.14,0), 6, .07, .01);
+        later(4, () -> {
+            if (!biteReady(sp, level) || !sp.onGround() || sp.distanceToSqr(start) > 4
+                || t.level()!=level || !valid(sp,t) || !sp.hasLineOfSight(t)) return;
+            if (t.position().subtract(sp.position()).dot(dir) <= 0) return;
+            double speed = Math.clamp((gapH(sp,t)-.36)*.51, 0, 1.48);
+            biteImpulse(sp, dir.scale(speed));
+            later(4, () -> {
+                if (!biteReady(sp, level) || sp.distanceToSqr(start)>36) return;
+                if (t.level()==level && valid(sp,t) && biteHeight(sp,t) && gapH(sp,t)<=.92
+                    && t.position().subtract(sp.position()).dot(dir)>0 && sp.hasLineOfSight(t)) {
+                    biteHit(sp,t);
+                }
+                if (sp.onGround()) {
+                    biteImpulse(sp,dir.scale(-.74));
+                    burst(sp, ParticleTypes.POOF, sp.position().add(0,.09,0), 7, .24, .025);
+                }
+            });
+        });
+        return true;
+    }
+
+    private static boolean biteReady(ServerPlayer sp, net.minecraft.world.level.Level level) {
+        return sp.level()==level && sp.isAlive() && !sp.isRemoved() && !sp.isSpectator()
+            && !sp.isPassenger() && !sp.isFallFlying() && !sp.isSwimming() && "naga".equals(ModData.race(sp));
+    }
+
+    private static boolean biteHeight(ServerPlayer sp, LivingEntity t) {
+        return t.getBoundingBox().maxY >= sp.getY()+.25 && t.getY() <= sp.getEyeY()+.25;
+    }
+
+    private static void biteImpulse(ServerPlayer sp, Vec3 v) {
+        sp.setDeltaMovement(v.x, sp.getDeltaMovement().y, v.z);
+        sp.hurtMarked = true;
+    }
+
+    private static void biteHit(ServerPlayer sp, LivingEntity t) {
         boolean reactive = t.hasEffect(MobEffects.POISON);
         hit(sp, t, reactive ? 7F : 3F); effect(t, MobEffects.POISON, 120, reactive ? 2 : 1); effect(t, MobEffects.WEAKNESS, 100, 0);
-        for (LivingEntity e : around(sp, t.position(), 3.0)) if (e != t) { effect(e, MobEffects.POISON, 80, 0); effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 0); }
-        beamTo(sp, t.getBoundingBox().getCenter(), ParticleTypes.ITEM_SLIME);
-        burst(sp, reactive ? ParticleTypes.WITCH : ParticleTypes.ITEM_SLIME, t.position().add(0, t.getBbHeight() * 0.6, 0), 20, 0.4, 0.1);
-        return true;
+        for (LivingEntity e : around(sp, t.position(), 3.0)) if (e != t && t.hasLineOfSight(e)) { effect(e, MobEffects.POISON, 80, 0); effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 0); }
+        Vec3 contact = t.getBoundingBox().getCenter().lerp(sp.getEyePosition(), .28);
+        burst(sp, ParticleTypes.ITEM_SLIME, contact, 20, .14, .09);
+        burst(sp, ParticleTypes.HAPPY_VILLAGER, contact, 9, .21, .05);
     }
     /** Pele Serpentina: troca de pele (tira efeitos negativos) e se enrola por 6 s: Resistência II e Regeneração II; inimigos colados são esmagados (dano + lentidão); quem te bater de perto é envenenado. */
     private static void coil(ServerPlayer sp) {
