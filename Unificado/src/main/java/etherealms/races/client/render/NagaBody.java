@@ -207,7 +207,7 @@ final class NagaBody {
                 int j=i+1;
                 double prior=first ? Double.NaN : supportY[j];
                 double width=radius[i]*unit*1.05+.035;
-                double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
+                double top=terrain.top(px+(first?sx:x[j]-dx),pz-(first?sz:z[j]+dz),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
                 if(!Double.isFinite(top)) {
                     // A blocked probe is not a raised floor. Keep the last contact
@@ -400,26 +400,44 @@ final class NagaBody {
                     tx*=lateral; tz*=lateral; ty=up;
                 }
             }
-            // Search the horizontal bend cone before accepting an obstructed link.
-            // Do not turn a wall into a vertical ramp.
+            // Search the bend cone in three dimensions, prioritizing the local floor.
+            // A wall is not a reason to raise a grounded segment.
             if(obstacle!=null && i>0) {
                 double r=Math.max(.012,radius[i]*unit*.85);
-                if(!obstacle.clear(x[i],y[i],z[i],x[i]+l*tx,y[i]+l*ty,z[i]+l*tz,r)) {
-                    double base=Math.atan2(tx,tz), best=Double.POSITIVE_INFINITY;
-                    double bx=tx,by=ty,bz=tz;
-                    for(int k=0;k<=12;k++) {
-                        double angle=base+((k+1)/2)*.24*(k%2==0?-1:1);
-                        for(int v=0;v<3;v++) {
-                            double cy=v==0?ty:v==1?Math.min(ty,0):ay;
-                            double horizontal=Math.sqrt(Math.max(0,1-cy*cy));
-                            double cx=Math.sin(angle)*horizontal,cz=Math.cos(angle)*horizontal;
-                            if(cx*ax+cy*ay+cz*az<Math.cos(bendLimit(i))-1e-8) continue;
-                            if(!obstacle.clear(x[i],y[i],z[i],x[i]+l*cx,y[i]+l*cy,z[i]+l*cz,r)) continue;
+                boolean level=solid && bite<0 && Math.abs(ground[j]-ground[i])<.04;
+                double maxY=level ? Math.max(y[i],support+.025) : Double.POSITIVE_INFINITY;
+                boolean blocked=!obstacle.clear(x[i],y[i],z[i],x[i]+l*tx,y[i]+l*ty,z[i]+l*tz,r);
+                if(blocked || y[i]+l*ty>maxY+1e-6) {
+                    double best=Double.POSITIVE_INFINITY,bx=tx,by=ty,bz=tz;
+                    double cone=bendLimit(i);
+                    double hx=Math.hypot(ax,az);
+                    double ux=hx>1e-8 ? az/hx : 1, uz=hx>1e-8 ? -ax/hx : 0;
+                    double vx0=ay*uz,vy0=az*ux-ax*uz,vz0=-ay*ux;
+                    for(int ring=0;ring<=5;ring++) {
+                        double bend=cone*ring/5.0, c=Math.cos(bend), sn=Math.sin(bend);
+                        int steps=ring==0?1:24;
+                        for(int k=0;k<steps;k++) {
+                            double angle=2*Math.PI*k/steps, ca=Math.cos(angle),sa=Math.sin(angle);
+                            double cx=ax*c+sn*(ux*ca+vx0*sa);
+                            double cy=ay*c+sn*vy0*sa;
+                            double cz=az*c+sn*(uz*ca+vz0*sa);
+                            double ey=y[i]+l*cy;
+                            if(ey>maxY+1e-6) continue;
+                            if(solid && i>=4 && ey<support-.025) continue;
                             double cost=1-(cx*tx+cy*ty+cz*tz);
-                            if(cost<best) { best=cost; bx=cx; by=cy; bz=cz; }
+                            if(cost>=best) continue;
+                            if(!obstacle.clear(x[i],y[i],z[i],x[i]+l*cx,ey,z[i]+l*cz,r)) continue;
+                            best=cost; bx=cx; by=cy; bz=cz;
                         }
                     }
-                    tx=bx; ty=by; tz=bz;
+                    if(Double.isFinite(best)) { tx=bx; ty=by; tz=bz; }
+                    else if(level && y[i]+l*ty>maxY) {
+                        // No feasible pose: keep the bend limit and prefer a downward tangent.
+                        // The next tick can recover as the parent moves away from the wall.
+                        double bend=Math.min(cone,Math.acos(clamp(-ay,-1,1)));
+                        double c=Math.cos(bend),sn=Math.sin(bend);
+                        tx=ax*c-vx0*sn; ty=ay*c-vy0*sn; tz=az*c-vz0*sn;
+                    }
                 }
             }
             ax=tx; ay=ty; az=tz;

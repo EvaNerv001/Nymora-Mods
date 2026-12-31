@@ -192,6 +192,10 @@ public final class GroundMotion {
                 }
             }
         }
+        float groundOffset=3.0f*(1-s.air)*(1-s.hover)*(1-s.swim);
+        if(p.isInWater() || creativeFlight(p) || bite>=0) groundOffset=0;
+        m.body.y+=groundOffset; m.head.y+=groundOffset;
+        m.leftArm.y+=groundOffset; m.rightArm.y+=groundOffset;
         m.hat.copyFrom(m.head); m.jacket.copyFrom(m.body);
         m.leftSleeve.copyFrom(m.leftArm); m.rightSleeve.copyFrom(m.rightArm);
     }
@@ -300,7 +304,7 @@ public final class GroundMotion {
                     // Independent support per segment: a neighbour cannot raise this probe.
                     // Retain an existing higher contact when descending, but never climb
                     // above the player's feet or the segment's own last measured support.
-                    double base=Double.isFinite(prior) ? Math.max(p.getY(),prior) : p.getY();
+                    double base=Double.isFinite(prior) ? Math.max(p.getY(),Math.min(prior,p.getY()+1.0)) : p.getY();
                     double ceiling=base+.025;
                     var pad=new net.minecraft.world.phys.AABB(x-width,ceiling,z-width,x+width,ceiling+.01,z+width);
                     double drop=-3.0;
@@ -341,7 +345,7 @@ public final class GroundMotion {
             float yaw=Mth.rotLerp(pt,p.yBodyRotO,p.yBodyRot)*Mth.DEG_TO_RAD;
             // Transport the tangent first. A separate roll about local Y leaves the endpoints fixed.
             frame.set(s.waist);
-            double drawnY=body.bite>=0 ? s.waistHeight*p.getScale()*.9375/16 : Mth.lerp(pt,body.oldY[0],body.y[0]);
+            double drawnY=s.waistHeight*p.getScale()*.9375/16;
             double unit=p.getScale()*.9375/16;
             for(int i=0;i<count;i++) {
                 int j=i+1;
