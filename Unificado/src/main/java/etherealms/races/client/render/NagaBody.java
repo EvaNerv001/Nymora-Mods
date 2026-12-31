@@ -8,8 +8,6 @@ final class NagaBody {
     interface Obstacle { boolean clear(double x,double y,double z,double ex,double ey,double ez,double radius); }
     Obstacle obstacle;
     boolean supported;
-    // Altura do último apoio contíguo. Permite subir vários degraus sem buscar o teto.
-    double surfaceBase;
     private final double[] supportY,contactFloor,dropSpeed;
     final int n;
     final double[] x,y,z,oldX,oldY,oldZ,length,radius;
@@ -199,7 +197,6 @@ final class NagaBody {
         // Sample the displaced chain, then share support across the two sides of a ledge.
         double sx=0,sz=0;
         ground[0]=0;
-        surfaceBase=py;
         if(!solid) java.util.Arrays.fill(supportY,Double.NaN);
 
         for(int i=0;i<n;i++) {
@@ -212,8 +209,12 @@ final class NagaBody {
                 double width=radius[i]*unit*1.05+.035;
                 double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
+                if(!Double.isFinite(top)) {
+                    // A blocked probe is not a raised floor. Keep the last contact
+                    // only up to the current player support; collision handles the wall.
+                    top=Double.isFinite(prior) ? Math.min(prior,py) : py;
+                }
                 supportY[j]=top;
-                surfaceBase=top;
                 // Apoio em coordenadas do mundo. A rampa entre elos não realimenta a
                 // queda de cada elo, nem se desloca junto com o quadril ao descer.
                 double prev=contactFloor[j];
