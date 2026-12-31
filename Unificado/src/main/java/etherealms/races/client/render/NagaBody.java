@@ -20,7 +20,7 @@ final class NagaBody {
     // Direção amostrada por distância percorrida, independente do FPS e da câmera.
     private final double[] pathYaw=new double[128];
     private int pathHead;
-    private double pathRemainder,turnLoad;
+    private double pathRemainder,turnLoad,ledgeBend,ledgeSide=1;
     private static final double SAMPLE=.075;
 
     private double trailYaw(double distance) {
@@ -227,6 +227,18 @@ final class NagaBody {
             }
         }
 
+        // Ao descer junto à parede do degrau, abrir a base para o lado antes de subir a aresta.
+        double bend=0;
+        if(solid && n>9 && bite<0) {
+            for(int j=2;j<=9;j++) {
+                double reach=clamp((10-j)/6.0,0,1);
+                bend=Math.max(bend,clamp((ground[j]-.18)/.77,0,1)*reach);
+            }
+        }
+        if(first || !solid) ledgeBend=0;
+        if(ledgeBend<.025 && bend>.025) ledgeSide=wave(5,attack)<0?-1:1;
+        ledgeBend+=(bend-ledgeBend)*(first?1:bend>ledgeBend?.66:.24);
+
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
         double pvx=0,pvy=0,pvz=0;
@@ -237,6 +249,10 @@ final class NagaBody {
             int j=i+1;
             double u=(double)i/n, l=length[i]*unit;
             double a=bearing[i]+wave(i,attack);
+            if(ledgeBend>.001 && i<14) {
+                double fade=clamp((14-i)/7.0,0,1);
+                a+=ledgeSide*1.24*ledgeBend*fade*fade*(3-2*fade);
+            }
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
             if(bite>=0) {
