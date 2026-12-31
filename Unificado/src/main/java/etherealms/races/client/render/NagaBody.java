@@ -169,7 +169,7 @@ final class NagaBody {
             if(bite>=0) {
                 // O arco passa pela barriga depois do salto da cintura.
                 float delayed=bite-(float)(u*9);
-                belly+=unit*2.6*NagaStrike.hop(delayed)*Math.exp(-8*u);
+                belly+=unit*5.2*NagaStrike.hop(delayed)*Math.exp(-5*u);
             }
             double fall=air*clamp(sink*2,-1,1)*u;
             double slope=clamp((belly-y[i])/(l*1.65),-.74,.74);

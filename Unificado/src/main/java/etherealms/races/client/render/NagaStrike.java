@@ -12,15 +12,21 @@ final class NagaStrike {
     }
 
     static float wind(float t) { return pulse(t,0,3,3.5f,5.5f); }
-    static float snap(float t) { return pulse(t,3.5f,6.8f,8,11); }
-    static float hop(float t) { return pulse(t,8,11.8f,11.8f,16); }
+    static float snap(float t) { return pulse(t,3.25f,5.9f,8,10.8f); }
+    static float hop(float t) { return pulse(t,8,11.3f,11.3f,16); }
     static float land(float t) { return pulse(t,14,16.5f,16.5f,21); }
     static float pitch(float t) {
-        return -.25f*wind(t)+.93f*snap(t)-.34f*hop(t)+.24f*land(t);
+        return -.38f*wind(t)+1.12f*snap(t)-.47f*hop(t)+.37f*land(t)
+            -.115f*pulse(t,17,20,20,24);
     }
     // Altura em pixels do modelo. Só a frente salta, preservando o contato da cauda.
     static float lift(float t) {
-        return 1.05f*wind(t)-.65f*snap(t)+5.6f*hop(t)-1.65f*land(t);
+        return 2.2f*wind(t)+1.5f*snap(t)+8.6f*hop(t)-1.2f*land(t)
+            +1.1f*pulse(t,17,20,20,24);
+    }
+
+    static float turn(float t) {
+        return .52f*wind(t)-.08f*snap(t)-.83f*hop(t)+.32f*land(t);
     }
 
     static double wave(float t,double u) {
@@ -29,7 +35,9 @@ final class NagaStrike {
         double coil=pulse(t-(float)(u*1.6),0,2.1f,2.8f,5.5f);
         double sweep=pulse(local,7,11,12,17);
         double settle=pulse(local,13,16,16,20);
-        return Math.sin(u*6.2+.24)*(1.48*coil-1.22*sweep+.34*settle)
-            -.26*sweep*Math.sin(Math.PI*u);
+        double opening=Math.sin(u*6.55+.19)*1.84*coil;
+        double brake=Math.sin(u*5.55+.64)*1.56*sweep;
+        double flick=Math.sin(u*7.8-.65)*.73*settle;
+        return opening-brake+flick-.32*sweep*Math.sin(Math.PI*u);
     }
 }

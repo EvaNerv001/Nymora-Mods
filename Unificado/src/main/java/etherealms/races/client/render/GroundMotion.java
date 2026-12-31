@@ -135,8 +135,8 @@ public final class GroundMotion {
         float wind=NagaStrike.wind(bite), strike=NagaStrike.snap(bite);
         float recoil=NagaStrike.hop(bite), land=NagaStrike.land(bite);
         float weight=NagaStrike.pulse(bite,0,3,17,22);
-        float twist=.27f*wind-.1f*strike-.54f*recoil+.19f*land;
-        sway=sway*(1-weight)+.13f*wind-.055f*strike-.19f*recoil+.08f*land;
+        float twist=NagaStrike.turn(bite);
+        sway=sway*(1-weight)+.2f*wind-.075f*strike-.26f*recoil+.14f*land;
         lean=lean*(1-weight)+NagaStrike.pitch(bite);
         m.body.y-=NagaStrike.lift(bite);
         m.body.yRot+=twist;
@@ -157,7 +157,7 @@ public final class GroundMotion {
         m.head.x=m.body.x; m.head.y=m.body.y; m.head.z=m.body.z;
         m.head.zRot=sway*.42f;
         m.head.xRot+=lean*.47f*(1-s.swim);
-        m.head.xRot+=.22f*wind-.39f*strike+.29f*recoil-.14f*land;
+        m.head.xRot+=.29f*wind-.48f*strike+.37f*recoil-.21f*land;
         m.head.zRot-=.1f*twist;
         boolean relaxed=m.attackTime<=0 && !p.isUsingItem() && !p.swinging && !p.isSwimming()
             && !m.riding && !p.isAutoSpinAttack();
@@ -177,10 +177,10 @@ public final class GroundMotion {
                     // Os braços seguem o peito com atraso e abrem para amortecer a queda.
                     float delay=bite-(side>0 ? .65f : 1.15f);
                     float trail=NagaStrike.snap(delay), brace=NagaStrike.hop(delay);
-                    arm.xRot+=.46f*trail-(.38f+.34f*side)*wind
-                        -(.73f+.48f*side)*brace-.45f*land;
+                    arm.xRot+=.58f*trail-(.65f+.52f*side)*wind
+                        -(.98f+.79f*side)*brace-(.62f-.33f*side)*land;
                     arm.yRot+=twist-.24f*side*brace;
-                    arm.zRot-=side*(.26f*trail+.64f*brace+.25f*land);
+                    arm.zRot-=side*(.32f*trail+.84f*brace+.34f*land);
                 }
             }
         }
