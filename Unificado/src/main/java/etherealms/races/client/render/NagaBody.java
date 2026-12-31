@@ -15,6 +15,19 @@ final class NagaBody {
     private final double[] immersion;
     private boolean ready;
     private double glide, phase, idle, forward, drive, water, floatation, flying, air, sink;
+    // Direção amostrada por distância percorrida, independente do FPS e da câmera.
+    private final double[] pathYaw=new double[128];
+    private int pathHead;
+    private double pathRemainder,turnLoad;
+    private static final double SAMPLE=.075;
+
+    private double trailYaw(double distance) {
+        double index=clamp((distance-pathRemainder)/SAMPLE,0,pathYaw.length-2);
+        int i=(int)index;
+        double a=pathYaw[(pathHead-i)&127],b=pathYaw[(pathHead-i-1)&127];
+        return a+wrap(b-a)*(index-i);
+    }
+
     private double lastX,lastY,lastZ,upDrag;
     private boolean wasFlying, wasAirborne;
     private double landing;
@@ -87,11 +100,29 @@ final class NagaBody {
         idle+=.065;
         phase+=.023+drive*.45+water*(.065+.085*drive)+.036*(1-drive)*(1-flying);
         if(first) forward=yaw;
+        double oldForward=forward;
+        boolean cruising=!fly && !wet && !airborne && bite<0;
         // Turn through a reversal instead of interpolating antiparallel vectors through zero.
         // Keep a world-space heading at rest. Body yaw may follow a camera turn.
         // O recuo é de costas. A direção de deslocamento não deve inverter a espinha.
         if(bite>=0 && bite<18) forward+=clamp(wrap(yaw-forward),-.28,.28);
-        else if(speed>.006) forward+=clamp(wrap(travel-forward),-.24,.24);
+        else if(speed>.006) {
+            double limit=cruising ? clamp(speed*1.08,.045,.21) : .24;
+            forward+=clamp(wrap(travel-forward),-limit,limit);
+        }
+        turnLoad+=(clamp(Math.abs(wrap(forward-oldForward))/.075,0,1)-turnLoad)*.26;
+        if(first || !cruising) {
+            java.util.Arrays.fill(pathYaw,forward);
+            pathRemainder=0;
+        } else if(speed>.006) {
+            pathRemainder+=Math.min(2,speed);
+            while(pathRemainder>=SAMPLE) {
+                pathRemainder-=SAMPLE;
+                pathHead=(pathHead+1)&127;
+                pathYaw[pathHead]=oldForward+wrap(forward-oldForward)*(1-pathRemainder/speed);
+            }
+        }
+        double arc=0;
         double h=hip*unit;
         glide+=(clamp(speed/.38,0,1)-glide)*.21;
         double aim=forward;
@@ -103,14 +134,18 @@ final class NagaBody {
         for(int i=0;i<n;i++) {
             double u=(double)i/n;
             double route=aim;
-            if(!first && i>3 && drive>.08 && flying<.5) {
+            if(cruising) {
+                // Os primeiros elos descem da cintura. Só a projeção horizontal consome trajeto.
+                route=trailYaw(arc);
+                arc+=length[i]*unit*Math.min(1,i*.30);
+            } else if(!first && i>3 && drive>.08 && flying<.5) {
                 // The previous centreline is a spatial history of the turn.
                 double path=Math.atan2(x[i+1]-dx-gx,z[i+1]+dz-gz);
                 double history=bite>=0 ? 1-NagaStrike.pulse(bite,0,4,15,22) : 1;
                 route+=clamp(wrap(path-route),-1.5,1.5)*drive*.72*history;
             }
             // Move the change of direction down the spine rather than yawing the chain as a unit.
-            if(i>0 && !first) route+=wrap(heading-route)*(.34+.42*u);
+            if(i>0 && !first && !cruising) route+=wrap(heading-route)*(.34+.42*u);
             if(first) bearing[i]=aim;
             double lag=.66-.40*u;
             bearing[i]+=clamp(wrap(route-bearing[i])*lag,-.37,.37);
@@ -265,7 +300,9 @@ final class NagaBody {
 
     float bite=-1;
     private double wave(int i,double attack) {
-        double amplitude=(.065+.55*drive)*(1-.82*flying)*(1-.48*air);
+        double swim= Math.max(water,Math.max(air,flying));
+        double ground=(.065+.27*drive)*(1-.64*turnLoad);
+        double amplitude=(ground+(.065+.55*drive-ground)*swim)*(1-.82*flying)*(1-.48*air);
         // Long low-amplitude waves at rest, with an independent finer tip motion.
         double u=(double)i/n;
         double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)

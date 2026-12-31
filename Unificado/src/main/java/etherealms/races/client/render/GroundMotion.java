@@ -366,7 +366,14 @@ public final class GroundMotion {
                 inverse.set(frame).conjugate().transform(down);
                 float plane=down.x*down.x+down.z*down.z;
                 float roll=twist[i];
-                if(plane>.0025f) {
+                if(!preview && s.swim<.01f && s.flight<.01f && !p.isFallFlying()
+                    && !p.isPassenger() && p.onGround() && plane>.04f) {
+                    // Em terra a normal ventral é absoluta. Não acumular o atraso de rolagem
+                    // dos pais nos 37 elos. Perto da vertical a gravidade não define o giro.
+                    float target=(float)Math.atan2(-down.x,-down.z);
+                    float grip=ease((plane-.04f)/.52f);
+                    roll=target*grip;
+                } else if(plane>.0025f) {
                     float target=(float)Math.atan2(-down.x,-down.z);
                     float nearest=roll+wrap(target-roll);
                     // Resolve the pi tie consistently while the player turns through backwards.

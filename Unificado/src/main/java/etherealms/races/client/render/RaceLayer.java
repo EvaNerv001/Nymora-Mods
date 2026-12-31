@@ -385,6 +385,22 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         BbModel m = RaceModels.model(d);
         if (m == null) return;
         // (o buffer do modelo só é pedido DEPOIS da camada de escamas: pedir outro RenderType invalida o buffer anterior e o modelo dava erro e sumia)
+        if ("naga".equals(d.race()) && PREVIEW==null && !p.isSleeping() && !p.isPassenger() && !p.isFallFlying()) {
+            float bite=etherealms.races.network.NagaBitePacket.age(p,p.tickCount+pt);
+            if (bite>=0 && bite<15) {
+                BbModel mouth=RaceModels.fxModel("naga");
+                if (mouth!=null && mouth.hasClip("mordida")) {
+                    ps.pushPose();
+                    try {
+                        getParentModel().head.translateAndRotate(ps);
+                        ps.scale(1F/16F,-1F/16F,1F/16F);
+                        ps.translate(0,-24,0);
+                        mouth.render(ps,buf.getBuffer(RenderType.entityCutoutNoCull(RaceModels.fxTex("naga"))),
+                            light,LivingEntityRenderer.getOverlayCoords(p,0F),d,BbModel.Anim.clip("mordida",bite/20,false));
+                    } finally { ps.popPose(); }
+                }
+            }
+        }
         ResourceLocation body = "naga".equals(d.race()) ? NagaColors.texture(p.getUUID(), d, m) : RaceModels.tex(d);
         VertexConsumer vc = buf.getBuffer("slime".equals(d.race()) || "fairy".equals(d.race())
             ? RenderType.entityTranslucent(body) : RenderType.entityCutoutNoCull(body));
