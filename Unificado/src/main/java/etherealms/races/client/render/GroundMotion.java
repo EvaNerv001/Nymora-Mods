@@ -294,32 +294,26 @@ public final class GroundMotion {
                         ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
                     return hit.getType()==HitResult.Type.MISS ? p.getY()-8 : hit.getLocation().y;
                 };
-                body.terrain=preview || flight || wet || p.isSleeping() || p.isPassenger() || p.isFallFlying()
+                body.terrain=preview || flight || wet || up || p.isSleeping() || p.isPassenger() || p.isFallFlying()
                     ? null : (x,z,width,prior)->{
                     if(!refresh && Double.isFinite(prior)) return prior;
-                    // Start at the contiguous support, never inside a wall or above a roof.
-                    double base=body.surfaceBase;
-                    if(!Double.isFinite(base)) base=p.getY();
-                    double ceiling=base+1.001;
+                    // Independent support per segment: a neighbour cannot raise this probe.
+                    // Retain an existing higher contact when descending, but never climb
+                    // above the player's feet or the segment's own last measured support.
+                    double base=Double.isFinite(prior) ? Math.max(p.getY(),prior) : p.getY();
+                    double ceiling=base+.025;
                     var pad=new net.minecraft.world.phys.AABB(x-width,ceiling,z-width,x+width,ceiling+.01,z+width);
                     double drop=-3.0;
                     var axis=net.minecraft.core.Direction.Axis.Y;
                     for(var shape:p.level().getBlockCollisions(p,pad.expandTowards(0,drop,0))) {
                         if(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape,
                             net.minecraft.world.phys.shapes.Shapes.create(pad),net.minecraft.world.phys.shapes.BooleanOp.AND)) {
-                            // An occupied starting plane is a wall, not a support surface.
-                            return base;
+                            // No valid support at this position; do not invent a floor inside a wall.
+                            return Double.NaN;
                         }
                         drop=shape.collide(axis,pad,drop);
                     }
-                    double top=ceiling+drop;
-                    if(drop<=-3) return base-3;
-                    if(top>base+.06) {
-                        // A higher surface is accepted only if the player's own support
-                        // has reached it or the same segment was already supported there.
-                        if(top>p.getY()+.06 && (!Double.isFinite(prior) || top>prior+.06)) return base;
-                    }
-                    return top;
+                    return ceiling+drop;
                 };
                 body.obstacle=preview || p.isSpectator() || p.isPassenger() || p.isSleeping() ? null : (x,y,z,ex,ey,ez,r)->{
                     double distance=Math.sqrt((ex-x)*(ex-x)+(ey-y)*(ey-y)+(ez-z)*(ez-z));
