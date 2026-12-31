@@ -190,6 +190,9 @@ final class NagaBody {
             arc+=span;
             gx+=span*Math.sin(heading); gz+=span*Math.cos(heading);
         }
+        // O bote ganha liberdade durante o impulso e devolve o peso ao chão no pouso.
+        double strike=bite<0 ? 0 : NagaStrike.pulse(bite,0,4,14,24);
+        boolean settling=continuous && stepWeight>.3 && !airborne && speed<.006 && Math.abs(deltaY)<.01 && bite<0;
         // Sample the displaced chain, then share support across the two sides of a ledge.
         double sx=0,sz=0;
         ground[0]=0;
@@ -203,7 +206,7 @@ final class NagaBody {
             if(solid) {
                 int j=i+1;
                 double prior=first ? Double.NaN : supportY[j];
-                double width=radius[i]*unit*1.22+.065;
+                double width=radius[i]*unit*1.05+.035;
                 double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
                 supportY[j]=top;
@@ -232,12 +235,15 @@ final class NagaBody {
                 if(i>0 && (i&1)==1) ground[i]=(ground[i-1]+ground[i+1])*.5;
             }
         }
-        for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*(solid?.76:.64));
+        // Limitar o desnível por elo. Uma subida mais íngreme deixa a barriga
+        // ceder entre quinas sem esticar o esqueleto nem consultar mais blocos.
+        double rise=solid ? .94-.18*strike : .64;
+        for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*rise);
         for(int i=2;i<=n;i++) ground[i]=Math.max(ground[i],ground[i-1]-length[i-1]*unit*.72);
 
         if(solid) {
             // Arredondar as duas transições do degrau. A média não rebaixa um ponto de contato.
-            for(int pass=0;pass<3;pass++) {
+            for(int pass=0;pass<2;pass++) {
                 double left=ground[1];
                 for(int j=2;j<n;j++) {
                     double mid=ground[j];
@@ -250,17 +256,18 @@ final class NagaBody {
 
         // O degrau muda a altura, nunca a direção da trilha. Atenuar só a onda lateral.
         double relief=0;
-        if(solid && bite<0) {
+        if(solid) {
             for(int j=1;j<=n;j++) relief=Math.max(relief,Math.abs(supportY[j]-py));
         }
         double stepTarget=clamp((relief-.08)/.36,0,1);
-        stepWeight=first || !solid || bite>=0 ? stepTarget
+        stepWeight=first || !solid ? stepTarget
             : stepWeight+(stepTarget-stepWeight)*(stepTarget>stepWeight?.65:.20);
         stairWeight+=((relief>1.08?1:0)-stairWeight)*(first?1:.4);
 
-        double lipTarget=solid && bite<0 ? clamp((ground[Math.min(n,5)]-.12)/.70,0,1) : 0;
-        lipWeight=first || !solid || bite>=0 ? lipTarget
+        double lipTarget=solid ? clamp((ground[Math.min(n,5)]-.12)/.70,0,1) : 0;
+        lipWeight=first || !solid ? lipTarget
             : Math.max(lipTarget,lipWeight*.72);
+        lipWeight*=1-strike;
 
         // Dois segundos de repouso, com entrada gradual e saída rápida ao andar.
         boolean resting=solid && !airborne && bite<0 && attack<=0 && speed<.006
@@ -270,6 +277,7 @@ final class NagaBody {
         if(first || !solid || airborne || bite>=0) idleWeight=0;
         idleWeight+=((stillTicks>=40?1:0)-idleWeight)*(resting?.065:.35);
 
+        double swing=1-.83*stepWeight*(1-strike);
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
         double pvx=0,pvy=0,pvz=0;
@@ -279,7 +287,7 @@ final class NagaBody {
         for(int i=0;i<n;i++) {
             int j=i+1;
             double u=(double)i/n, l=length[i]*unit;
-            double a=bearing[i]+wave(i,attack)*(1-.83*stepWeight);
+            double a=bearing[i]+wave(i,attack)*swing;
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
             if(bite>=0) {
@@ -354,6 +362,12 @@ final class NagaBody {
                 tz+=((oz-oldZ[i])/l-tz)*hold;
             }
             if(floor!=null) ty=Math.max(ty,clamp((support-y[i])/l,-1,1));
+            // Filtrar a direção antes de normalizar preserva o comprimento e a dobra máxima.
+            if(settling && i>0) {
+                double dx0=(ox-oldX[i])/l,dy0=(oy-oldY[i])/l,dz0=(oz-oldZ[i])/l;
+                double w=.14;
+                tx=dx0+w*(tx-dx0); ty=dy0+w*(ty-dy0); tz=dz0+w*(tz-dz0);
+            }
             double mag=Math.sqrt(tx*tx+ty*ty+tz*tz);
             if(mag<1e-7) { tx=ax; ty=ay; tz=az; mag=1; }
             tx/=mag; ty/=mag; tz/=mag;
@@ -362,7 +376,7 @@ final class NagaBody {
                 double dot=tx*ax+ty*ay+tz*az;
                 double limit=bendLimit(i);
                 if(solid && i>=5 && bite<0 && !airborne && Math.abs(ground[j]-ground[i])>.004
-                    && y[i]+ty*l>=support-.01) limit=.30;
+                    && y[i]+ty*l>=support-.01) limit=.41;
                 if(dot<Math.cos(limit)) {
                     double k=Math.sin(limit)/Math.sqrt(Math.max(1e-12,1-dot*dot));
                     if(dot<-.999999) { tx=ax; ty=ay; tz=az; }
@@ -375,7 +389,7 @@ final class NagaBody {
             }
             // Normalisation and the bend constraint can undo the pre-contact correction.
             // Project on the support plane while preserving the length and bend cone.
-            if(solid && i>0 && y[i]+l*ty<support) {
+            if(solid && !settling && i>0 && y[i]+l*ty<support) {
                 double up=clamp((support-y[i])/l,-1,1);
                 double lateral=Math.sqrt(Math.max(0,1-up*up))/Math.max(1e-9,Math.hypot(tx,tz));
                 if(Math.hypot(tx,tz)>1e-8 && lateral*(tx*ax+tz*az)+up*ay>=Math.cos(bendLimit(i))-1e-9) {
