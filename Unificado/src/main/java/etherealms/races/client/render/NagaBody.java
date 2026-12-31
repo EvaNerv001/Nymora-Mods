@@ -310,13 +310,16 @@ final class NagaBody {
             if(i==0) { tx=rootX; ty=rootY; tz=rootZ; }
             if(i>0) {
                 double dot=tx*ax+ty*ay+tz*az;
-                if(dot<Math.cos(LIMIT)) {
-                    double k=Math.sin(LIMIT)/Math.sqrt(Math.max(1e-12,1-dot*dot));
+                double limit=LIMIT;
+                if(solid && i>=5 && bite<0 && !airborne && Math.abs(ground[j]-ground[i])>.004
+                    && y[i]+ty*l>=support-.01) limit=.30;
+                if(dot<Math.cos(limit)) {
+                    double k=Math.sin(limit)/Math.sqrt(Math.max(1e-12,1-dot*dot));
                     if(dot<-.999999) { tx=ax; ty=ay; tz=az; }
                     else {
-                        tx=ax*Math.cos(LIMIT)+(tx-dot*ax)*k;
-                        ty=ay*Math.cos(LIMIT)+(ty-dot*ay)*k;
-                        tz=az*Math.cos(LIMIT)+(tz-dot*az)*k;
+                        tx=ax*Math.cos(limit)+(tx-dot*ax)*k;
+                        ty=ay*Math.cos(limit)+(ty-dot*ay)*k;
+                        tz=az*Math.cos(limit)+(tz-dot*az)*k;
                     }
                 }
             }

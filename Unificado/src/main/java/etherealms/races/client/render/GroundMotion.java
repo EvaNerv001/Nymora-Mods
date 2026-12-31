@@ -297,7 +297,8 @@ public final class GroundMotion {
                 body.terrain=preview || flight || wet || p.isPassenger() || p.isFallFlying()
                     ? null : (x,z,width,prior)->{
                     if(!refresh && Double.isFinite(prior)) return prior;
-                    double ceiling=p.getY()+1.25;
+                    // A busca parte do apoio vizinho, limitada a um degrau por vez.
+                    double ceiling=body.surfaceBase+1.08;
                     var pad=new net.minecraft.world.phys.AABB(x-width,ceiling,z-width,x+width,ceiling+.01,z+width);
                     // VoxelShape.collide respects the individual treads, slabs and cutouts.
                     // Climbing retracts the tip horizontally. Only retain a previously hit face.
@@ -312,7 +313,8 @@ public final class GroundMotion {
                             if(Math.abs(ceiling+wide-prior)<.001) drop=wide;
                         }
                     }
-                    return drop<=-3 ? floor.at(x,z) : ceiling+drop;
+                    if(drop>-3) return ceiling+drop;
+                    return floor.at(x,z);
                 };
                 tangent.set(0,-1,0).rotate(s.waist).rotateX(-s.swimTilt).rotateY(p.yBodyRot*Mth.DEG_TO_RAD).normalize();
                 body.rootX=tangent.x; body.rootY=tangent.y; body.rootZ=tangent.z;
