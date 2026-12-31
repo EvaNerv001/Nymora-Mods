@@ -21,7 +21,7 @@ final class NagaBody {
     private final double[] pathYaw=new double[128];
     private int pathHead;
     private double pathRemainder,turnLoad,ledgeBend,ledgeSide=1;
-    private double crawlPhase,crawlWeight;
+    private double crawlPhase,crawlWeight,stairWeight;
     private final double[] arcAt;
     private static final double SAMPLE=.075;
 
@@ -256,7 +256,8 @@ final class NagaBody {
         }
         if(first || !solid) ledgeBend=0;
         if(ledgeBend<.025 && bend>.025) ledgeSide=wave(5,attack)<0?-1:1;
-        double response=staircase?.35:.66;
+        stairWeight+=((staircase?1:0)-stairWeight)*(first?1:.4);
+        double response=.66-.31*stairWeight;
         ledgeBend+=(bend-ledgeBend)*(first?1:bend>ledgeBend?response:.22);
 
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
@@ -271,7 +272,7 @@ final class NagaBody {
             double a=bearing[i]+wave(i,attack);
             if(ledgeBend>.001 && i<14) {
                 double fade=clamp((14-i)/7.0,0,1);
-                a+=ledgeSide*(staircase?.91:1.24)*ledgeBend*fade*fade*(3-2*fade);
+                a+=ledgeSide*(1.24-.33*stairWeight)*ledgeBend*fade*fade*(3-2*fade);
             }
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
@@ -340,8 +341,8 @@ final class NagaBody {
                 ty-=.045*(1-fluid)*(1-flying);
             }
             // Na escada, amortecer a rotação relativa antes de impor os limites geométricos.
-            if(continuous && staircase && bite<0 && i>0 && (ground[j]>.06 || Math.abs(ground[i]-ground[j])>.004)) {
-                double hold=.43*clamp(i/7.0,0,1);
+            if(continuous && stairWeight>.001 && bite<0 && i>0 && (ground[j]>.06 || Math.abs(ground[i]-ground[j])>.004)) {
+                double hold=.43*stairWeight*clamp(i/7.0,0,1);
                 tx+=((ox-oldX[i])/l-tx)*hold;
                 ty+=((oy-oldY[i])/l-ty)*hold;
                 tz+=((oz-oldZ[i])/l-tz)*hold;
