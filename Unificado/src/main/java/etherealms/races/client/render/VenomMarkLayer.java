@@ -36,7 +36,11 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
         marks.put(target,new Mark(target.tickCount,x,z));
     }
 
-    private record Mark(int tick,int x,int z) {}
+    private static final class Mark {
+        final int tick,x,z;
+        int face=-1;
+        Mark(int tick,int x,int z) { this.tick=tick; this.x=x; this.z=z; }
+    }
 
     @Override public void render(PoseStack ps,MultiBufferSource buffers,int light,T e,float swing,float amount,
                                  float pt,float age,float headYaw,float pitch) {
@@ -68,11 +72,14 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
                 if(!getParentModel().getClass().getName().startsWith("net.minecraft.client.model.")) return;
                 Surface s=new Surface(m,e.getBbHeight());
                 getParentModel().renderToBuffer(new PoseStack(),s,light,OverlayTexture.NO_OVERLAY,-1);
-                if(s.size==0) return;
+                if(s.size==0) { m.face=-1; return; }
+                m.face=s.selected;
                 ps.translate(s.center.x,s.center.y,s.center.z);
                 size=s.size;
+                ps.mulPose(new org.joml.Quaternionf().rotationTo(0,0,-1,s.normal.x,s.normal.y,s.normal.z));
             }
-            ps.mulPose(com.mojang.math.Axis.YP.rotation((float)Math.atan2(-m.x,-m.z)));
+            if(getParentModel() instanceof HumanoidModel<?>)
+                ps.mulPose(com.mojang.math.Axis.YP.rotation((float)Math.atan2(-m.x,-m.z)));
             VertexConsumer v=buffers.getBuffer(RenderType.entityTranslucent(TEX));
             float u=(frame%4)*.25f,w=(frame/4)*.25f,h=size*.5f;
             point(ps,v,-h,-h,u,w,alpha);
@@ -92,7 +99,8 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
         final Mark mark;
         final float chest;
         final Vector3f center=new Vector3f(),a=new Vector3f(),b=new Vector3f(),c=new Vector3f();
-        int vertex;
+        final Vector3f normal=new Vector3f();
+        int vertex,selected;
         float score=-Float.MAX_VALUE,size;
         Surface(Mark mark,float height) { this.mark=mark; chest=1.501f-height*.61f; }
         public VertexConsumer addVertex(float x,float y,float z) {
@@ -101,15 +109,17 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
                 case 1 -> b.set(x,y,z);
                 case 2 -> c.set(x,y,z);
                 case 3 -> {
+                    // A face é escolhida no primeiro quadro. Manter o índice durante a caminhada.
+                    if(mark.face>=0 && vertex!=mark.face) break;
                     float width=b.distance(a),height=b.distance(c),span=Math.min(width,height);
                     if(span<.045f) break;
                     float cx=(a.x+c.x)*.5f,cy=(a.y+c.y)*.5f,cz=(a.z+c.z)*.5f;
                     b.sub(a); c.sub(a); b.cross(c).normalize();
                     float facing=b.x*mark.x+b.z*mark.z;
-                    if(facing<.92f) break;
+                    if(!Float.isFinite(facing) || (mark.face<0 && facing<.65f)) break;
                     float value=cx*mark.x+cz*mark.z-Math.abs(cy-chest)-Math.abs(cx*mark.z-cz*mark.x)+span*.6f;
                     if(value>score) {
-                        score=value;
+                        score=value; selected=vertex; normal.set(b);
                         center.set(cx,cy,cz).fma(.004f,b);
                         size=Math.min(.32f,span*.82f);
                     }
