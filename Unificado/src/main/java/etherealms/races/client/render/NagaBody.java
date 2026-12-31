@@ -5,6 +5,8 @@ final class NagaBody {
     interface Floor { double at(double x,double z); }
     interface Contact { double top(double x,double z,double width,double previous); }
     Contact terrain;
+    interface Obstacle { boolean clear(double x,double y,double z,double ex,double ey,double ez,double radius); }
+    Obstacle obstacle;
     boolean supported;
     // Altura do último apoio contíguo. Permite subir vários degraus sem buscar o teto.
     double surfaceBase;
@@ -115,7 +117,7 @@ final class NagaBody {
         phase+=.023+drive*.45+water*(.065+.085*drive)+.036*(1-drive)*(1-flying);
         if(first) forward=yaw;
         double oldForward=forward;
-        boolean cruising=!fly && !wet && (!airborne || (solid && dy<=0 && deltaY>-.55));
+        boolean cruising=!fly && !wet && !airborne;
         // Turn through a reversal instead of interpolating antiparallel vectors through zero.
         // Keep a world-space heading at rest. Body yaw may follow a camera turn.
         // O recuo é de costas. A direção de deslocamento não deve inverter a espinha.
@@ -211,7 +213,7 @@ final class NagaBody {
                 double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
                 supportY[j]=top;
-                surfaceBase=Math.max(py,top);
+                surfaceBase=top;
                 // Apoio em coordenadas do mundo. A rampa entre elos não realimenta a
                 // queda de cada elo, nem se desloca junto com o quadril ao descer.
                 double prev=contactFloor[j];
@@ -362,7 +364,7 @@ final class NagaBody {
                 ty+=((oy-oldY[i])/l-ty)*hold;
                 tz+=((oz-oldZ[i])/l-tz)*hold;
             }
-            if(floor!=null) ty=Math.max(ty,clamp((support-y[i])/l,-1,1));
+            if(floor!=null && !airborne && !fly && !wet) ty=Math.max(ty,clamp((support-y[i])/l,-1,1));
             // Filtrar a direção antes de normalizar preserva o comprimento e a dobra máxima.
             if(settling && i>0) {
                 double dx0=(ox-oldX[i])/l,dy0=(oy-oldY[i])/l,dz0=(oz-oldZ[i])/l;
@@ -395,6 +397,28 @@ final class NagaBody {
                 double lateral=Math.sqrt(Math.max(0,1-up*up))/Math.max(1e-9,Math.hypot(tx,tz));
                 if(Math.hypot(tx,tz)>1e-8 && lateral*(tx*ax+tz*az)+up*ay>=Math.cos(bendLimit(i))-1e-9) {
                     tx*=lateral; tz*=lateral; ty=up;
+                }
+            }
+            // Search the horizontal bend cone before accepting an obstructed link.
+            // Do not turn a wall into a vertical ramp.
+            if(obstacle!=null && i>0) {
+                double r=Math.max(.012,radius[i]*unit*.85);
+                if(!obstacle.clear(x[i],y[i],z[i],x[i]+l*tx,y[i]+l*ty,z[i]+l*tz,r)) {
+                    double base=Math.atan2(tx,tz), best=Double.POSITIVE_INFINITY;
+                    double bx=tx,by=ty,bz=tz;
+                    for(int k=0;k<=12;k++) {
+                        double angle=base+((k+1)/2)*.24*(k%2==0?-1:1);
+                        for(int v=0;v<3;v++) {
+                            double cy=v==0?ty:v==1?Math.min(ty,0):ay;
+                            double horizontal=Math.sqrt(Math.max(0,1-cy*cy));
+                            double cx=Math.sin(angle)*horizontal,cz=Math.cos(angle)*horizontal;
+                            if(cx*ax+cy*ay+cz*az<Math.cos(bendLimit(i))-1e-8) continue;
+                            if(!obstacle.clear(x[i],y[i],z[i],x[i]+l*cx,y[i]+l*cy,z[i]+l*cz,r)) continue;
+                            double cost=1-(cx*tx+cy*ty+cz*tz);
+                            if(cost<best) { best=cost; bx=cx; by=cy; bz=cz; }
+                        }
+                    }
+                    tx=bx; ty=by; tz=bz;
                 }
             }
             ax=tx; ay=ty; az=tz;

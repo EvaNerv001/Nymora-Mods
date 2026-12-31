@@ -297,24 +297,40 @@ public final class GroundMotion {
                 body.terrain=preview || flight || wet || p.isSleeping() || p.isPassenger() || p.isFallFlying()
                     ? null : (x,z,width,prior)->{
                     if(!refresh && Double.isFinite(prior)) return prior;
-                    // A busca parte do apoio vizinho, limitada a um degrau por vez.
-                    double ceiling=body.surfaceBase+1.08;
+                    // Start at the contiguous support, never inside a wall or above a roof.
+                    double base=body.surfaceBase;
+                    if(!Double.isFinite(base)) base=p.getY();
+                    double ceiling=base+1.001;
                     var pad=new net.minecraft.world.phys.AABB(x-width,ceiling,z-width,x+width,ceiling+.01,z+width);
-                    // VoxelShape.collide respects the individual treads, slabs and cutouts.
-                    // Climbing retracts the tip horizontally. Only retain a previously hit face.
-                    double margin=Math.min(.09,width*.38);
-                    var release=pad.inflate(margin,0,margin);
                     double drop=-3.0;
                     var axis=net.minecraft.core.Direction.Axis.Y;
-                    for(var shape:p.level().getBlockCollisions(p,release.expandTowards(0,drop,0))) {
-                        drop=shape.collide(axis,pad,drop);
-                        if(prior>ceiling+drop+.001) {
-                            double wide=shape.collide(axis,release,drop);
-                            if(Math.abs(ceiling+wide-prior)<.001) drop=wide;
+                    for(var shape:p.level().getBlockCollisions(p,pad.expandTowards(0,drop,0))) {
+                        if(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape,
+                            net.minecraft.world.phys.shapes.Shapes.create(pad),net.minecraft.world.phys.shapes.BooleanOp.AND)) {
+                            // An occupied starting plane is a wall, not a support surface.
+                            return base;
                         }
+                        drop=shape.collide(axis,pad,drop);
                     }
-                    if(drop>-3) return ceiling+drop;
-                    return floor.at(x,z);
+                    double top=ceiling+drop;
+                    if(drop<=-3) return base-3;
+                    if(top>base+.06) {
+                        // A higher surface is accepted only if the player's own support
+                        // has reached it or the same segment was already supported there.
+                        if(top>p.getY()+.06 && (!Double.isFinite(prior) || top>prior+.06)) return base;
+                    }
+                    return top;
+                };
+                body.obstacle=preview || p.isSpectator() || p.isPassenger() || p.isSleeping() ? null : (x,y,z,ex,ey,ez,r)->{
+                    double distance=Math.sqrt((ex-x)*(ex-x)+(ey-y)*(ey-y)+(ez-z)*(ez-z));
+                    int samples=Math.max(1,(int)Math.ceil(distance/Math.max(.025,r*.5)));
+                    for(int k=1;k<=samples;k++) {
+                        double t=(double)k/samples;
+                        double wx=p.getX()+x+(ex-x)*t, wy=p.getY()+y+(ey-y)*t, wz=p.getZ()-z-(ez-z)*t;
+                        var box=new net.minecraft.world.phys.AABB(wx-r,wy-r,wz-r,wx+r,wy+r,wz+r).deflate(.001);
+                        if(p.level().getBlockCollisions(p,box).iterator().hasNext()) return false;
+                    }
+                    return true;
                 };
                 tangent.set(0,-1,0).rotate(s.waist).rotateX(-s.swimTilt).rotateY(p.yBodyRot*Mth.DEG_TO_RAD).normalize();
                 body.rootX=tangent.x; body.rootY=tangent.y; body.rootZ=tangent.z;
@@ -324,6 +340,7 @@ public final class GroundMotion {
                     s.waistHeight,preview||warped?0:p.getX()-p.xo,dy,preview||warped?0:p.getZ()-p.zo,
                     flight,wet,up,s.waterY-p.getY(),dive,attack,floor);
                 body.terrain=null;
+                body.obstacle=null;
             }
             if(rendered==pt) return;
             rendered=pt;
