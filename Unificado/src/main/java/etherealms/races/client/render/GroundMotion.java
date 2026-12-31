@@ -294,7 +294,7 @@ public final class GroundMotion {
                         ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
                     return hit.getType()==HitResult.Type.MISS ? p.getY()-8 : hit.getLocation().y;
                 };
-                body.terrain=preview || flight || wet || p.isPassenger() || p.isFallFlying()
+                body.terrain=preview || flight || wet || p.isSleeping() || p.isPassenger() || p.isFallFlying()
                     ? null : (x,z,width,prior)->{
                     if(!refresh && Double.isFinite(prior)) return prior;
                     // A busca parte do apoio vizinho, limitada a um degrau por vez.
@@ -362,8 +362,9 @@ public final class GroundMotion {
                     tangent.normalize();
                     float bend=(float)Math.acos(Mth.clamp(-tangent.y,-1,1));
                     float axis=(float)Math.hypot(tangent.x,tangent.z);
-                    if(axis<1e-6f) local[i].rotationX(tangent.y>0 ? -.49f : 0);
-                    else local[i].rotationAxis(Math.min(.49f,bend),-tangent.z/axis,0,tangent.x/axis);
+                    float limit=(float)body.bendLimit(i);
+                    if(axis<1e-6f) local[i].rotationX(tangent.y>0 ? -limit : 0);
+                    else local[i].rotationAxis(Math.min(limit,bend),-tangent.z/axis,0,tangent.x/axis);
                 }
                 frame.mul(local[i]).normalize();
                 if(body.supported) {
