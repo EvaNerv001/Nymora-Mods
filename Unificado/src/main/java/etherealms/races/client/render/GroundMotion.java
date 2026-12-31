@@ -372,7 +372,12 @@ public final class GroundMotion {
                     // dos pais nos 37 elos. Perto da vertical a gravidade não define o giro.
                     float target=(float)Math.atan2(-down.x,-down.z);
                     float grip=ease((plane-.04f)/.52f);
-                    roll=target*grip;
+                    // Abaixo do quadril ainda há liberdade para torcer. Não interpolar
+                    // diretamente entre -pi e +pi ao atravessar a direção oposta.
+                    float delta=wrap(target-roll);
+                    float follow=1-(float)Math.exp(-1.35*s.dt);
+                    float soft=roll+Mth.clamp(delta*follow,-.2f*s.dt,.2f*s.dt);
+                    roll=wrap(soft+wrap(target-soft)*grip);
                 } else if(plane>.0025f) {
                     float target=(float)Math.atan2(-down.x,-down.z);
                     float nearest=roll+wrap(target-roll);

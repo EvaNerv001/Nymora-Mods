@@ -111,7 +111,7 @@ final class NagaBody {
             forward+=clamp(wrap(travel-forward),-limit,limit);
         }
         turnLoad+=(clamp(Math.abs(wrap(forward-oldForward))/.075,0,1)-turnLoad)*.26;
-        if(first || !cruising) {
+        if(first || fly || wet || bite>=0) {
             java.util.Arrays.fill(pathYaw,forward);
             pathRemainder=0;
         } else if(speed>.006) {
