@@ -1,0 +1,6 @@
+!gradle/wrapper/gradle-wrapper.jar
+**/__pycache__/
+*.class
+run-server-check/
+docs/fase1-grimorio/alfabeto/_inspect/
+docs/fase1-grimorio/item-referencia/pintar_item_32.py

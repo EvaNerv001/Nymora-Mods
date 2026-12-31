@@ -21,7 +21,7 @@ public final class Penmanship {
         private final double margin;
         private double best;
         public Trace(int rune,int stroke,boolean assisted){
-            Glyph g=SIGNS[rune];line=g.paths[stroke];margin=g.tolerance+(assisted?3:0);
+            Glyph g=SIGNS[rune];line=g.paths[stroke];margin=g.tolerance+(assisted?4.5:0);
         }
         public boolean complete(){return segment==line.length-2;}
         public boolean add(int sample){

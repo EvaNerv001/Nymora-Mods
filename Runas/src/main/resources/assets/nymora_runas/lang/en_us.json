@@ -1,6 +1,12 @@
 {
+  "item.nymora_runas.grimoire_profane": "Profane Grimoire",
+  "item.nymora_runas.page_arcane": "Arcane Contract Page",
+  "item.nymora_runas.page_abyssal": "Abyssal Contract Page",
+  "nymora_runas.folio.hint": "Sneak and use the book with the page in your off hand.",
+  "nymora_runas.folio.duplicate": "This copy already contains that page.",
+  "nymora_runas.folio.inserted": "Page restored.",
   "item.nymora_runas.cinzel": "Runic Brush",
-  "item.nymora_runas.vinculo": "Runic Compass",
+  "item.nymora_runas.vinculo": "Bond Crystal",
   "block.nymora_runas.ritual": "Runic Circle",
   "item.nymora_runas.grimorio": "Grimoire of Nymora",
   "death.attack.nymora_runas.veils": "%1$s was unmade, but never rebuilt.",

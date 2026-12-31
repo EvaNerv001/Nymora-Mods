@@ -22,7 +22,7 @@ public final class RuneScreen extends Screen {
     private float baseY;
     private final float[] buttonLight=new float[4];
     public RuneScreen(RuneNet.Menu menu){
-        super(Component.literal(menu.marker()?"BÚSSOLA RÚNICA":"TRAVESSIA RÚNICA"));
+        super(Component.literal(menu.marker()?"CRISTAL DOS VÍNCULOS":"TRAVESSIA RÚNICA"));
         this.menu=menu;
     }
     boolean travelMenu(){return !menu.marker();}
@@ -190,7 +190,7 @@ public final class RuneScreen extends Screen {
             label(g,!l.valid()?"Indisponível":same?Math.round(Math.sqrt(minecraft.player.distanceToSqr(p.getCenter())))+" blocos":"Outra dimensão",237,131,128,ink);
         }else{
             label(g,selected<0?"Selecione um vínculo":"Local atual",237,103,132,ink);
-            label(g,menu.marker()?count+"/5 vínculos":"Use a bússola para",237,120,128,ink);
+            label(g,menu.marker()?count+"/5 vínculos":"Use o cristal para",237,120,128,ink);
             if(!menu.marker())label(g,"gravar destinos",237,131,128,ink);
         }
         if(menu.marker()){

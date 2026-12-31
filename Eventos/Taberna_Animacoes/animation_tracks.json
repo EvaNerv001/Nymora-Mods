@@ -1,0 +1,4907 @@
+{
+  "format": "nymora reference animation v1",
+  "space": {
+    "units": "Blockbench pixels; 16 px/block",
+    "up": "+Y",
+    "forward": "+Z",
+    "rotation": "degrees XYZ; convert to renderer convention once",
+    "origin": "pelvis (0,12,0) in rig; align with actual seat, not arbitrary offset"
+  },
+  "bones": {
+    "root": [
+      null,
+      [
+        0,
+        12,
+        0
+      ]
+    ],
+    "body": [
+      "root",
+      [
+        0,
+        12,
+        0
+      ]
+    ],
+    "head": [
+      "body",
+      [
+        0,
+        24,
+        0
+      ]
+    ],
+    "right_arm": [
+      "body",
+      [
+        -6,
+        22,
+        0
+      ]
+    ],
+    "left_arm": [
+      "body",
+      [
+        6,
+        22,
+        0
+      ]
+    ],
+    "right_leg": [
+      "root",
+      [
+        -2,
+        12,
+        0
+      ]
+    ],
+    "left_leg": [
+      "root",
+      [
+        2,
+        12,
+        0
+      ]
+    ],
+    "right_grip": [
+      "right_arm",
+      [
+        -6,
+        11,
+        0
+      ]
+    ],
+    "left_grip": [
+      "left_arm",
+      [
+        6,
+        11,
+        0
+      ]
+    ],
+    "camera": [
+      "head",
+      [
+        0,
+        29,
+        0
+      ]
+    ]
+  },
+  "animations": {
+    "idle": {
+      "duration_seconds": 3.0,
+      "loop": "loop",
+      "events_seconds": {},
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.5,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                1,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -27,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -27,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 3,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "drink": {
+      "duration_seconds": 3.2,
+      "loop": "once",
+      "events_seconds": {
+        "grab": 0.65,
+        "sip_start": 1.55,
+        "sip_end": 2.0,
+        "release": 2.8
+      },
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.35,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                13,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                13,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -48,
+                0,
+                8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -30,
+                0,
+                4
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.65,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                16,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -65,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.2,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                1,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -115,
+                0,
+                -35
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.55,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -6,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -18,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -133,
+                0,
+                -42
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -132,
+                0,
+                -41
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.25,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -107,
+                0,
+                -25
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.8,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                13,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -65,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 3.2,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "card": {
+      "duration_seconds": 2.6,
+      "loop": "once",
+      "events_seconds": {
+        "grab": 0.6,
+        "inspect": 1.1,
+        "activate": 2.05,
+        "release": 2.25
+      },
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.35,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                14,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                18,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -55,
+                0,
+                14
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.6,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                19,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -65,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.1,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                17,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -100,
+                0,
+                -26
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -87,
+                0,
+                -18
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.6,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                13,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -103,
+                0,
+                -26
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -89,
+                0,
+                -18
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.05,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                13,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                12,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -70,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.25,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                15,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -65,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.6,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "dizzy": {
+      "duration_seconds": 2.8,
+      "loop": "loop",
+      "events_seconds": {},
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.65,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -4,
+                0,
+                -9
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -9,
+                12,
+                -12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -34,
+                0,
+                -13
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -18,
+                0,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.35,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                6,
+                0,
+                10
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                12,
+                -10,
+                14
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -20,
+                0,
+                -8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -40,
+                0,
+                18
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.1,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -5,
+                0,
+                -6
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -6,
+                8,
+                -13
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.8,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "defeat": {
+      "duration_seconds": 3.4,
+      "loop": "hold",
+      "events_seconds": {
+        "chair_tilt": 1.25,
+        "fall": 1.65,
+        "land": 2.1,
+        "restore_control_after": 3.4
+      },
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.45,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -8,
+                0,
+                -9
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -12,
+                8,
+                -12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.85,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                8,
+                0,
+                10
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                12,
+                -8,
+                12
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -58,
+                0,
+                -22
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -58,
+                0,
+                22
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.25,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -24,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -17,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -85,
+                0,
+                -20
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -80,
+                0,
+                20
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.65,
+          "bones": {
+            "root": {
+              "rotation": [
+                -48,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                -2,
+                -4
+              ]
+            },
+            "body": {
+              "rotation": [
+                -9,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -6,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -65,
+                0,
+                -37
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -65,
+                0,
+                37
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.1,
+          "bones": {
+            "root": {
+              "rotation": [
+                -88,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                -8,
+                -14
+              ]
+            },
+            "body": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -55
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                55
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -15,
+                0,
+                -8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -20,
+                0,
+                8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.5,
+          "bones": {
+            "root": {
+              "rotation": [
+                -88,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                -8,
+                -14
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -18,
+                0,
+                -58
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -18,
+                0,
+                58
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -8,
+                0,
+                -8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -12,
+                0,
+                8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 3.4,
+          "bones": {
+            "root": {
+              "rotation": [
+                -88,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                -8,
+                -14
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -18,
+                0,
+                -58
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -18,
+                0,
+                58
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -8,
+                0,
+                -8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -12,
+                0,
+                8
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "victory": {
+      "duration_seconds": 2.2,
+      "loop": "once",
+      "events_seconds": {},
+      "keyposes": [
+        {
+          "time": 0,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.45,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -9,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -145,
+                0,
+                -25
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -135,
+                0,
+                25
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 0.85,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                -4,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -10,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -168,
+                0,
+                -20
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -158,
+                0,
+                20
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 1.25,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                -5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -147,
+                0,
+                -25
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -145,
+                0,
+                25
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "time": 2.2,
+          "bones": {
+            "root": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "body": {
+              "rotation": [
+                3,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "head": {
+              "rotation": [
+                5,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_arm": {
+              "rotation": [
+                -25,
+                0,
+                -5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_arm": {
+              "rotation": [
+                -25,
+                0,
+                5
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_leg": {
+              "rotation": [
+                -90,
+                0,
+                -3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_leg": {
+              "rotation": [
+                -90,
+                0,
+                3
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "right_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "left_grip": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            "camera": {
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "grip": {
+    "right": "right_grip",
+    "left": "left_grip",
+    "note": "attach actual goblet/card using calibrated local transform and maintain object orientation; transfer on grab/release events"
+  },
+  "fp": "Use arm tracks and derive camera from head/root; do not render body/legs in first person. FP clips are source variants, not final Minecraft viewmodel calibration."
+}

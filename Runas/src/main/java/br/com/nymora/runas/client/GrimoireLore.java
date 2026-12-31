@@ -53,8 +53,8 @@ public final class GrimoireLore {
     }
     private static void reload() throws IOException {
         Files.createDirectories(DIR);
-        defaults("01_lore.txt","fundamentos.txt","29a68e255ce189e18443c57fcc885ed3f0cb70ab75d34fa2633de18b60c1af19");
-        defaults("06_catalisador.txt","catalisador.txt","4e2cd2ae9106f4a3408f34b206faa59a35a3e380b32791871ddf18fead2df556","cf9d8f45cd0b890b86701c498408ad3c1e7d780ec28ccffca35373d099ce9e69");
+        defaults("01_lore.txt","fundamentos.txt","e2a545da65f8796b9220d73483713a3de92c5545e399e95f17c0eabb3398afb4","29a68e255ce189e18443c57fcc885ed3f0cb70ab75d34fa2633de18b60c1af19","61728a134fd11fb02d0c90d8430f44218dd71bb4742cd19a7c09d9a95b8062ff","4a2c70655e382587815834c50bb6e57ec10c9cce2f7e0e5fe40e9087c3613250","5b54ad0e633fbb0858750e743abab0c9344ca0fd39d601512880a4ed64b0c090");
+        defaults("06_catalisador.txt","catalisador.txt","4e2cd2ae9106f4a3408f34b206faa59a35a3e380b32791871ddf18fead2df556","cf9d8f45cd0b890b86701c498408ad3c1e7d780ec28ccffca35373d099ce9e69","d54369f10478ffb713063c2fecfb32592f604cee3fe6fb97759d16205bea7d91","7e592ac794dc7183ac2908f240751af639eaf079c4f1c44a2505790da5a4b6be","7265acc56bd5aed08e7b9e038ff9b6824ee563c7efe598a7790135512c1ebb96");
         List<Codex.Page> next=new ArrayList<>();
         try(var files=Files.list(DIR)){
             for(Path file:files.filter(f->Files.isRegularFile(f)&&f.toString().endsWith(".txt")).sorted().toList()){

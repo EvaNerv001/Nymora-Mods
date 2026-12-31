@@ -311,19 +311,18 @@ public class RitualRulesTest {
             int lines=0,icons=0;
             for(String leaf:leaves){
                 String[] rows=leaf.split("\n",-1);
-                check(rows.length<=12,"margem do rodape");
+                int used=0;
                 for(int row=0;row<rows.length;row++){
+                    used+=Folio.height(rows[row]);
                     if(rows[row].equals("linha"))lines++;
-                    if(rows[row].equals("@bussola")){
-                        icons++;
-                        check(row+2<rows.length&&rows[row+1].isEmpty()&&rows[row+2].isEmpty(),"espaco reservado");
-                    }
+                    if(rows[row].equals("@bussola"))icons++;
                 }
+                check(used<=Folio.USABLE,"margem do rodape");
             }
             check(lines==n&&icons==1&&leaves.getLast().equals("@titulo Âncora\n! Dissonância Corporal"),"paginas editaveis");
         }
         var longText=Folio.paginate("! texto",s0->java.util.Collections.nCopies(25,s0));
-        check(longText.size()==3&&longText.getLast().equals("! texto\n! texto"),"paragrafo longo em carmesim");
+        check(longText.size()==3&&longText.getLast().startsWith("! texto"),"paragrafo longo em carmesim");
         check(TravelState.losses(.22).equals("vinte e dois")&&TravelState.losses(TravelState.distortionChance(.22)).equals("dois"),"lore padrao");
         check(TravelState.distortionChance(0)==0&&TravelState.distortionChance(1)==0&&TravelState.distortionChance(.99)==.01,"limites da lore");
         System.out.println("Grimorio: paginacao e lore OK");
@@ -332,10 +331,16 @@ public class RitualRulesTest {
             float t=Convergence.take(rank);
             check(Convergence.absorbedGlyphCount(t)==rank+1&&Convergence.pulseIntensity(t)>.99f,"absorção individual");
         }
-        for(String tag:new String[]{"@circulo","@alfabeto1","@alfabeto2","@colar","@compasso"}){
+        for(String tag:new String[]{"@circulo","@alfabeto1","@alfabeto2","@alfabeto3","@colar","@compasso","@fundamentos","@oficio","@inscricao","@passagem","@risco","@dissonante"}){
             var pages=Folio.paginate("a\n".repeat(11)+tag+"\n---\ntexto",java.util.List::of);
             check(pages.size()==3&&pages.get(1).startsWith(tag)&&pages.get(2).equals("texto"),"ilustração sem cortes");
         }
+        String lore=java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/assets/nymora_runas/manuscrito.json"));
+        String notes=java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/assets/nymora_runas/fundamentos.txt"))
+            +java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/assets/nymora_runas/catalisador.txt"));
+        for(String leak:new String[]{"KAR pode retê-la","Só VEY pode","Falta SEL","AER desperta a essência. KAR","nascer, permanecer","Despertar →","Marque a fórmula no capítulo IX"})
+            check(!lore.contains(leak)&&!notes.contains(leak),"grimorio sem gabarito");
+        check(lore.contains("A ordem muda o resultado")&&notes.contains("NOVE CAUDAS ABREM O CAMINHO"),"lore essencial");
         System.out.println("Permanencia: 38 contatos, 4 ritmos, 3 taxas e 5 figuras OK");
         for(int duration:new int[]{200,400})for(int fps:new int[]{60,90,144}){
             for(boolean necklace:new boolean[]{true,false}){

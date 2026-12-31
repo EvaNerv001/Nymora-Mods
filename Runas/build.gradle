@@ -6,7 +6,33 @@ group = 'br.com.nymora'
 version = '0.6.0'
 base { archivesName = 'nymora-runas' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-dependencies { compileOnly fileTree(dir: '../mods', include: ['photon-*.jar','ldlib2-*.jar']) }
+
+repositories {
+    ivy {
+        url = uri('https://cdn.modrinth.com/data')
+        patternLayout { artifact '[organisation]/versions/[revision]/[artifact].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'B1CBVXHX'; includeGroup 'gzevkJbM' }
+    }
+
+}
+
+dependencies {
+    // Cópias do launcher ou dependências fixadas para um clone independente
+    def libs = [
+        'ldlib2-neoforge-1.21.1-2.2.52-all': ['B1CBVXHX','KAvbtdoP'],
+        'photon-neoforge-1.21.1-2.2.14-all': ['gzevkJbM','4gBP3JjV']
+    ]
+    libs.each { artifact, location ->
+        def localJar = file("../mods/" + artifact + ".jar")
+        if (localJar.isFile()) {
+            implementation files(localJar)
+        } else {
+            implementation(location[0] + ':' + artifact + ':' + location[1] + '@jar')
+        }
+    }
+}
+
 neoForge {
     version = '21.1.266'
     runs {
@@ -58,4 +84,5 @@ tasks.named('processResources') {
             'assets/nymora_runas/textures/ritual/red_circle_base.png',
             'assets/nymora_runas/textures/ritual/word_*.png'
 }
+
 

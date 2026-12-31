@@ -1,4 +1,6 @@
 # Nymora Mods
-Abra cada projeto Gradle separadamente no IntelliJ com Java 21. Unificado contém raças e habilidades, Runas contém os rituais e Eventos inclui taberna e eclipse. Use o Gradle indicado em gradle/wrapper/gradle-wrapper.properties. Para compilar manualmente, copie Photon e LDLib2 da distribuição do launcher para mods na raiz. Essa pasta é local e ignorada pelo Git.
+Cada pasta é um projeto independente do IntelliJ para Minecraft 1.21.1, NeoForge 21.1.266 e Java 21. Abra Unificado, Runas ou Eventos pelo respectivo build.gradle e use o wrapper incluído. Leia o README de cada projeto. A primeira preparação usa internet para obter ferramentas, bibliotecas e arquivos do jogo. Nenhum mundo ou perfil de jogador é compartilhado.
 
-Envie pelo IntelliJ as fontes e recursos revisados. Integre na main antes do teste. Os editores escolhem a raiz do clone em Equipe Nymora e usam Atualizar pelo Git na instância de jogo pareada. O launcher usa o wrapper, JDK e dependências locais do pacote, compila uma cópia da revisão e aplica os três resultados juntos. A primeira compilação pode exigir internet. Confira a revisão no Sync antes de entrar no mundo. Não inclua segredos, mundos ou binários compilados.
+Os três projetos usam Photon 2.2.14 e LDLib2 2.2.52. O launcher fornece os JARs em sua área de compilação. Nos projetos independentes, o Gradle consulta o CDN do Modrinth quando não encontra as versões exatas em mods na raiz do repositório. Não coloque uma segunda cópia em run/mods.
+
+Para jogar com a equipe, use o launcher atualizado, escolha a raiz do clone Git e sincronize uma revisão de main que contenha as fontes e os recursos exportados. O Sync distribui mods compilados, shaders e pacotes de recursos. O Git compartilha os fontes entre editores.

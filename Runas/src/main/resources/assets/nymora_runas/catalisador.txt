@@ -1,5 +1,6 @@
 # VIII | Colar da Permanência
 @colar
+---
 O Colar da Permanência conserva a memória da forma de seu portador.
 ---
 A matéria não desaparece durante a travessia. Ela é desfeita em incontáveis fragmentos, conduzidos através da barreira e reunidos do outro lado.
@@ -17,15 +18,17 @@ Mesmo na ausência do cristal, as inscrições obedecerão ao chamado do círcul
 Erguer-se-ão da terra e procurarão, junto ao peito do viajante, aquilo que deveria acolhê-las.
 
 # IX | A Travessia
+@passagem
+O círculo abre a passagem. A marca indica o destino gravado.
+---
 @titulo A fórmula
-Experimente as seis runas. A corrente precisa nascer, permanecer, encontrar a memória e receber resposta.
-
-Permaneça três segundos sobre o círculo concluído e escolha uma das memórias gravadas.
+Seis fundamentos podem participar de uma passagem. Nem toda reunião deles produz caminho. A corrente precisa cumprir cada função no momento em que essa função ainda faz sentido.
+---
+@titulo O destino
+Permaneça três segundos sobre o círculo concluído e escolha uma das memórias gravadas. Não é preciso outro círculo na chegada.
 ---
 @titulo A segunda tentativa
-Não encontrando seu destino, as letras vagarão por breves instantes antes de se desfazerem no espaço.
-
-A passagem ainda poderá ser aberta. Contudo, nada mais assegurará que aquilo que atravessou será devolvido na mesma forma.
+Não encontrando seu destino, as letras vagarão por breves instantes antes de se desfazerem. A passagem ainda poderá ser aberta. Contudo, nada mais assegurará que aquilo que atravessou será devolvido na mesma forma.
 
 # X | Dissonância Corporal
 @titulo A forma perdida
@@ -35,9 +38,12 @@ Um braço ainda obedece à vontade de quem o move, mas pode ocupar o lugar de um
 ---
 @titulo Observação de campo
 Veja como as marcas deixam seus lugares. Nenhum fragmento se perdeu. Foi a ordem que mudou.
+---
 @dissonante
 
 # XI | Colapso da Matéria
+@risco
+---
 ! De cada cem viajantes que ousaram atravessar sem a proteção do Colar da Permanência, {{mortes_em_cem}}.
 
 {{dissonancia}}

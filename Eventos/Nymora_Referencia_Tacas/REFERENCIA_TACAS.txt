@@ -1,0 +1,89 @@
+﻿REFERÊNCIA TÉCNICA — TAÇAS DA TABERNA DA DEMÔNIA
+================================================
+
+ESCOPO E MODELO ATUAL
+---------------------
+As taças físicas da mesa não são renderizadas por um modelo 3D Blockbench separado. O modelo em uso é o modelo de item JSON do Minecraft, em:
+  assets/models/item/taca_cheia.json
+  assets/models/item/taca_vazia.json
+
+Os dois usam a mesma malha de metal. A versão cheia acrescenta uma peça cúbica interna com a textura do líquido. As texturas e definições de item estão incluídas no pacote. Os arquivos Java inclusos são cópias da implementação atual, apenas para referência.
+
+Há também uma malha “tankard” no rig da Demônia v04. Ela é um prop separado, integrado ao modelo da NPC e exibido durante a animação dela; não é a taça ItemDisplay usada nas três posições da mesa. O .bbmodel v04 e demon_v04.json incluídos servem para estudar esse prop e a referência da NPC. Não substitua o tankard da NPC ao trocar somente o modelo visual das taças de mesa.
+
+GEOMETRIA JSON DA TAÇA DE MESA
+-----------------------------
+Coordenadas do modelo em unidades de pixel Minecraft (16 unidades = 1 bloco), antes da transformação do ItemDisplay:
+
+  Envelope total: X 3–13, Y 0–14, Z 3–13 (10 × 14 × 10 unidades).
+  Base/pé:        X 4–12, Y 0–1,  Z 4–12 (8 × 1 × 8).
+  Haste:          X 7–9,  Y 1–6,  Z 7–9  (2 × 5 × 2).
+  Disco/base do bojo: X 4–12, Y 6–7, Z 4–12.
+  Bojo metálico: paredes de 1 unidade, de Y 7 a 14; limites exteriores X/Z 3–13.
+  Líquido (somente taca_cheia): cubo X 4–12, Y 7–12, Z 4–12.
+
+O eixo Y é para cima. A origem visual pretendida é o centro da base, alinhado em X=8, Z=8 e Y=0. Mantenha esse ponto local ao substituir a malha para conservar a ancoragem. Os modelos atuais usam coordenadas 0–16 e as faces não definem retângulos UV explícitos: usam o mapeamento padrão de face do modelo de item.
+
+ESCALA, ROTAÇÃO E RENDERIZAÇÃO
+------------------------------
+Na mesa, TabernaWorld cria um ItemDisplay e passa uma transformação uniforme de escala 0.36, rotação inicial de pitch/roll 0 e yaw conforme a orientação da mesa; translation da transformação é [0,0,0]. O renderer vanilla continua responsável pelo espaço interno do modelo de item. As dimensões geométricas nominais após escala são aproximadamente 0.225 bloco de largura/profundidade e 0.315 bloco de altura.
+
+A interface de item usa gui_light=front e escala GUI [0.8,0.8,0.8], mas isso não é a escala de mundo. Não use essa transformação GUI como referência para a taça na mesa.
+
+A taça na mão do jogador é o mesmo item de inventário/modelo de item, renderizado por TavernDrinkRendering via ItemRenderer.renderStatic (ItemDisplayContext.NONE). A escala da taça é 0.36; cartas usam 0.34. Antes de renderizar, o código aplica a pose de braço, cotovelo e grip dos tracks, compensa as rotações do braço, aplica o tilt da bebida, gira Z em 180° e desloca localmente Y em 0.025. Preserve essa cadeia e o pivô local da taça. Não bake os transforms de mão/câmera no novo modelo.
+
+TEXTURAS E LÍQUIDO
+------------------
+  taca_metal.png: 16×16, textura de metal dourado/bronze.
+  taca_liquido.png: 16×16, cor vinho escura sólida (alpha totalmente opaco).
+
+A peça de líquido está no próprio JSON taca_cheia, com a textura #liquid; taca_vazia omite essa peça. Não há shader nem animação de líquido na malha atual. A troca de cheia para vazia é feita pelo código ao consumir a bebida, não por deformação do modelo. Preserve dois estados de item compatíveis ou mantenha uma malha de líquido separada que possa ser ocultada sem alterar a lógica.
+
+ANCORAGEM NA MESA E ORIENTAÇÃO LOCAL
+------------------------------------
+As posições são calculadas em relação ao anchor persistido da NPC (não são coordenadas absolutas). TabernaLayout usa `at(side, y, forward)`; `side` é lateral local, `forward` é para a frente da mesa e `facing` determina o yaw em passos de 90°:
+
+  facing 0 / yaw 0°:   world (+side, +forward)
+  facing 1 / yaw 90°:  world (-forward, +side)
+  facing 2 / yaw 180°: world (-side, -forward)
+  facing 3 / yaw 270°: world (+forward, -side)
+
+Para altura configurada `h`, os centros lógicos das taças são:
+  taça esquerda: at(-0.58, h+0.18, 1.32)
+  taça central:  at( 0.00, h+0.18, 1.32)
+  taça direita:  at(+0.58, h+0.18, 1.32)
+
+A entidade ItemDisplay é teleportada para esses pontos; a interação tem entidade separada. Posição lógica e centro/pivô visual devem continuar alinhados. Não mova hitboxes nem altere regras ao substituir somente o visual.
+
+ANCORAGEM NA MÃO E TEMPOS DAS AÇÕES
+----------------------------------
+Os tracks de jogador vêm de `assets/animation_tracks.json`, carregados por DrinkMotion. Os bones `right_grip` e `left_grip` são amostrados por keyframes; o prop acompanha a mão enquanto `holding` está ativo. O evento drink usa grab=0.65 s, sip_start=1.55 s, sip_end=2.00 s e release=2.80 s. DrinkMotion converte os eixos Y/Z de Blockbench para PlayerModel e deriva o tilt do cálice durante sip como `53° × sin(π × progresso_do_sip)`.
+
+No servidor (TabernaWorld), durante a bebida do jogador:
+  - a taça selecionada desliza até `at(sign*0.24, h+0.18, 2.04)`;
+  - no tick 13 (0.65 s) seu ItemDisplay é reduzido para escala 0.001, sincronizado ao grip;
+  - no tick 40 (2.0 s) o item passa a taca_vazia;
+  - no tick 56 (2.8 s) volta à escala 0.36 junto à mão;
+  - no tick 70 retorna à posição original da mesa.
+
+Para o gole da NPC, a taça física da mesa vai até `at(0.203, h+0.12, 0.60)`, é ocultada no tick 9, troca para vazia no tick 30 e volta para a mesa no tick 50. O renderer da Demônia mostra, em paralelo, o prop tankard embutido no rig v04 durante a animação de beber. O gesto “offer” dispara a cena da NPC e a movimentação da taça é feita pela mesma lógica física existente.
+
+O pacote inclui DrinkMotion.java, TavernDrinkState.java, TavernDrinkRendering.java, TavernDrinkPayload.java, TabernaWorld.java, TabernaLayout.java, TabernaItems.java, DemonModel.java, DemonAnimation.java, DemonRenderer.java e os JSON de tracks/modelo. Use-os para preservar tempos, poses, rotação e retorno.
+
+FORMATO INDICADO PARA UM NOVO MODELO
+------------------------------------
+Para substituir apenas o visual mantendo o renderer atual, o formato mais direto e compatível é Minecraft item model JSON (modelo baked em `assets/nymora_events/models/item/`), preservando os IDs `taca_cheia` e `taca_vazia` e a origem/escala esperadas. O renderer atual instancia `ItemStack` registrado e usa o ItemRenderer vanilla; não há loader Blockbench em runtime.
+
+Blockbench pode exportar/servir de fonte para a malha, mas um `.bbmodel` não é carregado diretamente pelo renderer atual. Se a modelagem for entregue como BBModel, será necessária conversão para o JSON de item compatível (ou uma adaptação posterior do renderer, fora do escopo deste pacote). Mantenha pivô no centro da base, +Y para cima, dimensão normalizada equivalente e a forma cheia/vazia sem alterar `ItemDisplay`/grip/transformações. Não inclua offsets de mão no modelo.
+
+CONTEÚDO DO ZIP
+---------------
+- REFERENCIA_TACAS.txt: este documento.
+- assets/models/item e assets/item: modelos e definições atuais dos itens cheio/vazio.
+- assets/textures/item: texturas atuais de metal e líquido.
+- assets/animation_tracks.json: keyframes-fonte do jogador.
+- assets/demon_v04.json: modelo/rig de runtime da Demônia.
+- Java: cópias dos arquivos que definem registro, posições, estados, keyframes e renderização.
+- Blockbench: fonte v04 da cena, incluída como contexto do tankard embutido da NPC; não é o modelo das taças físicas da mesa.
+
+O pacote é somente referência. Nenhum arquivo de implementação foi alterado para prepará-lo.

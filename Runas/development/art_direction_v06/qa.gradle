@@ -1,0 +1,7 @@
+gradle.projectsEvaluated {
+    def root=gradle.rootProject
+    def task=root.tasks.getByName('runClient')
+    task.gameDirectory.set(new File(root.projectDir,'build/isolado'))
+    root.sourceSets.main.java.srcDir(new File(root.projectDir,'development/art_direction_v06/qa-src'))
+    println "QA directory " + task.gameDirectory.get()
+}

@@ -1,0 +1,34 @@
+NYMORA — pacote de referência de animações, revisão 01
+Minecraft 1.21.1 / NeoForge 21.1.266 / Java 21 / sem GeckoLib.
+
+Abra player_classic_anim.bbmodel e player_slim_anim.bbmodel separadamente no
+Blockbench. Vá à aba Animate e selecione idle_tp, drink_tp, card_tp,
+dizzy_tp, defeat_tp ou victory_tp. O sufixo _fp fornece tracks de braço,
+cabeça e raiz para adaptação em primeira pessoa, NÃO uma câmera/viewmodel
+final. Texturas são apenas cores de depuração, não skins do mod.
+
+animation_tracks.json é a fonte independente para o Codex: keyposes por
+osso, duração em segundos, eventos de transferência e referência espacial.
+Use interpolação entre poses. Não copie código ou modelos de versões antigas.
+Preserve todos os sistemas existentes e não faça commits.
+
+Integração: converter coordenadas Y-up, +Z frente e 16 px/bloco para a
+convenção do renderer atual. Alinhar pelvis ao assento real. Usar skin
+original e ModelPart de braços Classic/Slim. Aplicar somente durante o
+minigame. Os braços vanilla são rígidos; calibrar a pega, a boca e os
+objetos reais no Minecraft. right_grip e left_grip são grupos de referência.
+Usar os modelos existentes de taça, carta, mesa, cadeira e Demônia. Não
+substituí-los pelos proxies do GIF. Aplicar movimentos de inclinação da taça
+com pivô calibrado e não apenas copiar rotação da mão. Transferir visual
+mesa->mão no evento grab e mão->mesa em release. Não duplicar entidades.
+A animação de queda inclui referência de raiz; sincronizar cadeira e câmera,
+respeitar colisões, finalizar estado e restaurar controle. Não alterar
+posição real do jogador sem validação server-side. Preservar as regras e
+a autoridade do servidor; eventos visuais não devem aplicar efeitos duas vezes.
+Testar 1a/3a pessoa, multiplayer e cancelamento durante as sequências.
+
+gerar.py regenera os rigs, JSON de tracks e prévias offline (Python 3,
+numpy, Pillow; fontes DejaVu). Não requer MCP.
+As prévias são renderizações esquemáticas do rig interpolado com objetos
+provisórios, não screenshots do Minecraft ou do Blockbench.
+Não foi aberto no Blockbench nem compilado/integrado em Java nesta sessão.

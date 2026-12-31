@@ -333,6 +333,7 @@ public final class Travel {
         e.getDispatcher().register(Commands.literal("runas").requires(s->s.hasPermission(2))
             .then(Distortion.commands())
             .then(Commands.literal("kit").executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();p.getInventory().placeItemBackInInventory(new ItemStack(Runas.CHISEL.get()));p.getInventory().placeItemBackInInventory(new ItemStack(Runas.BOOK.get()));p.getInventory().placeItemBackInInventory(new ItemStack(Runas.MARKER.get()));return 1;}))
+            .then(Commands.literal("grimorio").executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();if(!p.getMainHandItem().is(Runas.BOOK.get())&&!p.getOffhandItem().is(Runas.BOOK.get()))p.getInventory().placeItemBackInInventory(new ItemStack(Runas.BOOK.get()));Study.open(p);return 1;}))
             .then(Commands.literal("remover").executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();CircleEntity ce=RitualItem.nearest(p.level(),p.blockPosition(),5);if(ce==null)return 0;p.level().removeBlock(ce.getBlockPos(),false);return 1;})));
     }
 }

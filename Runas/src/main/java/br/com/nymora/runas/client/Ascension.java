@@ -385,6 +385,7 @@ final class Ascension {
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var ps=event.getPoseStack();
         preview(ps,camera,level);
+        AnchorMarks.render(ps,camera,level,BUFFER);
         if(effects.isEmpty()){BUFFER.endBatch();return;}
         int range=Visuals.range(),quality=Visuals.density(),nearby=0;
         String dimension=level.dimension().location().toString();

@@ -67,7 +67,7 @@ public final class PhotonPreview {
             var fx=new FX();
             fx.setFxLocation(Runas.id("travessia_"+stage));
             if(ticks<6)return null;
-            int count=stage==3?Visuals.density():Math.max(3,Visuals.density()/3);
+            int count=stage==AnchorMarks.PHOTON_STAGE?4:stage==3?Visuals.density():Math.max(3,Visuals.density()/3);
             if(Visuals.REDUCED.get())count=Math.max(3,count/2);
             // Counter-rotating streams share the profile's original particle budget.
             int inner=stage>=2&&count>=10?count/3:0;
@@ -95,7 +95,7 @@ public final class PhotonPreview {
             var emitter=new ParticleEmitter();
             var c=emitter.config;
             var ring=new com.lowdragmc.photon.client.gameobject.emitter.data.shape.Circle();
-            float radius=switch(stage){case 0->2.92f;case 1->.42f;case 2->.73f;default->.86f;};
+            float radius=switch(stage){case AnchorMarks.PHOTON_STAGE->.19f;case 0->2.92f;case 1->.42f;case 2->.73f;default->.86f;};
             ring.setRadius(radius*(inner?.65f:1));
             ring.setRadiusThickness(stage==0?.05f:.18f);
             c.shape.setShape(ring);
@@ -109,13 +109,13 @@ public final class PhotonPreview {
             c.setStartLifetime(new Constant(life));
             var motion=c.velocityOverLifetime;
             motion.setEnable(true);
-            float distance=switch(stage){case 0->.48f;case 1->-1.36f;case 2->2.22f;default->-1.96f;};
-            float angle=switch(stage){case 0->.29f;case 1->-1.18f;case 2->2.18f;default->-1.85f;};
+            float distance=switch(stage){case AnchorMarks.PHOTON_STAGE->.04f;case 0->.48f;case 1->-1.36f;case 2->2.22f;default->-1.96f;};
+            float angle=switch(stage){case AnchorMarks.PHOTON_STAGE->.12f;case 0->.29f;case 1->-1.18f;case 2->2.18f;default->-1.85f;};
             float rate=20f/life;
             motion.setLinear(new NumberFunction3(0,distance*rate,0));
             motion.setOrbitalMode(com.lowdragmc.photon.client.gameobject.emitter.data.VelocityOverLifetimeSetting.OrbitalMode.AngularVelocity);
             motion.setOrbital(new NumberFunction3(0,angle*rate*(inner?-1:1),0));
-            float size=stage==3?(inner?.036f:.052f):.026f;
+            float size=stage==AnchorMarks.PHOTON_STAGE?.085f:stage==3?(inner?.036f:.052f):.026f;
             c.setStartSize(new NumberFunction3(size,size,size));
             c.setStartColor(new Color(Visuals.REDUCED.get()?0x80ffffff:0xe0ffffff));
             var colors=new com.lowdragmc.lowdraglib2.math.GradientColor(

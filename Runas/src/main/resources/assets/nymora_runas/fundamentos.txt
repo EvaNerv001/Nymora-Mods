@@ -1,36 +1,56 @@
 # I | Fundamentos da Magia
-A magia começa por uma pergunta. Onde nasce a corrente? O que a impede de se perder?
+Através das inscrições rúnicas, o praticante canaliza a força que permeia a existência, moldando-a conforme seu conhecimento.
 
-AER desperta a essência. KAR dá um limite ao que nasceu.
+Cada fundamento governa um gesto da energia. Compreenda sua função antes de demonstrá-la.
+---
 @fundamentos
+A corrente toma forma pela inscrição.
 ---
 @titulo A primeira experiência
-Observe as figuras e altere uma condição. A tinta registra o que você demonstrar. Use as setas ou a roda para virar a página.
-
-Procure a fita esquerda para experimentar uma sequência.
+A tinta registra o que você demonstrar. Use as setas ou a roda para virar a página.
+---
+@titulo Reunião de selos
+O nome sozinho não abre caminho. Procure a fita esquerda para ensaiar uma reunião de selos. Observe onde a corrente para.
 
 # II | Alfabeto Ancestral
 @alfabeto1
 ---
 @alfabeto2
+---
+@alfabeto3
+---
+Cada sinal guarda um traço. A letra latina só aponta o nome.
+
+Leia da esquerda para a direita. Não gire nem espelhe a figura.
+
+O alfabeto escreve palavras. Os fundamentos governam a energia.
 
 # III | Aprendizado Rúnico
-Letras formam palavras. Os fundamentos, por sua vez, governam a energia. Cada traço tem direção e ordem.
-@fundamentos
+Letras formam palavras. Os fundamentos governam a energia. Cada traço tem direção e ordem.
+
+Leia os sinais da esquerda para a direita, sem girá-los.
+---
+@oficio
+AER: uma palavra e o fundamento Despertar. O símbolo do fundamento representa a sua função.
 ---
 @titulo O ofício da pena
-Comece na centelha. Siga a linha sem soltar. Entre traços, levante a pena. Depois, observe o que a tinta faz.
-
+Comece na centelha. Siga a linha sem soltar. Entre traços, levante a pena. Depois observe o que a tinta faz.
+---
+@titulo Dois exercícios
 O primeiro exercício ensina a forma. O segundo revela o que ela faz.
 
 # V | Instrumentos de Inscrição
-@pincel
-O pincel conduz a tinta. A ordem dos traços vem da fórmula que você descobriu.
+@inscricao
+O traço segue a forma do sinal.
+---
+@titulo Condução da tinta
+O pincel conduz a tinta. A ordem dos traços vem da fórmula que você descobriu. Não confunda a escrita de uma palavra com a inscrição de um fundamento.
 ---
 @titulo Preparação
-Marque a fórmula no capítulo IX. Segure o livro na mão secundária e o pincel na principal.
-
-Mire em piso firme e mantenha o botão direito pressionado até o último traço.
+Marque a fórmula quando ela estiver completa. Segure o livro na mão secundária e o pincel na principal.
+---
+@titulo Inscrição no chão
+Mire em piso firme e mantenha o botão direito até o último traço.
 
 # VI | Círculo da Travessia
 @circulo
@@ -42,13 +62,13 @@ Se o anel se rompe, a corrente escapa. Se as linhas não se encontram, a força 
 ! NOVE CAUDAS ABREM O CAMINHO
 ! A BARREIRA NAO CAI
 
-# VII | Bússola Rúnica
+# VII | Cristal dos Vínculos
 @compasso
-A agulha encontra o lugar. O registro guarda sua posição e dimensão.
+O cristal guarda a posição e a dimensão. Uma runa assinala o vínculo no chão.
 ---
 @titulo Cinco vínculos
-Use a bússola em solo seguro. Escolha uma vaga, nomeie o destino e grave a posição.
+Use o cristal em solo seguro. Escolha uma vaga, nomeie o destino e grave a posição.
 
-Também é preciso tê-la para substituir um registro. As memórias ficam com o viajante.
+Também é preciso tê-lo para substituir um registro. As memórias ficam com o viajante.
 
 Não é preciso outro círculo na chegada.

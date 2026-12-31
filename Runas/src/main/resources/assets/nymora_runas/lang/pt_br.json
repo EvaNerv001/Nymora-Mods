@@ -1,6 +1,12 @@
 {
+  "item.nymora_runas.grimoire_profane": "Grimório Profano",
+  "item.nymora_runas.page_arcane": "Página do Contrato Arcano",
+  "item.nymora_runas.page_abyssal": "Página do Contrato Abissal",
+  "nymora_runas.folio.hint": "Agache e use o grimório na mão principal com a página na secundária.",
+  "nymora_runas.folio.duplicate": "Esta página já está neste exemplar.",
+  "nymora_runas.folio.inserted": "Página restaurada.",
   "item.nymora_runas.cinzel": "Pincel Rúnico",
-  "item.nymora_runas.vinculo": "Bússola Rúnica",
+  "item.nymora_runas.vinculo": "Cristal dos Vínculos",
   "block.nymora_runas.ritual": "Círculo Rúnico",
   "item.nymora_runas.grimorio": "Grimório de Nymora",
   "death.attack.nymora_runas.veils": "%1$s foi desfeito, mas jamais reconstruído.",

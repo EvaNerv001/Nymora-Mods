@@ -38,7 +38,9 @@ public final class RunasClient {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,Visuals.SPEC,"nymora-runas-client.toml");
         bus.addListener(this::renderers);
         bus.addListener(NecklaceLayer::register);
+        bus.addListener(CodexAura::registerShader);
         Study.bind(Codex::receive);
+        GrimoireVolume.bind(Codex::openVolume);
         RuneNet.bind(m->Minecraft.getInstance().setScreen(new RuneScreen(m)),RunasClient::cinematic);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::layers);
@@ -50,6 +52,7 @@ public final class RunasClient {
         NeoForge.EVENT_BUS.addListener(Passage::logout);
         RuneNet.bindFx(Ascension::receive);
         RuneNet.bindBody(ScribePose::sync);
+        RuneNet.bindAnchors(AnchorMarks::receive);
     }
     private void skip(InputEvent.Key e){
         var mc=Minecraft.getInstance();
@@ -66,6 +69,7 @@ public final class RunasClient {
         if(old!=null)restore(Minecraft.getInstance());
         Ascension.clear();
         ScribePose.clearBodies();
+        AnchorMarks.clear();
     }
     private static void restore(Minecraft mc){
         var perspective=old;
@@ -224,6 +228,7 @@ public final class RunasClient {
     private void tick(ClientTickEvent.Post e){
         Minecraft mc=Minecraft.getInstance();
         if(mc.isPaused()&&mc.level!=null&&mc.getConnection()!=null)return;
+        CodexCapture.tick(mc);
         Visuals.updateLight(mc);
         Ascension.tick(mc);
         float t=mc.player==null||mc.level==null?-1:castTime(mc.player.getId());

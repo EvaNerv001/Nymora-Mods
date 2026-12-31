@@ -15,7 +15,35 @@ public final class RuneNet {
     private static Consumer<Menu> menuReceiver=p->{};
     private static Consumer<Cinematic> cinemaReceiver=p->{};
     public static void bind(Consumer<Menu> menu,Consumer<Cinematic> cinema){menuReceiver=menu;cinemaReceiver=cinema;}
+    /** One-shot acknowledgement. The durable state lives only on the book. */
+    public record Restored(int pages,int bit) implements CustomPacketPayload {
+        public static final Type<Restored> TYPE=new Type<>(Runas.id("profane_restored"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Restored> CODEC=StreamCodec.of(
+                (b,p)->{b.writeVarInt(p.pages);b.writeVarInt(p.bit);},
+                b->new Restored(b.readVarInt(),b.readVarInt()));
+        @Override public Type<Restored> type(){return TYPE;}
+    }
     public record Link(String name,String dimension,BlockPos pos,boolean valid){}
+    public record Anchor(String dimension,double x,double y,double z){}
+    private static Consumer<Anchors> anchors=p->{};
+    public static void bindAnchors(Consumer<Anchors> receiver){anchors=receiver;}
+    public record Anchors(List<Anchor> points) implements CustomPacketPayload {
+        static final Type<Anchors> TYPE=new Type<>(Runas.id("anchors"));
+        static final StreamCodec<RegistryFriendlyByteBuf,Anchors> CODEC=StreamCodec.of((b,p)->{
+            b.writeVarInt(p.points.size());
+            for(Anchor a:p.points){b.writeUtf(a.dimension,128);b.writeDouble(a.x);b.writeDouble(a.y);b.writeDouble(a.z);}
+        },b->{
+            int n=b.readVarInt();
+            if(n<0||n>5)throw new IllegalArgumentException("Invalid anchor count");
+            List<Anchor> points=new ArrayList<>(n);
+            for(int i=0;i<n;i++)points.add(new Anchor(b.readUtf(128),b.readDouble(),b.readDouble(),b.readDouble()));
+            return new Anchors(List.copyOf(points));
+        });
+        @Override public Type<Anchors> type(){return TYPE;}
+    }
+    static void syncAnchors(ServerPlayer p){
+        PacketDistributor.sendToPlayer(p,new Anchors(List.of()));
+    }
     public record Menu(BlockPos circle,boolean marker,List<Link> links) implements CustomPacketPayload {
         public static final Type<Menu> TYPE=new Type<>(Runas.id("menu"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Menu> CODEC=StreamCodec.of((b,p)->{
@@ -73,8 +101,10 @@ public final class RuneNet {
         PacketDistributor.sendToPlayersNear(level,null,pos.x,pos.y,pos.z,48,fx);
     }
     public static void register(RegisterPayloadHandlersEvent e){
-        var r=e.registrar("6");
+        var r=e.registrar("7");
         Study.register(r);
+        r.playToClient(Anchors.TYPE,Anchors.CODEC,(p,c)->c.enqueueWork(()->anchors.accept(p)));
+        r.playToClient(Restored.TYPE,Restored.CODEC,(p,c)->c.enqueueWork(()->GrimoireVolume.confirmed(p.pages,p.bit)));
         r.playToClient(Body.TYPE,Body.CODEC,(p,c)->c.enqueueWork(()->bodies.accept(p)));
         r.playToClient(Fx.TYPE,Fx.CODEC,(p,c)->c.enqueueWork(()->fxReceiver.accept(p)));
         r.playToClient(Menu.TYPE,Menu.CODEC,(p,c)->c.enqueueWork(()->menuReceiver.accept(p)));
@@ -100,11 +130,18 @@ public final class RuneNet {
         if(a.action==2){Travel.begin(p,a.circle,a.slot);return;}
         if(!p.getMainHandItem().is(Runas.MARKER.get())&&!p.getOffhandItem().is(Runas.MARKER.get()))return;
         switch(a.action){
-            case 0 -> Destinations.save(p,a.slot,a.name);
+            case 0 -> {
+                if(!Travel.hasCompass(p))return;
+                Destinations.save(p,a.slot,a.name);
+                var d=Destinations.get(p,a.slot);
+                if(d!=null)PacketDistributor.sendToPlayer(p,new Anchors(List.of(
+                    new Anchor(d.dimension(),d.x(),d.y(),d.z()))));
+            }
             case 1 -> Destinations.remove(p,a.slot);
             case 3 -> Destinations.rename(p,a.slot,a.name);
             default -> {return;}
         }
+        if(a.action==1)syncAnchors(p);
         open(p,BlockPos.ZERO,true);
     }
 }

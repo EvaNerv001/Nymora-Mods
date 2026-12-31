@@ -34,8 +34,11 @@ public final class Runas {
             return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
         }
     });
+    public static final Supplier<Item> PROFANE=ITEMS.register(GrimoireVolume.PROFANO.item,()->new GrimoireVolume.Book(GrimoireVolume.PROFANO));
+    public static final Supplier<Item> ARCANE_PAGE=ITEMS.register("page_arcane",()->new GrimoireVolume.Leaf(GrimoireVolume.PROFANO,1));
+    public static final Supplier<Item> ABYSSAL_PAGE=ITEMS.register("page_abyssal",()->new GrimoireVolume.Leaf(GrimoireVolume.PROFANO,2));
     static {
-        TABS.register("runas",()->CreativeModeTab.builder().title(Component.literal("Nymora | Runas")).icon(()->new ItemStack(CHISEL.get())).displayItems((p,o)->{o.accept(BOOK.get());o.accept(CHISEL.get());o.accept(MARKER.get());o.accept(NECKLACE.get());}).build());
+        TABS.register("runas",()->CreativeModeTab.builder().title(Component.literal("Nymora | Runas")).icon(()->new ItemStack(CHISEL.get())).displayItems((p,o)->{o.accept(BOOK.get());o.accept(CHISEL.get());o.accept(MARKER.get());o.accept(NECKLACE.get());o.accept(PROFANE.get());o.accept(ARCANE_PAGE.get());o.accept(ABYSSAL_PAGE.get());}).build());
     }
     public Runas(IEventBus bus,net.neoforged.fml.ModContainer container){
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,RiteTiming.SPEC,"nymora-rituais.toml");
@@ -46,6 +49,15 @@ public final class Runas {
         NeoForge.EVENT_BUS.addListener(Travel::logout);
         NeoForge.EVENT_BUS.addListener(Travel::stopped);
         NeoForge.EVENT_BUS.addListener(Destinations::clonePlayer);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e)->{
+            if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)RuneNet.syncAnchors(p);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e)->{
+            if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)RuneNet.syncAnchors(p);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e)->{
+            if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)RuneNet.syncAnchors(p);
+        });
         NeoForge.EVENT_BUS.addListener(Study::clonePlayer);
         NeoForge.EVENT_BUS.addListener(Travel::commands);
     }

@@ -10,6 +10,32 @@ dependencies {
 version = '1.6.0'
 base { archivesName = 'nymora-events' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+repositories {
+    ivy {
+        url = uri('https://cdn.modrinth.com/data')
+        patternLayout { artifact '[organisation]/versions/[revision]/[artifact].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'B1CBVXHX'; includeGroup 'gzevkJbM' }
+    }
+
+}
+
+dependencies {
+    // Cópias do launcher ou dependências fixadas para um clone independente
+    def libs = [
+        'ldlib2-neoforge-1.21.1-2.2.52-all': ['B1CBVXHX','KAvbtdoP'],
+        'photon-neoforge-1.21.1-2.2.14-all': ['gzevkJbM','4gBP3JjV']
+    ]
+    libs.each { artifact, location ->
+        def localJar = file("../mods/" + artifact + ".jar")
+        if (localJar.isFile()) {
+            implementation files(localJar)
+        } else {
+            implementation(location[0] + ':' + artifact + ':' + location[1] + '@jar')
+        }
+    }
+}
+
 neoForge {
     version = providers.gradleProperty('neo_version').get()
     runs {
@@ -74,3 +100,4 @@ check.dependsOn testPhysicalDuel
 
 // Keep the archived UI sources for reference without registering or shipping them.
 sourceSets.main.java.exclude '**/TavernService.java', '**/TavernScreen.java', '**/TavernViewPayload.java'
+

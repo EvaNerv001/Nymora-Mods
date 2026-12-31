@@ -4,42 +4,42 @@
       "name": "AER",
       "functionName": "Despertar",
       "meaning": "Uma brasa espera na ponta do pincel. Sem intenção, a tinta continua fria.",
-      "note": "A luz nasceu. Sem uma borda, logo se perde. KAR pode retê-la.",
+      "note": "A luz nasceu. Uma chama sem limite procura saída por qualquer fresta.",
       "task": "Arraste a brasa pela trilha até acender o núcleo."
     },
     {
       "name": "KAR",
       "functionName": "Contenção",
-      "meaning": "A chama escapa por uma borda partida. Feche o contorno para conservar a essência.",
-      "note": "O anel reteve o fogo. Agora LYN pode partir de um ponto firme.",
+      "meaning": "A chama escapa por uma borda partida. Só um contorno fechado conserva a essência.",
+      "note": "O anel reteve o fogo. Uma origem firme ainda não alcança um lugar distante.",
       "task": "Toque os quatro selos para fechar as brechas."
     },
     {
       "name": "LYN",
       "functionName": "Vínculo",
-      "meaning": "Duas marcas guardam memórias diferentes. Um traço entre elas liga a origem ao lugar gravado.",
-      "note": "A corrente chegou à memória. Só VEY pode saber se há resposta.",
+      "meaning": "Duas marcas guardam memórias diferentes. Um traço limpo entre elas liga a origem ao lugar gravado.",
+      "note": "A corrente chegou à memória. Chegar não é o mesmo que ser recebido.",
       "task": "Toque um sinal à esquerda e seu par à direita."
     },
     {
       "name": "VEY",
       "functionName": "Ressonância",
-      "meaning": "Uma lembrança pode sobreviver ao lugar que a criou. A luz de volta é prova de que existe apoio no destino.",
-      "note": "O reflexo branco voltou. A passagem já pode ser aberta por THAR.",
+      "meaning": "Uma lembrança pode sobreviver ao lugar que a criou. A luz que volta prova que há apoio do outro lado.",
+      "note": "O reflexo branco voltou. Sem esse acordo, qualquer abertura nasce cega.",
       "task": "Toque o centro ao alinhar as luzes. Repita três vezes."
     },
     {
       "name": "THAR",
       "functionName": "Transposição",
-      "meaning": "Quando o destino responde, a energia contida no círculo pode abrir o espaço.",
-      "note": "A abertura nasceu entre as linhas. Falta SEL para estabilizá-la.",
+      "meaning": "Quando o destino responde, a energia contida pode abrir o espaço entre dois lugares.",
+      "note": "A abertura nasceu entre as linhas. Uma passagem sem limite se desfaz enquanto alguém atravessa.",
       "task": "Toque cada anel para unir os três canais ao norte."
     },
     {
       "name": "SEL",
       "functionName": "Selamento",
       "meaning": "Uma abertura sem limite se desfaz. O selo mantém a passagem enquanto a presença atravessa.",
-      "note": "A passagem se manteve e fechou atrás de mim. Antes de THAR o selo conteria o vazio.",
+      "note": "O selo reteve o caminho e fechou depois da passagem. Antes da abertura, o mesmo selo só guardaria o vazio.",
       "task": "Observe quatro luzes. Depois repita a ordem dos selos."
     }
   ],
@@ -55,21 +55,21 @@
       "chapter": "I",
       "title": "Fundamentos da Magia",
       "mode": "txt",
-      "left": "A magia começa por uma pergunta. Onde nasce a corrente? O que a impede de se perder?\n\nAER desperta a essência. KAR dá um limite ao que nasceu.\n@fundamentos\n---\n@titulo A primeira experiência\nObserve as figuras e altere uma condição. A tinta registra o que você demonstrar. Use as setas ou a roda para virar a página.\n\nProcure a fita esquerda para experimentar uma sequência.",
+      "left": "Através das inscrições rúnicas, o praticante canaliza a força que permeia a existência, moldando-a conforme seu conhecimento.\n\nCada fundamento governa um gesto da energia. Compreenda sua função antes de demonstrá-la.\n---\n@fundamentos\nA corrente toma forma pela inscrição.\n---\n@titulo A primeira experiência\nA tinta registra o que você demonstrar. Use as setas ou a roda para virar a página.\n---\n@titulo Reunião de selos\nO nome sozinho não abre caminho. Procure a fita esquerda para ensaiar uma reunião de selos. Observe onde a corrente para.",
       "right": ""
     },
     {
       "chapter": "II",
       "title": "Alfabeto Ancestral",
       "mode": "txt",
-      "left": "@alfabeto1\n---\n@alfabeto2",
+      "left": "@alfabeto1\n---\n@alfabeto2\n---\n@alfabeto3\n---\nCada sinal guarda um traço. A letra latina só aponta o nome.\n\nLeia da esquerda para a direita. Não gire nem espelhe a figura.\n\nO alfabeto escreve palavras. Os fundamentos governam a energia.",
       "right": ""
     },
     {
       "chapter": "III",
       "title": "Aprendizado Rúnico",
       "mode": "txt",
-      "left": "Letras formam palavras. Os fundamentos, por sua vez, governam a energia. Cada traço tem direção e ordem.\n@fundamentos\n---\n@titulo O ofício da pena\nComece na centelha. Siga a linha sem soltar. Entre traços, levante a pena. Depois, observe o que a tinta faz.\n\nO primeiro exercício ensina a forma. O segundo revela o que ela faz.",
+      "left": "Letras formam palavras. Os fundamentos governam a energia. Cada traço tem direção e ordem.\n\nLeia os sinais da esquerda para a direita, sem girá-los.\n---\n@oficio\nAER: uma palavra e o fundamento Despertar. O símbolo do fundamento representa a sua função.\n---\n@titulo O ofício da pena\nComece na centelha. Siga a linha sem soltar. Entre traços, levante a pena. Depois observe o que a tinta faz.\n---\n@titulo Dois exercícios\nO primeiro exercício ensina a forma. O segundo revela o que ela faz.",
       "right": ""
     },
     {
@@ -99,7 +99,7 @@
     {
       "chapter": "IV",
       "title": "Combinações",
-      "left": "Toque nos símbolos compreendidos. A ordem muda o resultado.",
+      "left": "Toque nos símbolos compreendidos. A ordem muda o resultado. Observe onde a corrente para. Retire o último selo para revisar.",
       "right": "",
       "mode": "lab"
     },
@@ -107,7 +107,7 @@
       "chapter": "V",
       "title": "Instrumentos de Inscrição",
       "mode": "txt",
-      "left": "@pincel\nO pincel conduz a tinta. A ordem dos traços vem da fórmula que você descobriu.\n---\n@titulo Preparação\nMarque a fórmula no capítulo IX. Segure o livro na mão secundária e o pincel na principal.\n\nMire em piso firme e mantenha o botão direito pressionado até o último traço.",
+      "left": "@inscricao\nO traço segue a forma do sinal.\n---\n@titulo Condução da tinta\nO pincel conduz a tinta. A ordem dos traços vem da fórmula que você descobriu. Não confunda a escrita de uma palavra com a inscrição de um fundamento.\n---\n@titulo Preparação\nMarque a fórmula quando ela estiver completa. Segure o livro na mão secundária e o pincel na principal.\n---\n@titulo Inscrição no chão\nMire em piso firme e mantenha o botão direito até o último traço.",
       "right": ""
     },
     {
@@ -119,23 +119,23 @@
     },
     {
       "chapter": "VII",
-      "title": "Bússola Rúnica",
+      "title": "Cristal dos Vínculos",
       "mode": "txt",
-      "left": "@compasso\nA agulha encontra o lugar. O registro guarda sua posição e dimensão.\n---\n@titulo Cinco vínculos\nUse a bússola em solo seguro. Escolha uma vaga, nomeie o destino e grave a posição.\n\nTambém é preciso tê-la para substituir um registro. As memórias ficam com o viajante.\n\nNão é preciso outro círculo na chegada.",
+      "left": "@compasso\nO cristal guarda a posição e a dimensão. Uma runa assinala o vínculo no chão.\n---\n@titulo Cinco vínculos\nUse o cristal em solo seguro. Escolha uma vaga, nomeie o destino e grave a posição.\n\nTambém é preciso tê-lo para substituir um registro. As memórias ficam com o viajante.\n\nNão é preciso outro círculo na chegada.",
       "right": ""
     },
     {
       "chapter": "VIII",
       "title": "Colar da Permanência",
       "mode": "txt",
-      "left": "@colar\nO Colar da Permanência conserva a memória da forma de seu portador.\n---\nA matéria não desaparece durante a travessia. Ela é desfeita em incontáveis fragmentos, conduzidos através da barreira e reunidos do outro lado.\n\nCada símbolo acolhido pela pedra preserva uma parte da ordem necessária à reconstrução.\n---\n@titulo A pedra violeta\nQuando o círculo desperta, suas inscrições abandonam a superfície e procuram o cristal que repousa junto ao peito do viajante.\n\n! Carregar o artefato entre os pertences não será suficiente. É necessário vesti-lo.\n---\n@titulo Sem o cristal\nMesmo na ausência do cristal, as inscrições obedecerão ao chamado do círculo.\n\nErguer-se-ão da terra e procurarão, junto ao peito do viajante, aquilo que deveria acolhê-las.",
+      "left": "@colar\n---\nO Colar da Permanência conserva a memória da forma de seu portador.\n---\nA matéria não desaparece durante a travessia. Ela é desfeita em incontáveis fragmentos, conduzidos através da barreira e reunidos do outro lado.\n\nCada símbolo acolhido pela pedra preserva uma parte da ordem necessária à reconstrução.\n---\n@titulo A pedra violeta\nQuando o círculo desperta, suas inscrições abandonam a superfície e procuram o cristal que repousa junto ao peito do viajante.\n\n! Carregar o artefato entre os pertences não será suficiente. É necessário vesti-lo.\n---\n@titulo Sem o cristal\nMesmo na ausência do cristal, as inscrições obedecerão ao chamado do círculo.\n\nErguer-se-ão da terra e procurarão, junto ao peito do viajante, aquilo que deveria acolhê-las.",
       "right": ""
     },
     {
       "chapter": "IX",
       "title": "A Travessia",
       "mode": "txt",
-      "left": "@titulo A fórmula\nExperimente as seis runas. A corrente precisa nascer, permanecer, encontrar a memória e receber resposta.\n\nPermaneça três segundos sobre o círculo concluído e escolha uma das memórias gravadas.\n---\n@titulo A segunda tentativa\nNão encontrando seu destino, as letras vagarão por breves instantes antes de se desfazerem no espaço.\n\nA passagem ainda poderá ser aberta. Contudo, nada mais assegurará que aquilo que atravessou será devolvido na mesma forma.",
+      "left": "@passagem\nO círculo abre a passagem. A marca indica o destino gravado.\n---\n@titulo A fórmula\nSeis fundamentos podem participar de uma passagem. Nem toda reunião deles produz caminho. A corrente precisa cumprir cada função no momento em que essa função ainda faz sentido.\n---\n@titulo O destino\nPermaneça três segundos sobre o círculo concluído e escolha uma das memórias gravadas. Não é preciso outro círculo na chegada.\n---\n@titulo A segunda tentativa\nNão encontrando seu destino, as letras vagarão por breves instantes antes de se desfazerem. A passagem ainda poderá ser aberta. Contudo, nada mais assegurará que aquilo que atravessou será devolvido na mesma forma.",
       "right": ""
     },
     {
@@ -149,14 +149,14 @@
       "chapter": "X",
       "title": "Dissonância Corporal",
       "mode": "txt",
-      "left": "@titulo A forma perdida\nToda a matéria chegou. O erro ocorreu quando a barreira tentou reuni-la.\n\nUm braço ainda obedece à vontade de quem o move, mas pode ocupar o lugar de uma perna.\n---\n@titulo Observação de campo\nVeja como as marcas deixam seus lugares. Nenhum fragmento se perdeu. Foi a ordem que mudou.\n@dissonante",
+      "left": "@titulo A forma perdida\nToda a matéria chegou. O erro ocorreu quando a barreira tentou reuni-la.\n\nUm braço ainda obedece à vontade de quem o move, mas pode ocupar o lugar de uma perna.\n---\n@titulo Observação de campo\nVeja como as marcas deixam seus lugares. Nenhum fragmento se perdeu. Foi a ordem que mudou.\n---\n@dissonante",
       "right": ""
     },
     {
       "chapter": "XI",
       "title": "Colapso da Matéria",
       "mode": "txt",
-      "left": "! De cada cem viajantes que ousaram atravessar sem a proteção do Colar da Permanência, {{mortes_em_cem}}.\n\n{{dissonancia}}\n---\n@titulo À margem do manuscrito\nA barreira poderá devolver tudo aquilo que recebeu, mas não necessariamente na mesma ordem.\n\n! E, por vezes, poderá não devolver tudo.",
+      "left": "@risco\n---\n! De cada cem viajantes que ousaram atravessar sem a proteção do Colar da Permanência, {{mortes_em_cem}}.\n\n{{dissonancia}}\n---\n@titulo À margem do manuscrito\nA barreira poderá devolver tudo aquilo que recebeu, mas não necessariamente na mesma ordem.\n\n! E, por vezes, poderá não devolver tudo.",
       "right": ""
     },
     {

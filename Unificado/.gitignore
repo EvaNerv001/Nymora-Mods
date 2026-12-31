@@ -1,0 +1,11 @@
+!gradle/wrapper/gradle-wrapper.jar
+blender/**/preview/
+blender/oni_tchan_preview/
+blender/abrir_primeiro_python_oni.py
+blender/inspect_first_python_scene.py
+blender/render_first_python_frame.py
+**/__pycache__/
+*.blend1
+*.class
+blender/render_first_python_roar.py
+*_backup.bbmodel

@@ -1,0 +1,4 @@
+!gradle/wrapper/gradle-wrapper.jar
+**/__pycache__/
+*.class
+run-server-check/

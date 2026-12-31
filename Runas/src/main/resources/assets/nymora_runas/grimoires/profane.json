@@ -1,0 +1,54 @@
+{
+  "alphabet": "demonic",
+  "chapters": [
+    {
+      "title": "História dos demônios",
+      "text": "Esta é a cópia de um relato recolhido junto a uma fenda. O escriba deixou uma advertência na margem.",
+      "note": "“Quando perguntei de onde vinham, apontaram para o outro lado do fogo. Quando perguntei há quanto tempo, mostraram as cinzas.”",
+      "fragment": 0
+    },
+    {
+      "title": "Alfabeto demoníaco",
+      "format": "alphabet",
+      "text": "Leia da esquerda para a direita. Cada sinal vale uma letra. Não vire os sinais.",
+      "note": "E + L + O forma ELO. Na próxima folha, clique para traduzir cada exemplo.",
+      "fragment": 0
+    },
+    {
+      "title": "Fundamentos dos pactos",
+      "text": "Através de pactos e vínculos entre almas, os demônios canalizam uma força que transcende os limites de sua própria existência. Um pacto reúne dois nomes, uma promessa e um selo.",
+      "note": "Leia quem oferece, quem aceita e o que prometem guardar. O selo testemunha o acordo. O elo une as duas promessas. “O PACTO NOS UNE” é a primeira frase dos escribas.",
+      "fragment": 0
+    },
+    {
+      "title": "Correntes Profanas",
+      "text": "Cada elo leva uma palavra do pacto. O primeiro diz quem chama. O último guarda a promessa feita em troca.",
+      "note": "Ao ler uma corrente, siga os elos na ordem em que foram gravados. Uma pausa separa as palavras.",
+      "fragment": 0
+    },
+    {
+      "title": "Portal Profano",
+      "text": "O relato descreve um círculo de brasas. Por um instante, a pedra dentro dele cedeu como água.",
+      "note": "Uma voz atravessou a abertura antes que se visse a criatura.",
+      "fragment": 0
+    },
+    {
+      "title": "Contrato do Original",
+      "text": "Contrato do Original\n\nO primeiro diabrete pediu uma coisa em troca de sua passagem. Queria que alguém se lembrasse do seu nome.",
+      "note": "“Guarda meu nome onde a luz não chega. Em troca, guardarei teu caminho de volta.”\n\nO selo preserva a promessa dos dois.",
+      "fragment": 0
+    },
+    {
+      "title": "Contrato do Cute",
+      "text": "Três garras deixaram uma marca quente na cera.",
+      "note": "“Dá-me uma centelha para levar entre as mãos. Eu a trarei de volta quando anoitecer.”",
+      "fragment": 1
+    },
+    {
+      "title": "Contrato do Shadow",
+      "text": "Uma fissura violeta atravessa a folha sem separar suas bordas.",
+      "note": "“Confia-me teu rastro. Serei o passo que ninguém ouviu e o riso que ficou depois.”",
+      "fragment": 2
+    }
+  ]
+}

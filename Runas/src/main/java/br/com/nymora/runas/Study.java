@@ -157,9 +157,15 @@ public final class Study {
             case SHARE -> {
                 if(!found(p)||p.getCooldowns().isOnCooldown(Runas.BOOK.get()))return;
                 p.getCooldowns().addCooldown(Runas.BOOK.get(),60);
+                String[] names={"AER · Despertar","KAR · Contenção","LYN · Vínculo","VEY · Ressonância","THAR · Transposição","SEL · Selamento"};
+                int[] order={0,1,2,3,4,5};
+                for(int i=5;i>0;i--){int j=p.getRandom().nextInt(i+1);int t=order[i];order[i]=order[j];order[j]=t;}
+                var shown=new StringBuilder(p.getGameProfile().getName()).append(" mostra os fundamentos da Travessia: ");
+                for(int i=0;i<6;i++){if(i>0)shown.append(" · ");shown.append(names[order[i]]);}
+                shown.append(". A ordem pertence a quem atravessa.");
                 for(var other:p.serverLevel().players())if(other!=p&&other.distanceToSqr(p)<=64)
-                    other.sendSystemMessage(Component.literal(p.getGameProfile().getName()+" mostra a página da Travessia: Despertar → Contenção → Vínculo → Ressonância → Transposição → Selamento."));
-                note="Você mostrou a sequência aos presentes.";
+                    other.sendSystemMessage(Component.literal(shown.toString()));
+                note="Você mostrou os fundamentos aos presentes. A ordem pertence a quem atravessa.";
             }
             default -> {return;}
         }

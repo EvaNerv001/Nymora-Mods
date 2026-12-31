@@ -22,7 +22,13 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    ivy {
+        url = uri('https://cdn.modrinth.com/data')
+        patternLayout { artifact '[organisation]/versions/[revision]/[artifact].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'B1CBVXHX'; includeGroup 'gzevkJbM' }
+    }
+
 }
 
 base {
@@ -111,8 +117,19 @@ configurations {
 }
 
 dependencies {
-    // Photon + LDLib2: só para COMPILAR (MaskPhotonFx e PhotonPreview). No jogo eles são carregados de run/mods.
-    compileOnly fileTree(dir: '../mods', include: ['photon-*.jar', 'ldlib2-*.jar'])
+    // Cópias do launcher ou dependências fixadas para um clone independente
+    def libs = [
+        'ldlib2-neoforge-1.21.1-2.2.52-all': ['B1CBVXHX','KAvbtdoP'],
+        'photon-neoforge-1.21.1-2.2.14-all': ['gzevkJbM','4gBP3JjV']
+    ]
+    libs.each { artifact, location ->
+        def localJar = file("../mods/" + artifact + ".jar")
+        if (localJar.isFile()) {
+            implementation files(localJar)
+        } else {
+            implementation(location[0] + ':' + artifact + ':' + location[1] + '@jar')
+        }
+    }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -159,4 +176,5 @@ tasks.named('processResources') {
         into 'assets/etherealms_races/bbmodel'
     }
 }
+
 
