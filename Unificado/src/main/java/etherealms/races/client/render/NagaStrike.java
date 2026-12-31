@@ -20,16 +20,16 @@ final class NagaStrike {
     }
     // Altura em pixels do modelo. Só a frente salta, preservando o contato da cauda.
     static float lift(float t) {
-        return -1.15f*wind(t)-.65f*snap(t)+5.6f*hop(t)-1.65f*land(t);
+        return 1.05f*wind(t)-.65f*snap(t)+5.6f*hop(t)-1.65f*land(t);
     }
 
     static double wave(float t,double u) {
         // A extensão abre o S proximal, depois a ponta absorve a frenagem.
         float local=t-(float)(u*6);
-        double coil=pulse(local,-1,2.5f,3.5f,6);
+        double coil=pulse(t-(float)(u*1.6),0,2.1f,2.8f,5.5f);
         double sweep=pulse(local,7,11,12,17);
         double settle=pulse(local,13,16,16,20);
-        return Math.sin(u*6.2+.24)*(1.32*coil-.98*sweep+.34*settle)
-            -.45*sweep*Math.sin(Math.PI*u);
+        return Math.sin(u*6.2+.24)*(1.48*coil-1.22*sweep+.34*settle)
+            -.26*sweep*Math.sin(Math.PI*u);
     }
 }
