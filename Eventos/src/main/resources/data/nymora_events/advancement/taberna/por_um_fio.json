@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:taca_vazia"
+    },
+    "title": {
+      "text": "Por um Fio"
+    },
+    "description": {
+      "text": "Vença a um ponto do seu limite"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

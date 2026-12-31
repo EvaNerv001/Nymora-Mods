@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_estimulante"
+    },
+    "title": {
+      "text": "Fígado de Demônio"
+    },
+    "description": {
+      "text": "Vença com 11 ou mais de embriaguez"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

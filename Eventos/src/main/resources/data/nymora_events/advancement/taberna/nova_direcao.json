@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_maldicao"
+    },
+    "title": {
+      "text": "Sob Nova Direção"
+    },
+    "description": {
+      "text": "Vença depois de a Demônia mudar as regras 3 vezes"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

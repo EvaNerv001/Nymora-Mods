@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/de_cara_no_chao",
+  "display": {
+    "icon": {
+      "id": "nymora_events:taca_vazia"
+    },
+    "title": {
+      "text": "Fraco pra Bebida"
+    },
+    "description": {
+      "text": "Perca bebendo 3 taças ou menos"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

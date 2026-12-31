@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeiro_desafio",
+  "display": {
+    "icon": {
+      "id": "nymora_events:taca_cheia"
+    },
+    "title": {
+      "text": "Noite Sem Fim"
+    },
+    "description": {
+      "text": "Complete 5 ciclos de desafios no mesmo duelo"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -26,7 +26,7 @@ public final class TavernDrinkState {
     public static void receive(TavernDrinkPayload p){
         checkLevel();if(level==null)return;
         if(p.active()){
-            if(p.cue().equals("idle")||p.started()+DrinkMotion.DURATION>level.getGameTime()){
+            if(p.cue().equals("idle")||p.started()+DrinkMotion.lifetime(p.cue())>level.getGameTime()){
                 TavernDrinkPayload old=starts.put(p.player(),p);
                 if(old==null||old.started()!=p.started()||!old.cue().equals(p.cue()))
                     LOGGER.info("[Taberna animation] start player={} cue={} tick={}",p.player(),p.cue(),p.started());
@@ -41,7 +41,7 @@ public final class TavernDrinkState {
         if(level==null||!(entity instanceof Player)||entity.level()!=level||entity.isInvisible()||!entity.isAlive())return null;
         var s=starts.get(entity.getUUID());if(s==null)return null;
         double t=Math.max(0,level.getGameTime()-s.started()+Math.max(0,Math.min(1,partial)));
-        if(!s.cue().equals("idle")&&t>=DrinkMotion.DURATION){starts.remove(entity.getUUID());return null;}
+        if(!s.cue().equals("idle")&&t>=DrinkMotion.lifetime(s.cue())){starts.remove(entity.getUUID());return null;}
         return DrinkMotion.gesture(s.cue(),t);
     }
     static String cue(LivingEntity entity){
@@ -59,6 +59,6 @@ public final class TavernDrinkState {
             DrinkMotion.durationTicks(TavernDrinkState.cue(entity)),String.format(java.util.Locale.ROOT,"%.3f",motion.progress()),skin,view,DrinkMotion.SOURCE);
     }
     public static void tick(){
-        checkLevel();if(level!=null)starts.entrySet().removeIf(e->!e.getValue().cue().equals("idle")&&level.getGameTime()-e.getValue().started()>=DrinkMotion.DURATION);
+        checkLevel();if(level!=null)starts.entrySet().removeIf(e->!e.getValue().cue().equals("idle")&&level.getGameTime()-e.getValue().started()>=DrinkMotion.lifetime(e.getValue().cue()));
     }
 }

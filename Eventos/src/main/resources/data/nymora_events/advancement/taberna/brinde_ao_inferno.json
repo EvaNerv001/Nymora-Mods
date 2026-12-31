@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/sequencia",
+  "display": {
+    "icon": {
+      "id": "nymora_events:taca_cheia"
+    },
+    "title": {
+      "text": "Brinde ao Inferno"
+    },
+    "description": {
+      "text": "Vença 25 duelos"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/root",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_verso"
+    },
+    "title": {
+      "text": "A Demônia Bate na Mesa"
+    },
+    "description": {
+      "text": "Chegue ao primeiro desafio de um duelo"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -25,7 +25,8 @@ public final class TabernaLayout {
     Point table(){return at(0,height,1.5);}
     Point cup(int i){return at((i-1)*.58,height+.18,1.32);}
     Point deck(){return at(-.61,height+.035,1.91);}
-    Point card(){return at(.56,height+.035,1.91);}
+    /** Table slot for the player's held card k (0..2), a short row to the right of the deck. */
+    Point card(int k){return at(.24+k*.31,height+.035,1.91);}
     public static double seatHeight(double height){return Math.max(.60,height-.40);}
     Point playerSeat(){return at(0,seatHeight(height),2.92);}
     Point npcSeat(){return npc;}

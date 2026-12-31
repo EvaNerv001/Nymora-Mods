@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_calma"
+    },
+    "title": {
+      "text": "Calma Gelada"
+    },
+    "description": {
+      "text": "Use a Calma com 8 ou mais de embriaguez e vença"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

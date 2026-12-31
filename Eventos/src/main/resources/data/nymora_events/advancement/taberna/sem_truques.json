@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_verso"
+    },
+    "title": {
+      "text": "Sem Truques"
+    },
+    "description": {
+      "text": "Vença sem usar nenhuma carta"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

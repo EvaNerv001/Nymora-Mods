@@ -17,12 +17,17 @@ public final class NymoraEventsClient {
         TavernDrinkPayload.setClientReceiver(TavernDrinkState::receive);
         TavernHudPayload.setClientReceiver(TavernHud::receive);
         NeoForge.EVENT_BUS.addListener(TavernHud::render);
+        NeoForge.EVENT_BUS.addListener(br.com.nymora.events.tavernclient.TavernWorldFx::render);
         NeoForge.EVENT_BUS.addListener(br.com.nymora.events.tavern.client.DemonRenderer::world);
         modBus.addListener(TavernDrinkRendering::layers);
         NeoForge.EVENT_BUS.addListener(TavernDrinkRendering::hand);
         NeoForge.EVENT_BUS.addListener(TavernCamera::fov);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,br.com.nymora.events.tavernclient.TavernCollapse::pre);
+        NeoForge.EVENT_BUS.addListener(br.com.nymora.events.tavernclient.TavernCollapse::post);
+        NeoForge.EVENT_BUS.addListener(br.com.nymora.events.tavernclient.TavernCollapse::hand);
+        NeoForge.EVENT_BUS.addListener(TavernCamera::angles);
         NeoForge.EVENT_BUS.addListener(TavernCamera::hideVanillaLayers);
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event)->{TavernDrinkState.tick();TavernHud.tick();TavernCamera.tick();});
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event)->{TavernDrinkState.tick();TavernHud.tick();TavernCamera.tick();br.com.nymora.events.tavernclient.TavernCollapse.tick();br.com.nymora.events.tavern.client.DemonRenderer.keepSceneVisible();});
         container.registerExtensionPoint(IConfigScreenFactory.class,ConfigurationScreen::new);
     }
 }

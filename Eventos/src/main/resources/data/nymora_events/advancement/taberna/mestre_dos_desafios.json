@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/ciclo_infernal",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_maldicao"
+    },
+    "title": {
+      "text": "Mestre dos Desafios"
+    },
+    "description": {
+      "text": "Vença 5 desafios no mesmo duelo"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

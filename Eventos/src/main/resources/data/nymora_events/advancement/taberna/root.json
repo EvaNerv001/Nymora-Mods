@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "nymora_events:taca_cheia"
+    },
+    "title": {
+      "text": "A Taberna da Demônia"
+    },
+    "description": {
+      "text": "Sente-se à mesa e aceite o duelo de taças"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:textures/block/dark_oak_planks.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

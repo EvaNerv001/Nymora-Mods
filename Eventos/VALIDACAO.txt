@@ -1,0 +1,10 @@
+10,000 simulated matches: 1209 player wins, 8791 demon wins, 0 draws; 10000 refills, 0 move caps
+2,000 strategic simulations: 947 player wins, 1053 demon wins, 0 draws
+TavernMatchTest: PASS (1137829 assertions)
+TavernViewTest PASS (6500 checks)
+DemonAnimationTest PASS (5000 checks)
+Timeline: 10 assertions OK
+AtmosphereBudget OK
+AtmosphereStateTest OK
+
+Gradle: download blocked (Network is unreachable); no in-game render/build verification.

@@ -29,6 +29,7 @@ public final class NymoraEvents {
         modBus.addListener(TavernDrinkPayload::register);
         modBus.addListener(TavernHudPayload::register);
         new TabernaWorld();
+        TabernaChallenges.register();
         NeoForge.EVENT_BUS.addListener(this::commands);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::join);

@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/primeira_vitoria",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_beijo"
+    },
+    "title": {
+      "text": "Truque do Beijo Amargo"
+    },
+    "description": {
+      "text": "Derrube a Demônia com o Beijo Amargo"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

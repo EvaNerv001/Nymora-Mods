@@ -56,6 +56,8 @@ record DemonModel(Bone[] roots, Map<String,Clip> clips) {
         Clip body=clips.get(motion.body()), face=clips.get(motion.face());
         visit(roots,matrix,body,face,motion,draw);
     }
+    /** Roll of the player's chair for the scene being drawn (set by the renderer each frame). */
+    static float playerChairRoll;
     // The original rig is in pixels. Furniture has independent dimensions in the world.
     void scene(Matrix4f base,DemonAnimation.Motion motion,float height,boolean showTankard,Draw draw) {
         Clip body=clips.get(motion.body()),face=clips.get(motion.face());
@@ -76,7 +78,14 @@ record DemonModel(Bone[] roots, Map<String,Clip> clips) {
                     case "tavern_chair" -> {
                         // The rig contains one chair mesh. Place mirrored copies at the two
                         // seat anchors used by TabernaLayout, in the same world units.
-                        visit(new Bone[]{prop},new Matrix4f(base).translate(0,0,-2.92f).rotateY((float)Math.PI).scale(.072f,seat/6.32f,.072f),body,face,motion,draw);
+                        // The player's chair rocks and tips over with a defeated drinker; it
+                        // pivots on the legs of the side it leans to (degrees, + toward -X).
+                        Matrix4f player=new Matrix4f(base).translate(0,0,-2.92f).rotateY((float)Math.PI);
+                        if(playerChairRoll!=0){
+                            float pivot=playerChairRoll<0?.34f:-.34f;
+                            player.translate(pivot,0,0).rotateZ((float)Math.toRadians(playerChairRoll)).translate(-pivot,0,0);
+                        }
+                        visit(new Bone[]{prop},player.scale(.072f,seat/6.32f,.072f),body,face,motion,draw);
                         visit(new Bone[]{prop},new Matrix4f(base).translate(0,0,0).scale(.072f,seat/6.32f,.072f),body,face,motion,draw);
                         continue;
                     }

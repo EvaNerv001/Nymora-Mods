@@ -1,0 +1,23 @@
+{
+  "parent": "nymora_events:taberna/root",
+  "display": {
+    "icon": {
+      "id": "nymora_events:carta_bencao"
+    },
+    "title": {
+      "text": "Dose Infernal"
+    },
+    "description": {
+      "text": "Faça uma única taça valer 8 ou mais com a Bênção Demoníaca"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

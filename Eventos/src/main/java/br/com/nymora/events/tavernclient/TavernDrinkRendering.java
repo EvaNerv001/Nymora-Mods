@@ -30,27 +30,44 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 /** Skin-textured, two-bone arms. The prop is visual only and never occupies an inventory slot. */
 public final class TavernDrinkRendering {
     private record Arm(ModelPart upper,ModelPart lower,ModelPart sleeveUpper,ModelPart sleeveLower){}
+    private static final java.util.Set<net.minecraft.core.Direction> SIDES=java.util.EnumSet.of(
+        net.minecraft.core.Direction.NORTH,net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.WEST);
     private static final Arm[] ARMS={build(false,false),build(true,false),build(false,true),build(true,true)};
     private static ItemStack prop(boolean empty,String cue){
         String id=cue.startsWith("draw_")?"carta_"+cue.substring(5):cue.startsWith("play_")?"carta_"+cue.substring(5):empty?"taca_vazia":"taca_cheia";
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("nymora_events",id)));
     }
 
-    private static ModelPart segment(int u,int v,float x,int width,float inflate){
-        MeshDefinition mesh=new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("segment",CubeListBuilder.create().texOffs(u,v)
-            // Split at the elbow: inflate sideways/depth only so upper and lower
-            // sleeve shells meet cleanly instead of overlapping by half a pixel.
-            .addBox(x,-2,-2,width,6,4,new CubeDeformation(inflate,0f,inflate)),PartPose.ZERO);
-        return LayerDefinition.create(mesh,64,64).bakeRoot().getChild("segment");
+    private static ModelPart.Cube cube(int u,int v,float x,int width,float inflate,java.util.Set<net.minecraft.core.Direction> faces){
+        // Split at the elbow: inflate sideways/depth only so upper and lower
+        // sleeve shells meet cleanly instead of overlapping by half a pixel.
+        return new ModelPart.Cube(u,v,x,-2,-2,width,6,4,inflate,0,inflate,false,64,64,faces);
+    }
+    /**
+     * One six-pixel half of the arm. A plain half-height box would take its end caps from the
+     * middle of the skin's side strip: on the forearm that put a strip of sleeve/arm side pixels
+     * on the fist (the white-blue tip). Caps now come from the skin's real cap texels: the
+     * shoulder top on the upper half, the hand bottom on the lower half; inner caps are hidden.
+     */
+    private static ModelPart segment(int u,int v,float x,int width,float inflate,boolean lower,boolean sleeve){
+        var cubes=new java.util.ArrayList<ModelPart.Cube>();
+        if(!lower){
+            var faces=java.util.EnumSet.copyOf(SIDES);faces.add(net.minecraft.core.Direction.DOWN);
+            if(!sleeve)faces.add(net.minecraft.core.Direction.UP); // closes the elbow on the bare arm
+            cubes.add(cube(u,v,x,width,inflate,faces));
+        }else{
+            cubes.add(cube(u,v+6,x,width,inflate,SIDES));
+            cubes.add(cube(u,v,x,width,inflate,java.util.EnumSet.of(net.minecraft.core.Direction.UP)));
+        }
+        return new ModelPart(cubes,java.util.Map.of());
     }
     private static Arm build(boolean slim,boolean left){
         int w=slim?3:4;
         // Vanilla skin UVs; each segment retains the original six-pixel side strip.
         int u=left?32:40,v=left?48:16,su=left?48:40,sv=left?48:32;
         float x=left?-1:1-w;
-        return new Arm(segment(u,v,x,w,0),segment(u,v+6,x,w,0),
-            segment(su,sv,x,w,.25f),segment(su,sv+6,x,w,.25f));
+        return new Arm(segment(u,v,x,w,0,false,false),segment(u,v,x,w,0,true,false),
+            segment(su,sv,x,w,.25f,false,true),segment(su,sv,x,w,.25f,true,true));
     }
     private static Arm arm(boolean slim,boolean left){return ARMS[(left?2:0)+(slim?1:0)];}
     public static void layers(EntityRenderersEvent.AddLayers event){
@@ -71,7 +88,12 @@ public final class TavernDrinkRendering {
         event.setCanceled(true);
         boolean left=player.getMainArm()==HumanoidArm.LEFT;
         PoseStack p=event.getPoseStack();p.pushPose();
-        applyBone(p,motion.root());applyBone(p,motion.body());applyBone(p,motion.camera());
+        if(motion.animation().equals("defeat")){
+            // The view itself slumps (TavernCamera.angles); in first person the arms simply sink
+            // onto the table and out of sight instead of swinging with the falling torso.
+            float fall=Math.max(0,Math.min(1,(motion.time()-1.1f)/.9f));
+            p.translate(0,-fall*fall*.85f,fall*.15f);
+        }else{applyBone(p,motion.root());applyBone(p,motion.body());applyBone(p,motion.camera());}
         vanillaFirstPersonArm(p,left,event.getSwingProgress(),event.getEquipProgress());
         // Vanilla's hand model pivot, in pixels. The event runs before vanilla applies these transforms.
         p.translate(left?5f/16:-5f/16,2f/16,0);
