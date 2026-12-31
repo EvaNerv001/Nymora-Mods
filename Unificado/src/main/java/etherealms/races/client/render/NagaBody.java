@@ -65,6 +65,7 @@ final class NagaBody {
     void step(double px,double py,double pz,double yaw,double unit,double hip,
               double dx,double dy,double dz,boolean fly,boolean wet,boolean airborne,
               double surface,boolean diving,double attack,Floor floor) {
+        NagaTuning tuning=NagaTuning.current();
         boolean first=!ready || Math.abs(px-lastX)+Math.abs(py-lastY)+Math.abs(pz-lastZ)>8;
         boolean solid=terrain!=null && !fly && !wet;
         boolean continuous=solid && supported && !first;
@@ -200,7 +201,7 @@ final class NagaBody {
         if(!solid) java.util.Arrays.fill(supportY,Double.NaN);
 
         for(int i=0;i<n;i++) {
-            double offset=wave(i,attack);
+            double offset=wave(i,attack,tuning);
             double span=length[i]*unit*Math.min(1,i*.30);
             sx+=span*Math.sin(bearing[i]+offset); sz+=span*Math.cos(bearing[i]+offset);
             if(solid) {
@@ -219,7 +220,7 @@ final class NagaBody {
                     contactFloor[j]=top;
                 } else if(top<prev) {
                     double gap=prev-top;
-                    dropSpeed[j]=Math.min(.24,dropSpeed[j]+.045+Math.min(speed,.32)*.16);
+                    dropSpeed[j]=Math.min(.24,dropSpeed[j]+tuning.gravity()+Math.min(speed,.32)*.16);
                     contactFloor[j]=prev-Math.min(dropSpeed[j],Math.min(gap,.52*gap+.025));
                     if(contactFloor[j]<=top+1e-5) dropSpeed[j]=0;
                 } else {
@@ -237,7 +238,7 @@ final class NagaBody {
         }
         // Limitar o desnível por elo. Uma subida mais íngreme deixa a barriga
         // ceder entre quinas sem esticar o esqueleto nem consultar mais blocos.
-        double rise=solid ? .94-.18*strike : .64;
+        double rise=solid ? tuning.rise()-(tuning.rise()-.76)*strike : .64;
         for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*rise);
         for(int i=2;i<=n;i++) ground[i]=Math.max(ground[i],ground[i-1]-length[i-1]*unit*.72);
 
@@ -273,11 +274,11 @@ final class NagaBody {
         boolean resting=solid && !airborne && bite<0 && attack<=0 && speed<.006
             && Math.abs(deltaY)<.01 && relief<.08;
         if(first || !resting) stillTicks=0;
-        else if(stillTicks<40) stillTicks++;
+        else if(stillTicks<tuning.delay()) stillTicks++;
         if(first || !solid || airborne || bite>=0) idleWeight=0;
-        idleWeight+=((stillTicks>=40?1:0)-idleWeight)*(resting?.065:.35);
+        idleWeight+=((stillTicks>=tuning.delay()?1:0)-idleWeight)*(resting?.065:.35);
 
-        double swing=1-.83*stepWeight*(1-strike);
+        double swing=1-tuning.sway()*stepWeight*(1-strike);
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
         double pvx=0,pvy=0,pvz=0;
@@ -287,7 +288,7 @@ final class NagaBody {
         for(int i=0;i<n;i++) {
             int j=i+1;
             double u=(double)i/n, l=length[i]*unit;
-            double a=bearing[i]+wave(i,attack)*swing;
+            double a=bearing[i]+wave(i,attack,tuning)*swing;
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
             if(bite>=0) {
@@ -407,7 +408,7 @@ final class NagaBody {
     }
 
     float bite=-1;
-    private double wave(int i,double attack) {
+    private double wave(int i,double attack,NagaTuning tuning) {
         double swim= Math.max(water,Math.max(air,flying));
         double ground=(.065+.27*drive)*(1-.64*turnLoad);
         double amplitude=(ground+(.065+.55*drive-ground)*swim)*(1-.82*flying)*(1-.48*air);
@@ -425,7 +426,7 @@ final class NagaBody {
         if(idleWeight>.001) {
             // Onda longa até a ponta, com uma segunda ondulação mais curta no extremo.
             double tail=clamp((u-.22)/.78,0,1);
-            ordinary+=idleWeight*tail*(.32*Math.sin(idle*1.18-5.2*tail)
+            ordinary+=idleWeight*tuning.idle()*tail*(.32*Math.sin(idle*1.18-5.2*tail)
                 +.14*tail*Math.sin(idle*1.93-8*tail));
         }
         if(bite>=0) ordinary=ordinary*(1-.87*NagaStrike.pulse(bite,0,3,16,25))+NagaStrike.wave(bite,u);

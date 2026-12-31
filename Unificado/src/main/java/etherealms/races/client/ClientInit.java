@@ -71,7 +71,7 @@ public final class ClientInit {
         for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer pr) { etherealms.races.client.render.VenomMarkLayer.attach(pr); pr.addLayer(new RaceLayer(pr)); pr.addLayer(new etherealms.races.client.render.LuteLayer(pr, m)); pr.addLayer(new etherealms.races.client.render.ChestLayer(pr)); pr.addLayer(new etherealms.races.client.render.NightEyesLayer(pr)); pr.addLayer(new etherealms.races.client.render.KanaboLayer(pr)); }
     }
     private static void reloaders(RegisterClientReloadListenersEvent e) {
-        e.registerReloadListener((ResourceManagerReloadListener) rm -> { RaceModels.reload(); HardenedSkin.clear(); });   // F3+T: relê modelos e texturas
+        e.registerReloadListener((ResourceManagerReloadListener) rm -> { RaceModels.reload(); ClientCommands.reloadNaga(); HardenedSkin.clear(); });   // F3+T: relê modelos e texturas
     }
     private ClientInit() {}
 }

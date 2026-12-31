@@ -25,9 +25,25 @@ public final class ClientCommands {
         }));
         e.getDispatcher().register(Commands.literal("racas_recarregar").executes(c -> {
             RaceModels.reload();
-            Minecraft.getInstance().gui.getChat().addMessage(Component.literal("§a[Raças] Modelos relidos do disco. Veja o resultado com /racas_modelos"));
+            String error = reloadNaga();
+            if (error != null) {
+                Minecraft.getInstance().gui.getChat().addMessage(Component.literal(error));
+                return 0;
+            }
+            Minecraft.getInstance().gui.getChat().addMessage(Component.literal("§a[Raças] Modelos e física da Naga recarregados. Veja o resultado com /racas_modelos"));
             return 1;
         }));
     }
+    static String reloadNaga() {
+        var file = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("config/nymora-naga.properties");
+        try {
+            etherealms.races.client.render.NagaTuning.reload(file);
+            return null;
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            com.mojang.logging.LogUtils.getLogger().warn("Naga: mantendo ajustes anteriores em {}", file, ex);
+            return "§c[Naga] Mantidos os ajustes anteriores. "+ex.getMessage();
+        }
+    }
+
     private ClientCommands() {}
 }
