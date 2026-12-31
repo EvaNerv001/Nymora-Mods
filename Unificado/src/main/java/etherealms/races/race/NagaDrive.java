@@ -39,9 +39,9 @@ public final class NagaDrive {
         boolean ground=grounded(p);
         d.step(p.getX(),p.getY(),p.getZ(),p.yBodyRot*Mth.DEG_TO_RAD,p.getScale()*.9375f/16f,
             speed,ground,p.isSprinting(),(x,z)->{
-                Vec3 top=new Vec3(x,p.getY()+1.05,z);
+                Vec3 top=new Vec3(x,p.getY()+.025,z);
                 var hit=p.level().clip(new ClipContext(top,top.add(0,-2.45,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
-                return hit.getType()==HitResult.Type.MISS ? Double.NaN : hit.getLocation().y;
+                return hit.getType()==HitResult.Type.MISS || hit.getLocation().y>p.getY()+.025 ? Double.NaN : hit.getLocation().y;
             });
         return d;
     }
