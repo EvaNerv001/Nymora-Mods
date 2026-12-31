@@ -7,7 +7,8 @@ import etherealms.races.network.NagaBitePacket;
 import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -33,6 +34,11 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
     static void start(LivingEntity target,int phase) {
         int x=phase==NagaBitePacket.FANG_LEFT ? 1 : phase==NagaBitePacket.FANG_RIGHT ? -1 : 0;
         int z=x!=0 ? 0 : phase==NagaBitePacket.FANG_BACK ? 1 : -1;
+        // Nos quadrúpedes, evitar o focinho e escolher a lateral larga do tronco.
+        if(target instanceof Pig || target instanceof Cow) {
+            if(x==0) x=z;
+            z=0;
+        }
         marks.put(target,new Mark(target.tickCount,x,z));
     }
 
@@ -56,36 +62,38 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
         try {
             float size;
             if(getParentModel() instanceof HumanoidModel<?> human) {
-                boolean flank=m.x!=0;
-                var part=flank ? (m.x>0 ? human.leftArm : human.rightArm) : human.body;
-                if(!part.visible) return;
-                part.translateAndRotate(ps);
-                boolean player=human instanceof PlayerModel<?>;
-                float pad=!e.getItemBySlot(EquipmentSlot.CHEST).isEmpty()?1.04f:player?.29f:.04f;
-                float depth=(flank?3:2)+pad;
-                if(flank && e instanceof net.minecraft.client.player.AbstractClientPlayer p
-                    && p.getSkin().model()==net.minecraft.client.resources.PlayerSkin.Model.SLIM) depth-=1;
-                ps.translate(m.x*depth/16,(flank?2.7:5.5)/16,m.z*depth/16);
-                size=flank?.21f:.32f;
+                if(!human.head.visible) return;
+                human.head.translateAndRotate(ps);
+                // A frente da cabeça vanilla fica em Z=-4. A marca fica abaixo dos olhos.
+                boolean hat=e instanceof net.minecraft.world.entity.player.Player player
+                    && player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.HAT);
+                float depth=!e.getItemBySlot(EquipmentSlot.HEAD).isEmpty()?5.05f:hat?4.54f:4.04f;
+                int cheek=m.x!=0 ? m.x : m.z;
+                ps.translate(cheek*2.24f/16,-1.55f/16,-depth/16);
+                size=2.95f/16;
             } else {
                 // Localizar a superfície no modelo animado, sem usar a caixa de colisão como pele.
                 if(!getParentModel().getClass().getName().startsWith("net.minecraft.client.model.")) return;
-                Surface s=new Surface(m,e.getBbHeight());
+                Surface s=new Surface(m,e.getBbHeight(),e instanceof Pig || e instanceof Cow);
                 getParentModel().renderToBuffer(new PoseStack(),s,light,OverlayTexture.NO_OVERLAY,-1);
                 if(s.size==0) { m.face=-1; return; }
                 m.face=s.selected;
                 ps.translate(s.center.x,s.center.y,s.center.z);
                 size=s.size;
-                ps.mulPose(new org.joml.Quaternionf().rotationTo(0,0,-1,s.normal.x,s.normal.y,s.normal.z));
+                // Separar guinada e inclinação evita virar a textura de cabeça para baixo nas costas.
+                ps.mulPose(com.mojang.math.Axis.YP.rotation((float)Math.atan2(-s.normal.x,-s.normal.z)));
+                ps.mulPose(com.mojang.math.Axis.XP.rotation((float)Math.asin(Math.clamp(s.normal.y,-1f,1f))));
             }
-            if(getParentModel() instanceof HumanoidModel<?>)
-                ps.mulPose(com.mojang.math.Axis.YP.rotation((float)Math.atan2(-m.x,-m.z)));
+
             VertexConsumer v=buffers.getBuffer(RenderType.entityTranslucent(TEX));
             float u=(frame%4)*.25f,w=(frame/4)*.25f,h=size*.5f;
-            point(ps,v,-h,-h,u,w,alpha);
-            point(ps,v,-h,h,u,w+.25f,alpha);
-            point(ps,v,h,h,u+.25f,w+.25f,alpha);
-            point(ps,v,h,-h,u+.25f,w,alpha);
+            // Espelhar apenas U. As gotas sempre descem, inclusive na bochecha oposta.
+            boolean mirror=(m.x!=0 ? m.x : m.z)>0;
+            float left=mirror?u+.25f:u, right=mirror?u:u+.25f;
+            point(ps,v,-h,-h,left,w,alpha);
+            point(ps,v,-h,h,left,w+.25f,alpha);
+            point(ps,v,h,h,right,w+.25f,alpha);
+            point(ps,v,h,-h,right,w,alpha);
         } finally { ps.popPose(); }
     }
 
@@ -98,11 +106,12 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
     private static final class Surface implements VertexConsumer {
         final Mark mark;
         final float chest;
+        final boolean flank;
         final Vector3f center=new Vector3f(),a=new Vector3f(),b=new Vector3f(),c=new Vector3f();
         final Vector3f normal=new Vector3f();
         int vertex,selected;
         float score=-Float.MAX_VALUE,size;
-        Surface(Mark mark,float height) { this.mark=mark; chest=1.501f-height*.61f; }
+        Surface(Mark mark,float height,boolean flank) { this.flank=flank; this.mark=mark; chest=1.501f-height*.61f; }
         public VertexConsumer addVertex(float x,float y,float z) {
             switch(vertex++&3) {
                 case 0 -> a.set(x,y,z);
@@ -118,6 +127,7 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
                     float facing=b.x*mark.x+b.z*mark.z;
                     if(!Float.isFinite(facing) || (mark.face<0 && facing<.65f)) break;
                     float value=cx*mark.x+cz*mark.z-Math.abs(cy-chest)-Math.abs(cx*mark.z-cz*mark.x)+span*.6f;
+                    if(flank) value=width*height;
                     if(value>score) {
                         score=value; selected=vertex; normal.set(b);
                         center.set(cx,cy,cz).fma(.004f,b);
