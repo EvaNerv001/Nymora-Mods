@@ -64,7 +64,11 @@ public final class ClientInit {
         modBus.addListener(ClientInit::reloaders);
     }
     private static void addLayers(EntityRenderersEvent.AddLayers e) {
-        for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer pr) { pr.addLayer(new RaceLayer(pr)); pr.addLayer(new etherealms.races.client.render.LuteLayer(pr, m)); pr.addLayer(new etherealms.races.client.render.ChestLayer(pr)); pr.addLayer(new etherealms.races.client.render.NightEyesLayer(pr)); pr.addLayer(new etherealms.races.client.render.KanaboLayer(pr)); }
+        for (var type : e.getEntityTypes()) {
+            if (e.getRenderer(type) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?,?> living)
+                etherealms.races.client.render.VenomMarkLayer.attach(living);
+        }
+        for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer pr) { etherealms.races.client.render.VenomMarkLayer.attach(pr); pr.addLayer(new RaceLayer(pr)); pr.addLayer(new etherealms.races.client.render.LuteLayer(pr, m)); pr.addLayer(new etherealms.races.client.render.ChestLayer(pr)); pr.addLayer(new etherealms.races.client.render.NightEyesLayer(pr)); pr.addLayer(new etherealms.races.client.render.KanaboLayer(pr)); }
     }
     private static void reloaders(RegisterClientReloadListenersEvent e) {
         e.registerReloadListener((ResourceManagerReloadListener) rm -> { RaceModels.reload(); HardenedSkin.clear(); });   // F3+T: relê modelos e texturas

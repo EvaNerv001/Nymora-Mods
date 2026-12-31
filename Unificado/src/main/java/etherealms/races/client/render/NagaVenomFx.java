@@ -19,7 +19,10 @@ public final class NagaVenomFx {
                 for(int sign : new int[]{-1,1})
                     emit(e,"drive",side.scale(.34*sign).add(0,.42,0),7);
             }
-            case NagaBitePacket.FANG -> emit(e,"fang",new Vec3(0,e.getBbHeight()*.66,0),18);
+            case NagaBitePacket.FANG, NagaBitePacket.FANG_BACK, NagaBitePacket.FANG_LEFT, NagaBitePacket.FANG_RIGHT -> {
+                if(e instanceof net.minecraft.world.entity.LivingEntity target) VenomMarkLayer.start(target,phase);
+                emit(e,"fang",new Vec3(0,e.getBbHeight()*.66,0),18);
+            }
             case NagaBitePacket.LAND -> emit(e,"coil",new Vec3(0,.09,0),9);
         }
     }

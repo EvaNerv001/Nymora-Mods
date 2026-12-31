@@ -998,7 +998,14 @@ public final class SkillEffects {
         boolean reactive = t.hasEffect(MobEffects.POISON);
         hit(sp, t, reactive ? 7F : 3F); effect(t, MobEffects.POISON, 120, reactive ? 2 : 1); effect(t, MobEffects.WEAKNESS, 100, 0);
         for (LivingEntity e : around(sp, t.position(), 3.0)) if (e != t && t.hasLineOfSight(e)) { effect(e, MobEffects.POISON, 80, 0); effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 0); }
-        venomFx(sp,t,NagaBitePacket.FANG);
+        // Lado local da mordida, fixo mesmo se o atacante ou a vítima girar depois.
+        Vec3 from=sp.position().subtract(t.position());
+        Vec3 front=Vec3.directionFromRotation(0,t.yBodyRot);
+        double forward=from.dot(front),left=from.x*front.z-from.z*front.x;
+        int face=Math.abs(forward)>=Math.abs(left)
+            ? (forward>=0 ? NagaBitePacket.FANG : NagaBitePacket.FANG_BACK)
+            : (left>=0 ? NagaBitePacket.FANG_LEFT : NagaBitePacket.FANG_RIGHT);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(t,new NagaBitePacket(t.getId(),face));
     }
     /** Pele Serpentina: troca de pele (tira efeitos negativos) e se enrola por 6 s: Resistência II e Regeneração II; inimigos colados são esmagados (dano + lentidão); quem te bater de perto é envenenado. */
     private static void coil(ServerPlayer sp) {

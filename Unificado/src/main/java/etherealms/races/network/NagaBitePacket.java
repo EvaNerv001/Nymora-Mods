@@ -14,7 +14,7 @@ public record NagaBitePacket(int entityId, int phase) implements CustomPacketPay
     public static final Type<NagaBitePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "naga_bite"));
     public static final StreamCodec<ByteBuf, NagaBitePacket> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, NagaBitePacket::entityId, ByteBufCodecs.VAR_INT, NagaBitePacket::phase, NagaBitePacket::new);
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    public static final int CHARGE=0, DRIVE=1, FANG=2, LAND=3;
+    public static final int CHARGE=0, DRIVE=1, FANG=2, LAND=3, FANG_BACK=4, FANG_LEFT=5, FANG_RIGHT=6;
     private static final java.util.Map<Entity,Integer> starts = new java.util.WeakHashMap<>();
     static void handle(NagaBitePacket p, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
