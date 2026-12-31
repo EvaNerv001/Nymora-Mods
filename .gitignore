@@ -10,3 +10,27 @@
 *.pem
 *.pfx
 *.jks
+
+# Saídas locais das IDEs e do Minecraft
+**/bin/
+**/.eclipse/
+**/.settings/
+**/.classpath
+**/.project
+**/.vscode/
+**/.DS_Store
+**/logs/
+**/crash-reports/
+**/out/
+**/__pycache__/
+*.class
+*.pyc
+*.iml
+*.blend[0-9]*
+*.bak
+*_backup.bbmodel
+**/blender/_backup*/
+**/.backup-*/
+**/backups/
+**/local.properties
+!**/gradle/wrapper/gradle-wrapper.jar
