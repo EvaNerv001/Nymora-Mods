@@ -19,7 +19,7 @@ abstract class BodyArmorMixin {
         at=@At("HEAD"), cancellable=true)
     private void etherealms$shape(PoseStack ps, MultiBufferSource buffers, LivingEntity entity, EquipmentSlot slot,
             int light, HumanoidModel<?> model, float swing, float amount, float pt, float age, float yaw, float pitch, CallbackInfo ci) {
-        if (entity instanceof AbstractClientPlayer p && (RaceLayer.shape(p,"slime")
+        if (entity instanceof AbstractClientPlayer p && (RaceLayer.shape(p,"slime") || RaceLayer.shape(p,"celestial")
                 || ((slot==EquipmentSlot.FEET || slot==EquipmentSlot.LEGS) && (RaceLayer.shape(p,"naga") || RaceLayer.aquatic(p)>.98F)))) ci.cancel();
     }
 }

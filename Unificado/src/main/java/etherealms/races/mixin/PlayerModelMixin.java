@@ -74,23 +74,15 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
                 if (water>=.999F) m.leftLeg.visible=m.rightLeg.visible=m.leftPants.visible=m.rightPants.visible=false;
             }
             if(ageInTicks!=0) etherealms.races.client.render.DemonScribe.pose(p,m);
+            if (ageInTicks != 0F) etherealms.races.client.render.CocoonFx.pose(p, m);   // Casulo Feérico: encolhido lá dentro
             if (ageInTicks!=0 && RaceLayer.shape(p,"naga")) etherealms.races.client.render.GroundMotion.torso(p,m,ageInTicks);
+            etherealms.races.client.render.OrcMotion.reset(m);                       // inchaço do orc nunca vaza para outro jogador (modelo compartilhado)
+            if (ageInTicks == 0F && limbSwing == 0F && limbSwingAmount == 0F) return;   // mão em 1ª pessoa: braço normal
+            float th = etherealms.races.race.SkillState.throwAge(p.getId());
+            if (th >= 0F) { etherealms.races.client.render.OrcMotion.brutalThrow(m, th, ageInTicks); return; }   // Orc Z: ARREMESSO BRUTAL
             float t = etherealms.races.race.SkillState.orcAge(p.getId(), false);
             if (t < 0) return;
-            float hit = etherealms.races.race.SkillState.orcAge(p.getId(), true);
-            float w = t < .25F ? t/.25F : t > 8.7F ? Math.max(0,(9.25F-t)/.55F) : 1;
-            float lift = t < .25F ? 0 : t < .55F ? (t-.25F)/.30F : t < .70F ? (.70F-t)/.15F : 0;
-            float impact = hit >= 0 ? (float)Math.sin(Math.PI*hit/.35F)*.22F : 0;
-            float stomp = t >= .55F && t <= .85F ? (float)Math.sin(Math.PI*(t-.55F)/.30F)*.22F : 0;
-            m.body.xRot += w*(.08F+stomp+impact);
-            m.head.xRot -= w*.06F;
-            m.rightArm.xRot -= w*(.22F+lift*2.1F+impact);
-            m.leftArm.xRot -= w*(.22F+lift*2.1F+impact);
-            m.rightArm.zRot += w*.18F; m.leftArm.zRot -= w*.18F;
-            m.rightLeg.zRot += w*.07F; m.leftLeg.zRot -= w*.07F;
-            m.jacket.copyFrom(m.body); m.hat.copyFrom(m.head);
-            m.rightSleeve.copyFrom(m.rightArm); m.leftSleeve.copyFrom(m.leftArm);
-            m.rightPants.copyFrom(m.rightLeg); m.leftPants.copyFrom(m.leftLeg);
+            etherealms.races.client.render.OrcMotion.stance(m, t, etherealms.races.race.SkillState.orcAge(p.getId(), true), ageInTicks);   // Orc X: PISÃO + MUSCULOSO
         }
     }
 
@@ -109,14 +101,38 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
         etherealms$bodyRoll = m.body.zRot;
         etherealms$headRoll = m.head.zRot;
         boolean dwarf = !firstPersonHand && entity instanceof AbstractClientPlayer p && RaceLayer.isDwarf(p);
-        if (!dwarf && !etherealms$isDwarfPose) {
+        boolean slime = !firstPersonHand && !dwarf && entity instanceof AbstractClientPlayer sp && RaceLayer.shape(sp, "slime");
+        if (!dwarf && !slime && !etherealms$isDwarfPose) {
             if (!firstPersonHand && entity instanceof AbstractClientPlayer player)
                 etherealms$luteArms = etherealms.races.client.render.LuteLayer.pose(player, m, ageInTicks - player.tickCount);
             return;
         }
-        etherealms$isDwarfPose = dwarf;
+        etherealms$isDwarfPose = dwarf || slime;
         // o modelo é compartilhado entre jogadores: sempre volta ao normal antes
         m.body.xScale = m.body.yScale = m.body.zScale = 1F;
+        m.head.xScale = m.head.yScale = m.head.zScale = 1F;
+        if (slime) {
+            // SLIME: o esqueleto inteiro mora DENTRO da gosma (o slime tem 15 px de altura e ~20 de largura): capacete, peitoral, colar/acessórios,
+            // braços (item na mão) e pernas ficam presos ao corpo gelatinoso, aparecendo através dele, em vez de flutuar onde estaria um jogador invisível.
+            // Alturas em pixels a partir do chão (no modelo o Y cresce para baixo e o pé fica em 24).
+            float crouch = m.crouching ? 1.5F : 0F;
+            m.head.x = 0F; m.head.z = -1F; m.head.y = 24F - 10.5F + crouch;
+            m.head.xScale = m.head.yScale = m.head.zScale = 0.55F;
+            m.body.x = 0F; m.body.z = 0F; m.body.y = 24F - 10.5F + crouch;
+            m.body.xScale = 1.25F; m.body.yScale = 0.7F; m.body.zScale = 1.4F;
+            m.rightArm.x = -6.5F; m.leftArm.x = 6.5F; m.rightArm.z = m.leftArm.z = 0F;
+            for (net.minecraft.client.model.geom.ModelPart arm : new net.minecraft.client.model.geom.ModelPart[] {m.rightArm, m.leftArm}) {
+                arm.y = 24F - 9.5F + crouch; arm.xScale = arm.yScale = arm.zScale = 0.7F;
+            }
+            for (net.minecraft.client.model.geom.ModelPart leg : new net.minecraft.client.model.geom.ModelPart[] {m.rightLeg, m.leftLeg}) {
+                leg.y = 24F - 4F; leg.z = 0F; leg.xRot *= 0.3F; leg.xScale = leg.zScale = 0.8F; leg.yScale = 0.33F;
+            }
+            m.rightLeg.x = -2F; m.leftLeg.x = 2F;
+            m.hat.copyFrom(m.head); m.jacket.copyFrom(m.body);
+            m.rightSleeve.copyFrom(m.rightArm); m.leftSleeve.copyFrom(m.leftArm);
+            m.rightPants.copyFrom(m.rightLeg); m.leftPants.copyFrom(m.leftLeg);
+            return;
+        }
         for (net.minecraft.client.model.geom.ModelPart part : new net.minecraft.client.model.geom.ModelPart[] {m.rightArm, m.leftArm, m.rightLeg, m.leftLeg})
             part.xScale = part.yScale = part.zScale = 1F;
         m.rightLeg.x = -1.9F; m.leftLeg.x = 1.9F;

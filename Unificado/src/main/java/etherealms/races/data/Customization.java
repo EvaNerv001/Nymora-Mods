@@ -41,7 +41,7 @@ public final class Customization {
         /** Validação do servidor: cores opacas quaisquer (hex livre) e opções dentro do limite. */
         public boolean valid() {
             return (gender == 0 || gender == 1) && opaque(skin) && opaque(hair) && opaque(eyes) && opaque(horn)
-                && tail >= 0 && tail < TAILS && style >= 0 && style < 7 && ears >= 0 && ears < 7
+                && tail >= 0 && tail < TAILS && style >= 0 && style < 8 && ears >= 0 && ears < 8
                 && race.length() <= 32 && (race.isEmpty() || Races.known(race));   // raça tem que existir na lista do mod (Races.java)
         }
         private static boolean opaque(int c) { return (c >>> 24) == 0xFF; }

@@ -19,14 +19,22 @@ public final class ModNetwork {
         r.playToServer(SkillPacket.TYPE, SkillPacket.CODEC, SkillPacket::handle);                  // usar habilidade (Z / X)
         r.playToClient(SkillCooldownPacket.TYPE, SkillCooldownPacket.CODEC, SkillCooldownPacket::handle);   // recarga da habilidade
         r.playToClient(NightEyesFxPacket.TYPE, NightEyesFxPacket.CODEC, NightEyesFxPacket::handle);   // visão noturna do felino (olhos brilhando)
-        r.playToClient(PounceFxPacket.TYPE, PounceFxPacket.CODEC, PounceFxPacket::handle);          // bote do felino (animação + garras + corte)
+        r.playToClient(PounceFxPacket.TYPE, PounceFxPacket.CODEC, PounceFxPacket::handle);
+        r.playToClient(GrappleFxPacket.TYPE, GrappleFxPacket.CODEC, GrappleFxPacket::handle);
+        r.playToClient(GrenadeFxPacket.TYPE, GrenadeFxPacket.CODEC, GrenadeFxPacket::handle);        // explosão vermelha da Granada de Redstone do Humano        // Gancho Mecânico do Humano (gancho voando, cravado, corda)          // bote do felino (animação + garras + corte)
         r.playToClient(MaskFxPacket.TYPE, MaskFxPacket.CODEC, MaskFxPacket::handle);                // Máscara Oni (pose + máscara + rugido + ondas + tremor)
         r.playToClient(PhantomFxPacket.TYPE, PhantomFxPacket.CODEC, PhantomFxPacket::handle);        // Reflexo Fantasma da Kitsune
+        r.playToClient(WaterTridentPacket.TYPE, WaterTridentPacket.CODEC, WaterTridentPacket::handle);   // Tridente de Água do Tritão (Z)
+        r.playToClient(CloudPacket.TYPE, CloudPacket.CODEC, CloudPacket::handle);                   // Nuvem do Pó de Fada (Z)
+        r.playToClient(CocoonPacket.TYPE, CocoonPacket.CODEC, CocoonPacket::handle);                // Casulo Feérico da Fada (X)
+        r.playToClient(RepairFxPacket.TYPE, RepairFxPacket.CODEC, RepairFxPacket::handle);          // Autorreparação do Celestial (núcleo abre + drones)
+        r.playToClient(OverloadFxPacket.TYPE, OverloadFxPacket.CODEC, OverloadFxPacket::handle);      // Sobrecarga Crítica do Celestial (animação + Photon)
         r.playToClient(DemonFxPacket.TYPE, DemonFxPacket.CODEC, DemonFxPacket::handle);              // animação corporal das habilidades do Demônio
         r.playToClient(PeakLeapPacket.TYPE, PeakLeapPacket.CODEC, PeakLeapPacket::handle);
         r.playToClient(SatyrDashPacket.TYPE, SatyrDashPacket.CODEC, SatyrDashPacket::handle);
         r.playToClient(SmashFxPacket.TYPE, SmashFxPacket.CODEC, SmashFxPacket::handle);              // esmagar o chão do Oni
         r.playToClient(BreathFxPacket.TYPE, BreathFxPacket.CODEC, BreathFxPacket::handle);          // sopro de fogo do Draconato
+        r.playToClient(MimicPacket.TYPE, MimicPacket.CODEC, MimicPacket::handle);                  // Imitação do Slime (aparência de criatura)
         r.playToClient(ScaleFxPacket.TYPE, ScaleFxPacket.CODEC, ScaleFxPacket::handle);              // armadura de escamas do Draconato
         r.playToClient(CrystalPacket.TYPE, CrystalPacket.CODEC, CrystalPacket::handle);          // Cristalização Dracônica
         r.playToClient(NinefoldFxPacket.TYPE, NinefoldFxPacket.CODEC, NinefoldFxPacket::handle);        // Ruptura das Nove Caudas (Z da Kitsune)

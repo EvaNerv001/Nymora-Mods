@@ -31,10 +31,10 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  */
 public final class SmashFxRenderer {
     private static final ResourceLocation CRACK = ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "textures/effect/smash_crack.png");
-    private static final Map<Integer, Boolean> STARTED = new HashMap<>();
-    private static final Map<Integer, Long> LAST = new HashMap<>();
+    private static final Map<Integer, Boolean> STARTED = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Long> LAST = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
     /** Ponto do impacto, FIXADO no mundo quando o golpe acerta: rachadura, anel e destroços ficam onde foi ativado (não seguem mais o jogador). */
-    private static final Map<Integer, Vec3> SPOT = new HashMap<>();
+    private static final Map<Integer, Vec3> SPOT = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
 
     /** Ponto onde os punhos batem: 1,3 bloco à frente do corpo. */
     private static Vec3 spot(AbstractClientPlayer p, float pt) {

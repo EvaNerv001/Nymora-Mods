@@ -34,7 +34,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class SkillHud {
     private static final KeyMapping[] KEYS = {
-        key("key.etherealms_races.skill1", InputConstants.KEY_Z), key("key.etherealms_races.skill2", InputConstants.KEY_X)};
+        key("key.etherealms_races.skill1", InputConstants.KEY_Z), key("key.etherealms_races.skill2", InputConstants.KEY_X), key("key.etherealms_races.skill3", InputConstants.KEY_C)};
     /** Mesmo padrão do mod de Economia: categoria "Etherealms" em Controles, só em jogo (sem tela aberta), aceita Ctrl/Shift/Alt + tecla. */
     private static KeyMapping key(String name, int k) {
         return new KeyMapping(name, net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, net.neoforged.neoforge.client.settings.KeyModifier.NONE, InputConstants.Type.KEYSYM, k, "key.categories.etherealms");
@@ -50,11 +50,27 @@ public final class SkillHud {
         modBus.addListener((RegisterKeyMappingsEvent e) -> { for (KeyMapping k : KEYS) e.register(k); });
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "skills"), SkillHud::render));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener(SkillHud::attack);                       // Tridente de Água: botão esquerdo dispara
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.Key e) -> { if (e.getAction() == 1) press(InputConstants.getKey(e.getKey(), e.getScanCode())); });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre e) -> { if (e.getAction() == 1) press(InputConstants.Type.MOUSE.getOrCreate(e.getButton())); });
     }
 
+    /** TRIDENTE DE ÁGUA: com o tridente na mão (Z), o BOTÃO ESQUERDO dispara (e não bate/quebra bloco). */
+    private static boolean TRIDENT_LOCK;
+    private static void attack(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!e.isAttack() || mc.player == null) return;
+        boolean holding = etherealms.races.client.render.WaterTridentFx.holding(mc.player.getId());
+        if (!holding && !TRIDENT_LOCK) return;
+        e.setCanceled(true); e.setSwingHand(false);                                 // não bate nem quebra bloco
+        if (holding && mc.gameMode != null) mc.gameMode.stopDestroyBlock();
+        if (!holding) return;                                                           // já atirou e o botão continua apertado: só segura
+        TRIDENT_LOCK = true;                                                            // trava o botão esquerdo até ele ser solto
+        if (!RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); }
+    }
+
     private static void tick() {
+        if (TRIDENT_LOCK) { Minecraft m0 = Minecraft.getInstance(); if (!m0.options.keyAttack.isDown()) TRIDENT_LOCK = false; else if (m0.gameMode != null) m0.gameMode.stopDestroyBlock(); }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { charging=null; SkillState.clear(); return; }
         if (charging!=null) {
@@ -65,9 +81,9 @@ public final class SkillHud {
                 charging=null;
             }
         }
-        int me = mc.player.getId();                                               // SEGURAR o Sopro de Fogo: avisa o servidor quando a tecla do slot 0 é solta
-        if (etherealms.races.race.BreathState.holding(me)) { if (!held(mc, 0) && !RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); } }
-        else RELEASE_SENT = false;
+        int me = mc.player.getId();                                               // SEGURAR o Sopro de Fogo / a Sobrecarga Crítica: avisa o servidor quando a tecla do slot 0 é solta
+        if (etherealms.races.race.BreathState.holding(me) || etherealms.races.client.render.CelestialOverload.holding(me)) { if (!held(mc, 0) && !RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); } }
+        else if (!etherealms.races.client.render.WaterTridentFx.holding(me)) RELEASE_SENT = false;
         for (int i = 0; i < KEYS.length; i++) {                                   // rede de segurança: clique que o evento NÃO tratou ainda dispara aqui (sem janela de tempo: nada se perde nem duplica)
             while (KEYS[i].consumeClick()) { if (PENDING[i] > 0) PENDING[i]--; else fire(i); }
             PENDING[i] = 0;
@@ -130,7 +146,7 @@ public final class SkillHud {
             charging=p;
         }
         SHOWN[i] = now;
-        PacketDistributor.sendToServer(new SkillPacket(i));
+        PacketDistributor.sendToServer(new SkillPacket(i, p.getYRot(), p.getXRot()));   // mira do centro da tela no instante do aperto (o servidor ainda pode estar 1 tick atrasado)
         return true;
     }
 

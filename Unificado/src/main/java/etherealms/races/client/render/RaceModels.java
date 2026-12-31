@@ -160,7 +160,7 @@ public final class RaceModels {
             sources.put(k, new Src(k, where, models.get(0), list.stream().filter(i -> i.rel().toLowerCase().endsWith(".png")).toList(), models.size(), fx, all));
         });
     }
-    private static boolean isFx(String rel) { String n = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(); return n.contains("pounce") || n.contains("skill") || n.contains("fx") || n.startsWith("unholy") || n.startsWith("hell_chains") || n.startsWith("astral"); }
+    private static boolean isFx(String rel) { String n = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(); return n.contains("pounce") || n.contains("skill") || n.contains("fx") || n.startsWith("unholy") || n.startsWith("hell_chains") || n.startsWith("astral") || n.startsWith("tridente"); }
     private static final Map<String, Loaded> FX = new HashMap<>();
     /** Modelo de efeito da raça (ex.: garras + cortes do bote do felino) — arquivo separado da skin; null se a raça não tem. */
     static BbModel fxModel(String id) { Loaded l = fxLoaded(id); return l == null ? null : l.model(); }

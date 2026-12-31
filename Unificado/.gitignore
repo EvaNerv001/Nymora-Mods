@@ -1,3 +1,6 @@
+### Gradle ###
+.gradle
+build/
 !gradle/wrapper/gradle-wrapper.jar
 blender/**/preview/
 blender/oni_tchan_preview/
@@ -9,3 +12,49 @@ blender/render_first_python_frame.py
 *.class
 blender/render_first_python_roar.py
 *_backup.bbmodel
+!**/src/**/build/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+
+.run/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
+
+### Saídas dos scripts .py (ícones/prévias de teste)
+saidas_scripts/
+
+# Execução local do Minecraft e IDE
+runs/
+logs/
+crash-reports/
+*.log
+tools/photon/lib/

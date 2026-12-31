@@ -120,6 +120,7 @@ public final class BbModel {
     public static final class Anim {
         static final float[][] REST = {{0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9F, 12, 0}, {1.9F, 12, 0}};   // cabeça, corpo, braço D, braço E, perna D, perna E (modelo largo)
         public static final Anim NONE = new Anim(0F, true, 0F);
+        java.util.IdentityHashMap<Node,Quaternionf> joints;
         final float[] v = new float[36];
         /** Tempo em ticks (com fração): faz a cauda balançar no ritmo do jogo. */
         final float age;
@@ -182,14 +183,21 @@ public final class BbModel {
         public Anim mix(float w) { onlyW = w; return this; }
         /** Toca só este clipe por cima da pose do jogador (a pose vanilla continua valendo). */
         public Anim playOnPose(String name, float seconds, boolean loop) { only = name; onlyT = seconds; onlyLoop = loop; onlyW = 1F; return this; }
-        /** Rotação extra por osso, calculada por código (cauda da naga, GroundMotion). */
-        java.util.IdentityHashMap<Node, org.joml.Quaternionf> joints;
         /** Olhar: soma à cabeça (osso "head") um giro em graus (yaw + = para o lado em que o corpo gira com yaw +, pitch + = para cima). */
         /** Movimento por código somado a um osso: {rotX, rotY, rotZ (graus), x, y, z, escala}. */
         private final java.util.Map<String, float[]> bones = new java.util.HashMap<>();
         public void bone(String name, float rx, float ry, float rz, float x, float y, float z, float scale) {
             bones.merge(name, new float[]{rx, ry, rz, x, y, z, scale}, (o, n) -> new float[]{o[0] + n[0], o[1] + n[1], o[2] + n[2], o[3] + n[3], o[4] + n[4], o[5] + n[5], o[6] * n[6]});   // soma
         }
+        /** Brilho por código (0..1) num osso: ele e tudo dentro dele são desenhados com essa luz (1 = aceso total, como as peças glow_*). Vários pedidos no mesmo osso: vale o maior. */
+        private final java.util.Map<String, Float> glows = new java.util.HashMap<>();
+        public void glow(String name, float s) { if (s > .01F) glows.merge(name, Math.min(1F, s), Math::max); }
+        public boolean hasGlow() { return !glows.isEmpty(); }
+        /** Passe de BRILHO: desenha só os ossos acesos (e o que está dentro deles), com a cor = intensidade. Use com um RenderType aditivo (RenderType.eyes). */
+        boolean glowPass;
+        public Anim glowPass(boolean on) { glowPass = on; return this; }
+        /** Troca (ou remove, com null) o movimento de um osso e devolve o anterior: para um passe só (ex.: esconder rachaduras de uma parte). */
+        public float[] swapBone(String name, float[] v) { return v == null ? bones.remove(name) : bones.put(name, v); }
         public Anim look(float yawDeg, float pitchDeg) { lookY = (float) Math.toRadians(yawDeg); lookX = (float) Math.toRadians(pitchDeg); return this; }
         public static Anim clip(String name, float seconds, boolean loop) { Anim a = new Anim(seconds * 20F, false, 0F); a.only = name; a.onlyT = seconds; a.onlyLoop = loop; return a; }
         float weight(Clip c) { if (only == null && ("peak_leap".equals(c.name) || "headbutt_hit".equals(c.name) || "headbutt_miss".equals(c.name))) return 0F; if (only != null) { if (layers.containsKey(c.name)) { Float x = lw.get(c.name); return x == null ? 1F : x; } return c.name.equals(only) ? onlyW : 0F; } return still ? 0F : c.kind == K_IDLE ? 1F : w == null ? 0F : w[c.kind]; }
@@ -233,10 +241,25 @@ public final class BbModel {
     static final class Cube { java.util.List<MFace> mesh; String name = ""; Tag tag = Tag.EMPTY; int role; Cube[] chain; Cube next; float phase; int flutter; float[] from, to, origin = {0, 0, 0}, rot = {0, 0, 0}, rad = {0, 0, 0}; float inflate; final float[][] uv = new float[6][]; final int[] fr = new int[6], ft = new int[6]; }   // faces: 0 N, 1 S, 2 E, 3 W, 4 cima, 5 baixo
     /** Kitsune: [0..8] = pontas das 9 caudas, [9..17] = junção do segmento da ponta (dá o eixo de cada cauda). Preenchido a cada quadro, SO LEITURA: não altera a pose. */
     public static org.joml.Vector3f[] TIPS;
+    /** SONDA de ossos (SO LEITURA, não altera a pose): enquanto não for null, cada osso com nome em PROBE_NAMES informa a matriz com que é desenhado
+     *  (coordenadas do Blockbench em px -> espaço de render, já com animação/pose) e a caixa dos próprios cubos {minX,minY,minZ,maxX,maxY,maxZ}.
+     *  Usado pela Sobrecarga do Celestial para os efeitos nascerem EXATAMENTE no núcleo e nas frestas, acompanhando o movimento. */
+    public interface Probe { void bone(String name, org.joml.Matrix4f pose, float[] box); }
+    public static Probe PROBE;
+    public static java.util.Set<String> PROBE_NAMES = java.util.Set.of();
+    private static void probe(PoseStack ps, Node n) {
+        if (PROBE == null || !PROBE_NAMES.contains(n.name)) return;
+        if (n.ownBox == null) {
+            float[] b = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (Cube c : n.cubes) for (int i = 0; i < 3; i++) { b[i] = Math.min(b[i], Math.min(c.from[i], c.to[i])); b[i + 3] = Math.max(b[i + 3], Math.max(c.from[i], c.to[i])); }
+            n.ownBox = b;
+        }
+        PROBE.bone(n.name, ps.last().pose(), n.ownBox);
+    }
     private static final float TIP_LEN = 6.0F;                    // da junção do segmento "tip" até a ponta (px): cubo de 4 + ponteira de 2
     private static final java.util.regex.Pattern TIP_RE = java.util.regex.Pattern.compile("tail1([a-i])_tip", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static final java.util.regex.Pattern EAR_RE = java.util.regex.Pattern.compile("(?:kitsune_)?(?:left|right)_ear(?:_layer_(\\d+))?", java.util.regex.Pattern.CASE_INSENSITIVE);
-    static final class Node { int tipIdx = -1, earJ = -1; boolean chain; int chainIdx; int tailLen = 1; String name = ""; Tag tag = Tag.EMPTY; int role; float[] origin = {0, 0, 0}, rot = {0, 0, 0}, rad = {0, 0, 0}; boolean roleBelow, swapped, animBelow, dangle, sleepBelow; float swayK = 1F, phase, side; int tailIdx; float[] swayPv; String uuid = ""; final List<Cube> cubes = new ArrayList<>(); final List<Node> kids = new ArrayList<>(); final List<NodeAnim> anims = new ArrayList<>(); }
+    static final class Node { int tipIdx = -1, earJ = -1; boolean chain; int chainIdx; int tailLen = 1; String name = ""; Tag tag = Tag.EMPTY; int role; float[] origin = {0, 0, 0}, rot = {0, 0, 0}, rad = {0, 0, 0}; boolean roleBelow, swapped, animBelow, dangle, sleepBelow; float swayK = 1F, phase, side; int tailIdx; float[] swayPv; String uuid = ""; final List<Cube> cubes = new ArrayList<>(); final List<Node> kids = new ArrayList<>(); final List<NodeAnim> anims = new ArrayList<>(); float[] ownBox; }
     /** Quando cada animação do Blockbench toca (pelo NOME): idle/qualquer = sempre; walk, run, jump, fall, swim, sneak, fly, ride, sleep. */
     static final int K_IDLE = 0, K_WALK = 1, K_RUN = 2, K_JUMP = 3, K_FALL = 4, K_SWIM = 5, K_CROUCH = 6, K_FLY = 7, K_RIDE = 8, K_SLEEP = 9, K_N = 10;
     private static final String[] KIND_NAME = {"em loop", "ao andar", "ao correr", "ao pular", "ao cair", "ao nadar", "ao agachar", "ao voar (elytra)", "montado", "dormindo"};
@@ -828,7 +851,21 @@ public final class BbModel {
         return false;
     }
 
+    private static final float[] ANIM_TMP = new float[3];   // só a thread de desenho usa
+    /** Luz no mínimo g (0..1) do máximo, nos dois canais (bloco e céu): g = 1 é aceso total, sem sombra. */
+    private static int glowLight(int light, float g) {
+        int l = Math.round(g * 15F) << 4;
+        return Math.max(light & 0xFFFF, l) | (Math.max((light >>> 16) & 0xFFFF, l) << 16);
+    }
+    /** Brilho do osso que está sendo desenhado (o maior entre ele e os pais acesos); só a thread de desenho usa. */
+    private float glowCur;
     private void node(PoseStack ps, VertexConsumer vc, Node n, int light, int overlay, Customization.Data d, Anim a, int tint, boolean onBody) {
+        if (a.glows.isEmpty()) { node0(ps, vc, n, light, overlay, d, a, tint, onBody); return; }
+        float prev = glowCur; Float g = a.glows.get(n.name);
+        if (g != null && g > glowCur) glowCur = g;                     // osso aceso por código (núcleo/peças da Sobrecarga): vale para os filhos também
+        try { node0(ps, vc, n, glowCur > 0F ? glowLight(light, glowCur) : light, overlay, d, a, tint, onBody); } finally { glowCur = prev; }
+    }
+    private void node0(PoseStack ps, VertexConsumer vc, Node n, int light, int overlay, Customization.Data d, Anim a, int tint, boolean onBody) {
         int t = rule(n.tag, d, tint);
         if (t == HIDE) return;
         if (a.fold > 0F && n.name.length() == 6 && n.name.startsWith("tail1") && n.name.charAt(5) != 'e' && "kitsune".equals(a.race)
@@ -979,6 +1016,7 @@ public final class BbModel {
         try {
             if (isLimb) a.apply(ps, PART[n.role], pivot(n.role, n.origin));
             else if (wholeBody) a.apply(ps, 1, bodyPivot(a));
+            if (move && "slime".equals(a.race) && "slime".equals(n.name)) my=0; // Jump height comes from the player.
             if (move) ps.translate(mx, my, mz);
             if (rest || grow) {
                 float[] pv = n.swayPv != null && n.anims.isEmpty() && !n.animBelow ? n.swayPv : n.origin;   // cauda sem animação gira pela base
@@ -1017,15 +1055,16 @@ public final class BbModel {
                 int cr = isLimb ? ROLE_NONE : c.role;
                 if (limb(cr) || ownBody) {
                     ps.pushPose();
-                    try { if (limb(cr)) a.apply(ps, PART[cr], pivot(cr, c.origin)); else a.apply(ps, 1, bodyPivot(a)); cube(ps, vc, c, light, overlay, d, t, a); }
+                    try { if (limb(cr)) a.apply(ps, PART[cr], pivot(cr, c.origin)); else a.apply(ps, 1, bodyPivot(a)); probe(ps, n); cube(ps, vc, c, light, overlay, d, t, a); }
                     finally { ps.popPose(); }
-                } else cube(ps, vc, c, light, overlay, d, t, a);
+                } else { probe(ps, n); cube(ps, vc, c, light, overlay, d, t, a); }
             }
             for (Node k : n.kids) {
                 if (independentHead && k.role==ROLE_HEAD) continue;
                 if ((a.robotHelmet || a.robotChest || a.robotLegs || a.robotBoots) && a.covered(n.name,k.name)) continue;
                 node(ps, vc, k, light, overlay, d, a, t, ownBody);
             }
+            for (Node k : n.kids) node(ps, vc, k, light, overlay, d, a, t, ownBody);
         } finally { ps.popPose(); if (enter) inArm--; }
     }
 
@@ -1066,6 +1105,8 @@ public final class BbModel {
         return pair[upper?0:1];
     }
 
+    /** Quaternion de rascunho (só a thread de desenho usa; PoseStack.mulPose copia o valor, não guarda a referência). */
+    private static final Quaternionf QT = new Quaternionf();
     private void cube(PoseStack ps, VertexConsumer vc, Cube c, int light, int overlay, Customization.Data d, int tint, Anim a) {
         if (a!=null && a.luteHalf>0) {
             c=armPart(c,a.luteHalf);
@@ -1074,6 +1115,10 @@ public final class BbModel {
         if (vc instanceof ShadowPassage passage) passage.part(c.name);
         int col = rule(c.tag, d, tint);
         if (col == HIDE) return;
+        if (a != null && a.glowPass) {                                       // passe de brilho: só o que está aceso, mais forte quanto mais aceso
+            if (glowCur <= .02F) return;
+            int v = Math.round(255F * glowCur); col = 0xFF000000 | v << 16 | v << 8 | v; light = 0xF000F0;
+        }
         if (c.name.equals("kar_emissive")) {
             if (a == null || a.karGlow <= .01F) return;
             int l = Math.min(15, Math.round(a.karGlow * 15F));

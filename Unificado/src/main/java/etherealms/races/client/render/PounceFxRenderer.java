@@ -86,7 +86,7 @@ public final class PounceFxRenderer {
         ps.popPose();
     }
     private static final float CUT1 = 0.20F, CUT2 = 0.32F;      // instantes de contato (iguais ao PounceMotion)
-    private static final java.util.Map<Integer, Integer> STAGE = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Integer> STAGE = etherealms.races.client.render.EntityMaps.track(new java.util.HashMap<>());
     /** Sons e partículas de rasgo exatamente nos dois cortes (1 vez cada), para todos os jogadores. */
     private static void cues(Minecraft mc, AbstractClientPlayer p, float s, float pt) {
         if (s < 0F) { STAGE.remove(p.getId()); return; }

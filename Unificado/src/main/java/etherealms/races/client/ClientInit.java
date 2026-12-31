@@ -21,6 +21,9 @@ public final class ClientInit {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre e) -> etherealms.races.client.render.RaceLayer.SCREEN_PASS = true);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) -> etherealms.races.client.render.RaceLayer.SCREEN_PASS = false);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.RaceLayer::onArm);   // 1ª pessoa: braço do modelo
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.WaterTridentFx::onRender);   // Tridente de Água do Tritão
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CocoonFx::onRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CloudFx::onRender);          // Nuvem do Pó de Fada         // Casulo Feérico da Fada
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.PounceFxRenderer::onRender);   // corte do bote (todos os jogadores, 1ª pessoa também)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.MaskFxRenderer::onRender);   // Máscara Oni: sons, brasas, ondas do grito
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.MaskFxRenderer::onCamera);   // Máscara Oni: tremor de câmera + olhar para cima (1ª pessoa)
@@ -45,6 +48,32 @@ public final class ClientInit {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
             if (e.getEntity() instanceof net.minecraft.client.player.AbstractClientPlayer p) { etherealms.races.race.PeakLeapState.update(p.getId(), -1); etherealms.races.race.CrystalState.remove(p.getId()); }
         });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.client.event.RenderArmEvent.class, etherealms.races.client.render.CrystalLayer::onArm);   // cristais em 1ª pessoa
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> etherealms.races.race.CrystalState.clear());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, etherealms.races.client.render.MimicRenderer::preRender);   // Imitação do Slime: desenha a criatura no lugar do jogador
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.MimicRenderer::tick);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.EntityMaps::tick);            // limpa estados de entidades que sumiram (sem vazar memória)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> etherealms.races.client.render.EntityMaps.clear());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.SlimeSquish::tick);         // Slime: amassa ao cair, estica ao pular
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.SlimeSquish::preRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.SlimeSquish::postRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.SlimeTrail::tick);          // Slime: rastro de gosma no chão
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialDamage::tick);     // Celestial: degradação da armadura (física, partículas, panes)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialOverload::tick);   // Celestial: Sobrecarga Crítica (animação)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialOverload::onCamera);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialOverload::onFov);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialOverload::onGui);        // impact frame: tela branca
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialVfx::tick);       // efeitos da Sobrecarga (próprios, sem Photon)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialVfx::onRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.GrappleFx::tick);          // Gancho Mecânico do Humano: gancho + corda
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.GrappleFx::onRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.GrenadeFx::tick);          // Granada de Redstone do Humano: granada 3D + explosão
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.GrenadeFx::onRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> etherealms.races.client.render.GrenadeFx.clear());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> etherealms.races.race.GrappleState.clear());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.CelestialRepair::tick);     // Celestial: núcleo + drones da Autorreparação
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.SlimeTrail::onRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> etherealms.races.client.render.MimicRenderer.clear());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.PhantomReflexFx::onRender);   // Kitsune: espírito, silhueta, fumaça
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, etherealms.races.client.render.PhantomReflexFx::preRender);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(etherealms.races.client.render.PhantomReflexFx::postRender);

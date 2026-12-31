@@ -43,10 +43,10 @@ public final class NinefoldFx {
     private static final class St {
         int phase = IDLE, flight; long t0, armAt = -1, expireAt, fireAt = -1, impactAt = -1, burstAt = -1; Vec3 impact = Vec3.ZERO; Vec3[] start; double ground; long seed;
     }
-    private static final Map<Integer, St> ST = new HashMap<>();
-    private static final Map<Integer, Vector3f[]> TIPS = new HashMap<>();      // [0..8] pontas, [9..17] junção da ponta (espaço de render)
-    private static final Map<Integer, Vec3[]> WORLD = new HashMap<>();
-    private static final Map<Integer, Long> SEEN = new HashMap<>();
+    private static final Map<Integer, St> ST = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Vector3f[]> TIPS = etherealms.races.client.render.EntityMaps.track(new HashMap<>());      // [0..8] pontas, [9..17] junção da ponta (espaço de render)
+    private static final Map<Integer, Vec3[]> WORLD = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Long> SEEN = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
 
     // ---------------- rede ----------------
     public static void receive(NinefoldFxPacket k) {

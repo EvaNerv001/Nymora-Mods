@@ -80,7 +80,7 @@ public final class DragonMotion {
         sync(m);
     }
 
-    private static void sync(PlayerModel<?> m) {   // camadas externas da skin (e armadura) acompanham
+    static void sync(PlayerModel<?> m) {   // camadas externas da skin (e armadura) acompanham (também usado pela CelestialOverload)
         m.hat.copyFrom(m.head); m.jacket.copyFrom(m.body);
         m.leftSleeve.copyFrom(m.leftArm); m.rightSleeve.copyFrom(m.rightArm); m.leftPants.copyFrom(m.leftLeg); m.rightPants.copyFrom(m.rightLeg);
     }
