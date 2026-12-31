@@ -58,10 +58,6 @@ public final class RaceModels {
     private static final Map<String, String> ERR = new HashMap<>();           // por que um modelo não carregou
     private static final Map<String, String> NAMES = new HashMap<>();         // id da raça -> nome mostrado no jogo (ex.: feline -> Felino)
     private static ResourceLocation blank;
-    // Only retry negative entries at controlled lifecycle points, not per render.
-    private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
-    private static int retryTicks=-1;
-    private static net.minecraft.client.player.LocalPlayer lastPlayer;
     private static final Map<String, ResourceLocation> ARMS = new LinkedHashMap<>(16, 0.75F, true) {   // skins da mão: guarda só as 12 mais recentes
         @Override protected boolean removeEldestEntry(Map.Entry<String, ResourceLocation> e) {
             if (size() <= 12) return false;
@@ -71,53 +67,22 @@ public final class RaceModels {
     };
 
     /** Raças cujo .bbmodel é só ACESSÓRIO (orelhas, rabo, pelos...): a skin do jogador NUNCA é trocada e o modelo é desenhado por cima dela. */
-    private static final java.util.Set<String> OVERLAY = java.util.Set.of("feline", "oni", "draconian", "elf", "demon", "kitsune", "dwarf", "unicorn", "satyr", "naga", "slime", "fairy", "vampire", "merling", "celestial");
+    private static final java.util.Set<String> OVERLAY = java.util.Set.of("feline", "oni", "draconian", "elf", "demon", "kitsune", "dwarf", "satyr", "naga", "slime", "fairy", "vampire", "merling");
     public static boolean overlay(String id) { return id != null && OVERLAY.contains(id); }
 
     /** Quem conhece o nome da raça avisa aqui: a pasta/arquivo pode ter qualquer um dos dois nomes. */
-    public static void name(String id, String display) {
-        if (id.isEmpty() || display == null) return;
-        String old=NAMES.put(id,display);
-        if (!java.util.Objects.equals(old,display)) {
-            if (CACHE.containsKey(id) && CACHE.get(id)==null) { CACHE.remove(id); ERR.remove(id); }
-            FX.entrySet().removeIf(e -> e.getValue()==null &&
-                    (e.getKey().equals(id) || e.getKey().startsWith(id+"/")));
-        }
-    }
-
-    /** Preserve loaded textures, retry only files that were not available yet. */
-    public static void clientTick() {
-        var mc=Minecraft.getInstance();
-        if(mc.level!=lastLevel || mc.player!=lastPlayer) {
-            lastLevel=mc.level;
-            lastPlayer=mc.player;
-            retryTicks=0;
-        }
-        if(lastLevel==null || lastPlayer==null || mc.getOverlay()!=null || retryTicks<0) return;
-        if(retryTicks==0 || retryTicks==40 || retryTicks==120) {
-            CACHE.entrySet().removeIf(e -> {
-                if(e.getValue()!=null) return false;
-                ERR.remove(e.getKey()); return true;
-            });
-            FX.entrySet().removeIf(e -> e.getValue()==null);
-            sources=null; // scan once on next real request
-            for(var race:Races.ALL) name(race.id(),Races.name(race).getString());
-        }
-        if(++retryTicks>120) retryTicks=-1;
-    }
+    public static void name(String id, String display) { if (!id.isEmpty() && display != null) NAMES.put(id, display); }
     /** Compara sem maiúsculas, acentos, espaços ou símbolos: "Felino", "felíno", "Meu_Felino" -> felino / meufelino. */
     static String key(String s) { return s == null ? "" : java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().replaceAll("[^a-z0-9]", ""); }
 
     // ---------------- achar os arquivos ----------------
     private static void scan() {
         if (sources != null) return;
-        // Shape queries can precede raceOf()/the creation UI.
-        for(var race:Races.ALL) name(race.id(),Races.name(race).getString());
+        sources = new HashMap<>();
         List<Item> res = new ArrayList<>();
         var rm = Minecraft.getInstance().getResourceManager();
         rm.listResources("bbmodel", r -> r.getNamespace().equals(EtherealmsRaces.ID) && (r.getPath().toLowerCase().endsWith(".bbmodel") || r.getPath().toLowerCase().endsWith(".png")))
             .forEach((rl, resource) -> res.add(new Item(rl.getPath().substring("bbmodel/".length()), () -> rm.open(rl))));
-        sources = new HashMap<>();
         group(res, "mod");
         for (Path dir : folders()) group(disk(dir), dir.toString());
         LOG.info("[etherealms_races] modelos .bbmodel encontrados: {}", sources.keySet());
@@ -160,7 +125,7 @@ public final class RaceModels {
             sources.put(k, new Src(k, where, models.get(0), list.stream().filter(i -> i.rel().toLowerCase().endsWith(".png")).toList(), models.size(), fx, all));
         });
     }
-    private static boolean isFx(String rel) { String n = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(); return n.contains("pounce") || n.contains("skill") || n.contains("fx") || n.startsWith("unholy") || n.startsWith("hell_chains") || n.startsWith("astral"); }
+    private static boolean isFx(String rel) { String n = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(); return n.contains("pounce") || n.contains("skill") || n.contains("fx") || n.startsWith("unholy") || n.startsWith("hell_chains") || n.startsWith("astral") || n.startsWith("tridente"); }
     private static final Map<String, Loaded> FX = new HashMap<>();
     /** Modelo de efeito da raça (ex.: garras + cortes do bote do felino) — arquivo separado da skin; null se a raça não tem. */
     static BbModel fxModel(String id) { Loaded l = fxLoaded(id); return l == null ? null : l.model(); }
@@ -207,16 +172,6 @@ public final class RaceModels {
         String a = key(id), b = key(NAMES.get(id));
         Src s = sources.get(a);
         if (s == null && !b.isEmpty()) s = sources.get(b);
-        if(s==null) {
-            String alias=switch(id) {
-                case "elf" -> "elfo"; case "feline" -> "felino"; case "draconian" -> "draconato";
-                case "fairy" -> "fada"; case "merling" -> "tritao"; case "satyr" -> "satiro";
-                case "demon" -> "demonio"; case "dwarf" -> "anao"; case "vampire" -> "vampiro";
-                case "unicorn" -> "unicornio"; default -> a;
-            };
-            s=sources.get(alias);
-            if(s==null && !alias.equals(a)) b=alias;
-        }
         if (s != null) return s;
         List<Src> near = new ArrayList<>();                                     // nome parecido também vale, mas só se for UM só (senão pega o modelo errado)
         for (Src c : sources.values()) {
@@ -274,7 +229,7 @@ public final class RaceModels {
         faces.getAsJsonObject(name).add("uv", a);
     }
     private static Loaded get(String id) {
-        if (id == null || id.isEmpty() || "human".equals(id)) return null;
+        if (id == null || id.isEmpty()) return null;
         scan();
         Loaded cached = CACHE.get(id);
         if (cached != null || CACHE.containsKey(id)) return cached;
@@ -284,7 +239,7 @@ public final class RaceModels {
         else {
             try (InputStream raw = s.model().open().open(); InputStream in = "peito".equals(id) ? chestStream(raw) : raw) {
                 BbModel m = BbModel.load(in, hint -> external(s, hint));
-                if (s.models() > 1 && !"celestial".equals(id)) m.warnings.add("Há " + s.models() + " arquivos .bbmodel na pasta da raça: usei '" + s.model().rel() + "'.");
+                if (s.models() > 1) m.warnings.add("Há " + s.models() + " arquivos .bbmodel na pasta da raça: usei '" + s.model().rel() + "'.");
                 ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "race/" + key(id));
                 Minecraft.getInstance().getTextureManager().register(tex, new DynamicTexture(m.image));
                 l = new Loaded(m, tex, s);
@@ -303,8 +258,7 @@ public final class RaceModels {
             for (ResourceLocation r : ARMS.values()) tm.release(r);
             if (blank != null) tm.release(blank);
         }
-        NagaColors.clear();
-        SkinFit.clear(); FX.clear(); CACHE.clear(); ERR.clear(); ARMS.clear(); blank = null; sources = null; retryTicks=0;
+        SkinFit.clear(); FX.clear(); CACHE.clear(); ERR.clear(); ARMS.clear(); blank = null; sources = null;
     }
     /** Modelo que dá erro ao desenhar é desligado (a raça volta à skin normal) e o motivo vai para o log e para o menu. */
     static void fail(String id, Exception ex) {
@@ -315,15 +269,6 @@ public final class RaceModels {
     /** Motivo de a raça não ter modelo (null se tem). */
     public static String problem(String id) { has(id); return ERR.get(id); }
     public static boolean has(String id) { return get(id) != null; }
-    private static Loaded selected(Customization.Data d) {
-        if ("celestial".equals(d.race()) && d.style()>=2 && d.style()<=5) {
-            Loaded variant=named("celestial","al0"+d.style());
-            if (variant!=null) return variant;
-        }
-        return get(d.race());
-    }
-    static BbModel model(Customization.Data d) { Loaded l=selected(d); return l==null ? null : l.model(); }
-    static ResourceLocation tex(Customization.Data d) { Loaded l=selected(d); return l==null ? null : l.tex(); }
     static BbModel model(String id) { Loaded l = get(id); return l == null ? null : l.model(); }
     /** Peito feminino editável (modelos_bbmodel/peito/peito.bbmodel); null = não existe / falhou (ChestLayer usa o peito de malha). */
     static BbModel chestModel() { Loaded l = get("peito"); return l == null ? null : l.model(); }
@@ -351,58 +296,6 @@ public final class RaceModels {
 
     // ---------------- tela de criação ----------------
     /** s = pixels por bloco (igual ao boneco do jogador). O modelo é encaixado na altura de um jogador (1,8 bloco). */
-    // Medidas do avatar em pixels de modelo. Cache por modelo, descartado no reload.
-    private static final Map<BbModel, MenuFit> MENU_FITS = new java.util.WeakHashMap<>();
-    public record MenuFit(float width, float height, float center) {}
-
-    public static MenuFit menuFit(Customization.Data d) {
-        String race=d.race();
-        BbModel m = model(d);
-        if ("merling".equals(race)) return d.style()==2 ? new MenuFit(58,51,11) : new MenuFit(24,37,16);
-        if (m == null) return new MenuFit(22, 36, 16);
-        if ("naga".equals(race)) return new MenuFit(46, 46, 13);
-        return MENU_FITS.computeIfAbsent(m, model -> {
-            float[] b = BbModel.bounds(model.root, BbModel.newBounds());
-            // União do atlas em repouso com os cantos transformados dos ossos.
-            menuBounds(model.root, new org.joml.Matrix4f(), b);
-            float x = Math.max(Math.abs(b[2]), Math.abs(b[3]));
-            float z = Math.max(Math.abs(b[4]), Math.abs(b[5]));
-            float diameter = 2 * (float)Math.hypot(x,z);
-            if (!overlay(race)) {
-                // render() normaliza o modelo inteiro para 28,8 pixels de altura.
-                float unit = 28.8F / Math.max(16, model.maxY-model.minY);
-                float mid = (model.maxY+model.minY)*.5F;
-                return new MenuFit(diameter*unit*1.12F+3, 2*Math.max(mid-b[0],b[1]-mid)*unit+5, 16);
-            }
-            float lo = Math.min(0,b[0]), hi = Math.max(33,b[1]);
-            return new MenuFit(Math.max(22, diameter*1.14F+3), hi-lo+6, (hi+lo)*.5F);
-        });
-    }
-
-    private static org.joml.Matrix4f menuRotation(org.joml.Matrix4f parent, float[] pivot, float[] r) {
-        if (r[0]==0 && r[1]==0 && r[2]==0) return parent;
-        return new org.joml.Matrix4f(parent).translate(pivot[0],pivot[1],pivot[2])
-                .rotateZYX(r[2],r[1],r[0]).translate(-pivot[0],-pivot[1],-pivot[2]);
-    }
-
-    private static void menuBounds(BbModel.Node node, org.joml.Matrix4f parent, float[] b) {
-        var bone = menuRotation(parent, node.origin, node.rad);
-        var p = new org.joml.Vector3f();
-        for (var cube : node.cubes) {
-            var matrix = menuRotation(bone, cube.origin, cube.rad);
-            for (int i=0;i<8;i++) {
-                for (int a=0;a<3;a++) p.setComponent(a, (i & (1<<a))==0
-                        ? Math.min(cube.from[a],cube.to[a])-cube.inflate
-                        : Math.max(cube.from[a],cube.to[a])+cube.inflate);
-                matrix.transformPosition(p);
-                b[0]=Math.min(b[0],p.y); b[1]=Math.max(b[1],p.y);
-                b[2]=Math.min(b[2],p.x); b[3]=Math.max(b[3],p.x);
-                b[4]=Math.min(b[4],p.z); b[5]=Math.max(b[5],p.z);
-            }
-        }
-        for (var child : node.kids) menuBounds(child, bone, b);
-    }
-
     public static void render(GuiGraphics g, float cx, float cy, float s, float yaw, Customization.Data d) {
         Loaded l = get(d.race()); if (l == null) return;
         BbModel.breathOn = false;   // menu: nunca mostra a boca de fogo

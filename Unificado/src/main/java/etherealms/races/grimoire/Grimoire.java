@@ -9,9 +9,9 @@ public enum Grimoire {
         new Chapter("Alfabeto demoníaco", "Nos pactos, a escrita identifica quem chama e quem responde. O trecho que ensinava a traçar os sinais se perdeu. Restam os nomes dos contratos, traduzidos na margem."),
         new Chapter("Correntes Profanas", "O primeiro elo prende a vontade de quem chama. O último procura o alvo. Entre os dois, os antigos gravavam o nome daquilo que temiam libertar."),
         new Chapter("Portal Profano", "O círculo se acende antes da travessia. Quando a terra cede, a criatura sobe pelo centro. A última brasa se apaga assim que o véu volta a se fechar."),
-        new Chapter("Varkhan", "Contrato de Varkhan\n\nEu te ofereço passagem e abrigo. Em troca, guarda meu nome enquanto eu caminhar entre mundos. Que o primeiro chamado nos encontre aliados.", "original", 0),
-        new Chapter("Marvin", "Contrato Arcano\n\nAo pequeno guardião das centelhas concedo um lugar junto à minha chama. Se meu caminho escurecer, guia-me de volta pelo brilho do pacto.", "cute", 1),
-        new Chapter("Noxhar", "Contrato Abissal\n\nÀ sombra que ri entre os ossos confio meu rastro. Caminha atrás de mim, oculta meus passos e retorna quando a chama violeta se apagar.", "shadow", 2)
+        new Chapter("Diabrete Original", "Contrato Original\n\nEu te ofereço passagem e abrigo. Em troca, guarda meu nome enquanto eu caminhar entre mundos. Que o primeiro chamado nos encontre aliados.", "original", 0),
+        new Chapter("Diabrete Cute", "Contrato Arcano\n\nAo pequeno guardião das centelhas concedo um lugar junto à minha chama. Se meu caminho escurecer, guia-me de volta pelo brilho do pacto.", "cute", 1),
+        new Chapter("Shadow", "Contrato Abissal\n\nÀ sombra que ri entre os ossos confio meu rastro. Caminha atrás de mim, oculta meus passos e retorna quando a chama violeta se apagar.", "shadow", 2)
     ));
 
     public record Chapter(String title, String text, String contract, int page) {

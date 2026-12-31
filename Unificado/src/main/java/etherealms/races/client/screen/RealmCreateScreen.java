@@ -24,10 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.joml.Quaternionf;
-import etherealms.races.client.render.RaceLayer;
-import etherealms.races.client.render.NagaColors;
 import org.joml.Vector3f;
 
 /**
@@ -46,9 +43,6 @@ public class RealmCreateScreen extends Screen {
     private record Hit(int x, int y, int w, int h, Runnable r) {}
     private final List<Hit> hits = new ArrayList<>();
     private int tab = 0, raceSel = 0, job = 0, gender = 0, scroll = 0, waited, lastX = -1, lastY = -1;
-    // Canais exclusivos da Nagá no editor. No pacote, seguem como skin e horn.
-    private final int[] nagaColors = {0, 0, NagaColors.BACK, 0, 0, 0, NagaColors.BELLY};
-    private int[] paletteColors() { return "naga".equals(raceId()) ? nagaColors : colors; }
     private final int[] colors = {Customization.HAIR[0], 0, Customization.SKIN[1], Customization.EYES[0], 0, 0, Customization.HORN[0]};   // cor das categorias 0, 2, 3
     private final int[] choice = {0, 1, 0, 0, 1, 1};                                                              // opção das categorias 1, 4, 5
     private final float[] glow = new float[STEPS];
@@ -77,10 +71,6 @@ public class RealmCreateScreen extends Screen {
             tab = 1; jobDone = true; jobSeen = true;
             for (int i = 0; i < Profile.JOBS.length; i++) if (Profile.JOBS[i].equals(oldProfile.job())) job = i;
             Customization.Data d = p.getData(ModData.CUSTOM);
-            if ("naga".equals(d.race()) && d.style() == 1) {
-                nagaColors[2] = d.skin();
-                nagaColors[6] = d.horn();
-            }
             gender = d.gender(); modSkin = d.modSkin(); colors[0] = d.hair(); colors[2] = d.skin(); colors[3] = d.eyes(); colors[6] = d.horn();
             // (as escolhas de estilo/rabo/chifre NÃO são restauradas: a raça já foi zerada e o valor antigo é de outra raça, o que gerava índice inválido e o servidor recusava o pacote em silêncio)
         }
@@ -104,13 +94,11 @@ public class RealmCreateScreen extends Screen {
     /** Elfo: Variação da tela (0 lisa, 1 rasgada, 2 brincos, 3 coroa) -> estilo do modelo (1..6: lisa, rasgada, folha, coroa, cristal, pena). */
     private int elfStyle() { int g = ch(1); return g == 0 ? 1 : g == 1 ? 2 : g == 2 ? new int[]{3, 5, 6}[Mth.clamp(earring, 0, EARRINGS - 1)] : 4; }
     private Customization.Data data() {   // o que a raça não tem vai como padrão
-        if ("naga".equals(raceId()))
-            return new Customization.Data(gender, nagaColors[2], colors[0], 0, colors[3], 1, 0, "naga", modSkin, nagaColors[6]);
         boolean sm = RaceTraits.styleModel(raceId());                      // estilo do modelo (felino): 1 escolha liga orelhas + cauda do mesmo estilo
         int st = has(1) ? (sm ? ("elf".equals(raceId()) ? elfStyle() : ch(1) + 1) : ch(1)) : 0;
-        return new Customization.Data(RaceTraits.gender(raceId()) ? gender : 0, colors[2], colors[0], sm ? Math.min(st, Customization.TAILS - 1) : has(4) ? ch(4) : 0, colors[3], st, sm ? st : has(5) ? ch(5) + ("oni".equals(raceId()) ? 1 : 0) : 0, raceId(), "celestial".equals(raceId()) || !"human".equals(raceId()) && modSkin, colors[6]);
+        return new Customization.Data(RaceTraits.gender(raceId()) ? gender : 0, colors[2], colors[0], sm ? Math.min(st, Customization.TAILS - 1) : has(4) ? ch(4) : 0, colors[3], st, sm ? st : has(5) ? ch(5) + ("oni".equals(raceId()) ? 1 : 0) : 0, raceId(), modSkin, colors[6]);
     }
-    private int[] pal(int c) { if ("naga".equals(raceId())) return c == 2 ? Customization.SCALE : Customization.HORN; return c == 0 ? Customization.HAIR : c == 2 ? ("draconian".equals(raceId()) ? Customization.SCALE : Customization.SKIN) : c == 6 ? Customization.HORN : Customization.EYES; }
+    private int[] pal(int c) { return c == 0 ? Customization.HAIR : c == 2 ? ("draconian".equals(raceId()) ? Customization.SCALE : Customization.SKIN) : c == 6 ? Customization.HORN : Customization.EYES; }
     /** Ao trocar de raça: o Draconato começa com cor de ESCAMAS (e chifre escuro) em vez de cor de pele; ao sair dele a pele volta ao padrão. */
     private int autoSkin;
     /** Tom da pele da skin REAL do jogador (mediana do rosto 8x8): é a cor inicial da orelha do elfo. */
@@ -123,8 +111,6 @@ public class RealmCreateScreen extends Screen {
         return 0xFF000000 | r[n / 2] << 16 | g[n / 2] << 8 | b[n / 2];
     }
     private void raceDefaults(String id) {
-        if ("naga".equals(id)) { selectCat(2); return; }
-        if ("human".equals(id)) { selectCat(-1); return; }
         if ("dwarf".equals(id) && colors[0] == Customization.HAIR[0]) colors[0] = Customization.HAIR[2];   // barba castanha de início
         if ("elf".equals(id) && ((colors[2] & 0xFFFFFF) == (Customization.SKIN[1] & 0xFFFFFF) || colors[2] == autoSkin)) {   // ainda não mexeu na cor: usa a da skin dele
             int t = skinTone(); if (t != 0) { colors[2] = autoSkin = t; }
@@ -132,7 +118,7 @@ public class RealmCreateScreen extends Screen {
         boolean scaleColor = false; for (int c : Customization.SCALE) if ((c & 0xFFFFFF) == (colors[2] & 0xFFFFFF)) scaleColor = true;
         if ("draconian".equals(id)) { if (!scaleColor) { colors[2] = Customization.SCALE[0]; colors[6] = Customization.HORN[1]; } }
         else if (scaleColor) colors[2] = Customization.SKIN[1];
-        if (editCat >= 0) loadHsv(paletteColors()[editCat]);
+        if (editCat >= 0) loadHsv(colors[editCat]);
     }
     // ---------- GOTA: pega a cor de um pixel da skin do jogador (vale para todas as raças e todas as abas de cor) ----------
     private boolean dropper;
@@ -140,7 +126,7 @@ public class RealmCreateScreen extends Screen {
     private void dropperButton(GuiGraphics g, int mx, int my, int x, int y, int w, int h) {
         boolean hv = in(mx, my, x, y, w, h);
         sfill(g, x, y, x + w, y + h, MenuTheme.c(0xFF0C0618)); sfill(g, x + 1, y + 1, x + w - 1, y + h - 1, dropper ? GOLD_D : hv ? SEL : MenuTheme.c(0xFF4C2A8F)); sfill(g, x + 2, y + 2, x + w - 2, y + h - 2, dropper ? ACCENT : hv ? MenuTheme.c(0xFF2E1A5C) : MenuTheme.c(0xFF1B0E3A));
-        for (int j = 0; j < 10; j++) for (int i = 0; i < 10; i++) if (PIPETTE[j].charAt(i) == '#') g.fill(x + 3 + i, y + 2 + j, x + 4 + i, y + 3 + j, j >= 7 ? 0xFF000000 | paletteColors()[editCat] : TXT);
+        for (int j = 0; j < 10; j++) for (int i = 0; i < 10; i++) if (PIPETTE[j].charAt(i) == '#') g.fill(x + 3 + i, y + 2 + j, x + 4 + i, y + 3 + j, j >= 7 ? 0xFF000000 | colors[editCat] : TXT);
         hit(x, y, w, h, () -> { dropper = true; });
         if (hv && !dropper) g.renderTooltip(font, Component.translatable("etherealms.dropper"), mx, my);
     }
@@ -230,7 +216,7 @@ public class RealmCreateScreen extends Screen {
 
     // ---------- cor: roda cromática + brilho + hex ----------
     private int firstColorCat() { for (int c : new int[]{2, 0, 3, 6}) if (has(c)) return c; return -1; }
-    private void selectCat(int c) { editCat = c; if (c >= 0) loadHsv(paletteColors()[c]); }
+    private void selectCat(int c) { editCat = c; if (c >= 0) loadHsv(colors[c]); }
     private void loadHsv(int argb) {
         float r = (argb >> 16 & 255) / 255F, g = (argb >> 8 & 255) / 255F, b = (argb & 255) / 255F, mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b)), d = mx - mn;
         hV = mx; hS = mx == 0 ? 0 : d / mx;
@@ -241,7 +227,7 @@ public class RealmCreateScreen extends Screen {
     /** Aplica uma cor à categoria em edição. fromWheel: veio da roda/slider (hsv já está certo); senão vem do hex/paleta (recalcula hsv). */
     private void applyColor(int argb, boolean fromWheel) {
         if (editCat < 0) return;
-        paletteColors()[editCat] = argb;
+        colors[editCat] = argb;
         if (fromWheel) syncHex(argb); else loadHsv(argb);
     }
     private void pickAt(double mx, double my) {
@@ -487,94 +473,28 @@ public class RealmCreateScreen extends Screen {
     }
 
     // ---------- avatar (gira 360° em todas as abas) ----------
-    private boolean nagaAvatar() {
-        return (raceSeen || tab > 1) && "naga".equals(raceId()) && RaceModels.has("naga");
-    }
     private float yaw() { return 180F + (Util.getMillis() % 9000L) / 9000F * 360F + dragYaw + spinBoost; }
     private boolean snapReq, snapDone = true;                    // foto (retrato do Cartão de ID): pedida ao confirmar, tirada no próximo quadro, DEPOIS é que a ficha vai ao servidor
     private float snapPs, snapCy;
-    private void avatar(GuiGraphics g, int x1, int y1, int x2, int y2) {
-        if (x2-x1 <= 8 || y2-y1 <= 8) return;
-        avatar(g, x1, y1, x2, y2, false);
-    }
-
-    // InventoryScreen e RaceModels desenham em Z=50. Reserve uma faixa de
-    // profundidade à frente do fundo, sem deformar XY nem alterar a luz do modelo.
-    private void avatarDepth(GuiGraphics g, int span, Runnable draw) {
-        g.flush();
-        var original = new org.joml.Matrix4f(RenderSystem.getProjectionMatrix());
-        var sorting = RenderSystem.getVertexSorting();
-        float center = RenderSystem.getModelViewMatrix().m32() + g.pose().last().pose().m32() + 50;
-        float depth = Math.min(1F, 130F / Math.max(1, span));
-        var projection = new org.joml.Matrix4f(original)
-                .m22(original.m22()*depth)
-                .m32(original.m32()+original.m22()*(center*(1-depth)));
-        try {
-            RenderSystem.setProjectionMatrix(projection, sorting);
-            draw.run();
-            g.flush();
-        } finally {
-            RenderSystem.setProjectionMatrix(original, sorting);
-        }
-    }
-
+    private void avatar(GuiGraphics g, int x1, int y1, int x2, int y2) { avatar(g, x1, y1, x2, y2, false); }
     private void avatar(GuiGraphics g, int x1, int y1, int x2, int y2, boolean photo) {
-        boolean coil = !photo && nagaAvatar();
         float k = photo ? 1F : ease((Util.getMillis() - openAt) / 450F);
         float ps = Math.max(10F, Math.min(0.72F * (y2 - y1) / 1.8F, (x2 - x1) / 1.8F)) * k;
-        float center = minecraft.player.getBbHeight() / 2F;
-        if (!photo && (raceSeen || tab > 1) && (modSkin || RaceModels.overlay(raceId())) && RaceModels.has(raceId())) {
-            var fit = RaceModels.menuFit(data());
-            float pixels = Math.min((x2-x1-8)/fit.width(), (y2-y1-8)/fit.height());
-            boolean large = switch (raceId()) {
-                case "celestial","fairy","vampire","merling" -> true;
-                default -> false;
-            };
-            ps = Math.max(large ? 0 : ps * .95F, Math.min(ps, pixels * 16F / .9375F * k));
-            center = fit.center() * .9375F / 16F;
-        }
         int cx = (x1 + x2) / 2, fy = (int) ((y1 + y2) / 2F + ps * 0.92F);
         snapPs = ps; snapCy = (y1 + y2) / 2F;
-        if (!photo) {
-            g.pose().pushPose();
-            g.pose().translate(0, 0, -410);
-            try {
-                for (int r = 0; r < 3; r++) for (int j = -3; j <= 3; j++) { int w = (int) ((ps * 0.55F + r * 6) * Math.sqrt(1 - j * j / 16.0)); g.fill(cx - w, fy + j + r, cx + w, fy + j + r + 1, MenuTheme.c(0x18C4A1FF)); }   // círculo mágico no chão
-                int bw = (int) (ps * 1.05F);                                                                   // coluna de luz: some nas bordas e no topo (sem contorno)
-                for (int dx = -bw; dx < bw; dx += 2) { float f = 1F - (float) (dx * dx) / (bw * bw); int al = (int) (0x2A * f * f); if (al > 0) g.fillGradient(cx + dx, y1, cx + dx + 2, fy + 4, MenuTheme.c(0x00C4A1FF), al << 24 | MenuTheme.c(0xC4A1FF)); }
-            } finally { g.pose().popPose(); }
-        }
-        final float size = ps, pivot = center;
-        if (photo) avatarEntity(g, cx, y1, y2, true, false, size, pivot);
-        else avatarDepth(g, Math.max(x2-x1, y2-y1),
-                () -> avatarEntity(g, cx, y1, y2, false, coil, size, pivot));
-    }
-
-    private void avatarEntity(GuiGraphics g, int cx, int y1, int y2, boolean photo, boolean coil, float ps, float pivot) {
-        float yw = photo ? 180F : yaw();
+        if (!photo) for (int r = 0; r < 3; r++) for (int j = -3; j <= 3; j++) { int w = (int) ((ps * 0.55F + r * 6) * Math.sqrt(1 - j * j / 16.0)); g.fill(cx - w, fy + j + r, cx + w, fy + j + r + 1, MenuTheme.c(0x18C4A1FF)); }   // círculo mágico no chão
+        int bw = (int) (ps * 1.05F);                                                                   // coluna de luz: some nas bordas e no topo (sem contorno)
+        if (!photo) for (int dx = -bw; dx < bw; dx += 2) { float f = 1F - (float) (dx * dx) / (bw * bw); int al = (int) (0x2A * f * f); if (al > 0) g.fillGradient(cx + dx, y1, cx + dx + 2, fy + 4, MenuTheme.c(0x00C4A1FF), al << 24 | MenuTheme.c(0xC4A1FF)); }
+        float yw = photo ? 180F : yaw();                                                              // foto: sempre de frente
         if (modSkin && (raceSeen || tab > 1) && RaceModels.has(raceId()) && !RaceModels.overlay(raceId())) { RaceModels.render(g, cx, (y1 + y2) / 2F, ps * 0.9375F, yw, data()); return; }
         LivingEntity p = minecraft.player;
         float bBody = p.yBodyRot, bYaw = p.getYRot(), bPitch = p.getXRot(), bHeadO = p.yHeadRotO, bHead = p.yHeadRot;
         p.yBodyRot = yw; p.setYRot(yw); p.setXRot(0); p.yHeadRot = yw; p.yHeadRotO = yw;
         boolean acc = (raceSeen || tab > 1) && RaceModels.overlay(raceId()) && RaceModels.has(raceId());
-        etherealms.races.client.render.RaceLayer.PREVIEW = (acc || ((raceSeen || tab > 1) && "human".equals(raceId()))) ? data() : null;
+        etherealms.races.client.render.RaceLayer.PREVIEW = acc ? data() : null;
         etherealms.races.client.render.RaceLayer.PREVIEW_MASK = acc && !photo && "oni".equals(raceId());   // Oni: a prévia mostra a máscara (com a corda bordada); a foto do cartão não   // raça de acessórios: o boneco mostra a SUA skin + orelhas/rabo escolhidos
-        float oldBody = p.yBodyRotO, oldYaw = p.yRotO, oldPitch = p.xRotO;
-        RaceLayer.PREVIEW_NAGA = coil;
-        try {
-            var camera = new Quaternionf().rotateZ((float)Math.PI);
-            if (!photo) {
-                p.yBodyRotO = p.yRotO = yw;
-                p.xRotO = 0;
-                if (coil) camera.rotateX(-.36F);
-            }
-            InventoryScreen.renderEntityInInventory(g, cx, (y1 + y2) / 2F, ps,
-                    new Vector3f(0, pivot, 0), camera, new Quaternionf(), p);
-        }
-        finally {
-            RaceLayer.PREVIEW_NAGA = false;
-            if (!photo) { p.yBodyRotO = oldBody; p.yRotO = oldYaw; p.xRotO = oldPitch; }
-            etherealms.races.client.render.RaceLayer.PREVIEW = null; etherealms.races.client.render.RaceLayer.PREVIEW_MASK = false; p.yBodyRot = bBody; p.setYRot(bYaw); p.setXRot(bPitch); p.yHeadRotO = bHeadO; p.yHeadRot = bHead; }
+        try { InventoryScreen.renderEntityInInventory(g, cx, (y1 + y2) / 2F, ps, new Vector3f(0, p.getBbHeight() / 2F, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), p); }
+        finally { etherealms.races.client.render.RaceLayer.PREVIEW = null; etherealms.races.client.render.RaceLayer.PREVIEW_MASK = false; p.yBodyRot = bBody; p.setYRot(bYaw); p.setXRot(bPitch); p.yHeadRotO = bHeadO; p.yHeadRot = bHead; }
     }
     private int[] avatarBox() { return tab == 0 ? new int[]{width / 2 - 70, TOP + 6, width / 2 + 70, height - 52} : new int[]{M, TOP, M + aw(), tab == 1 ? skillsY() - 4 : height - 34}; }
     private int skillsY() { return btnY() - 6 - Skills.of(race().id()).size() * SK_P; }
@@ -651,16 +571,12 @@ public class RealmCreateScreen extends Screen {
         if (openAt < 0) openAt = Util.getMillis();
         hits.clear();
         renderBlurredBackground(pt);
-        g.pose().pushPose();
-        g.pose().translate(0, 0, -480);
-        try {
-            g.fill(0, 0, width, height, BG);
-            g.fillGradient(0, 0, width, TOP + 10, MenuTheme.c(0x66240F4A), MenuTheme.c(0x00240F4A));                                   // brilho no topo
-            g.fillGradient(0, height - 70, width, height, MenuTheme.c(0x00240F4A), MenuTheme.c(0x55240F4A));                           // e no chão
-            particles(g);
-            if (MenuTheme.eva()) evaHud(g);
-            stars(g);
-        } finally { g.pose().popPose(); }
+        g.fill(0, 0, width, height, BG);
+        g.fillGradient(0, 0, width, TOP + 10, MenuTheme.c(0x66240F4A), MenuTheme.c(0x00240F4A));                                   // brilho no topo
+        g.fillGradient(0, height - 70, width, height, MenuTheme.c(0x00240F4A), MenuTheme.c(0x55240F4A));                           // e no chão
+        particles(g);
+        if (MenuTheme.eva()) evaHud(g);
+        stars(g);
         int[] a = avatarBox();
         com.mojang.blaze3d.platform.NativeImage bgShot = snapReq ? etherealms.races.client.Portrait.grab(g) : null;   // quadro SEM o boneco
         if (bgShot != null) {
@@ -670,13 +586,6 @@ public class RealmCreateScreen extends Screen {
             snapDone = true; submit();
         }
         avatar(g, a[0], a[1], a[2], a[3]);
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 260);
-        try { controls(g, mx, my); }
-        finally { g.pose().popPose(); }
-    }
-
-    private void controls(GuiGraphics g, int mx, int my) {
         switch (tab) { case 0 -> page1(g, mx, my); case 1 -> page2(g, mx, my); case 2 -> page3(g, mx, my); case 3 -> page4(g, mx, my); default -> page5(g, mx, my); }
         int bkX = width - M;
         if (tab > 0) {                                                      // Voltar à esquerda do botão final, com 6 px fixos
@@ -707,9 +616,9 @@ public class RealmCreateScreen extends Screen {
         button(g, mx, my, (width - w) / 2, height - 34, w, 22, t("etherealms.create.start"), true, true, () -> go(1));
     }
 
-    private static final net.minecraft.world.level.ItemLike[] JOB_ICONS = {net.minecraft.world.item.Items.COMPASS, net.minecraft.world.item.Items.BOOK, net.minecraft.world.item.Items.IRON_SWORD,
+    private static final net.minecraft.world.item.Item[] JOB_ICONS = {net.minecraft.world.item.Items.COMPASS, net.minecraft.world.item.Items.BOOK, net.minecraft.world.item.Items.IRON_SWORD,
         net.minecraft.world.item.Items.AMETHYST_SHARD, net.minecraft.world.item.Items.SHIELD, net.minecraft.world.item.Items.BOW, net.minecraft.world.item.Items.ANVIL,
-        net.minecraft.world.item.Items.EMERALD, net.minecraft.world.item.Items.GOLDEN_APPLE, etherealms.races.item.ModItems.ARCANE_LUTE};
+        net.minecraft.world.item.Items.EMERALD, net.minecraft.world.item.Items.GOLDEN_APPLE, net.minecraft.world.item.Items.NOTE_BLOCK};
     private final net.minecraft.world.item.ItemStack[] jobStacks = new net.minecraft.world.item.ItemStack[JOB_ICONS.length];
     private net.minecraft.world.item.ItemStack jobStack(int i) { if (jobStacks[i] == null) jobStacks[i] = new net.minecraft.world.item.ItemStack(JOB_ICONS[i]); return jobStacks[i]; }
     private void toggleMode() { jobMode = !jobMode; modeAt = Util.getMillis(); scroll = 0; }
@@ -754,19 +663,12 @@ public class RealmCreateScreen extends Screen {
         int py = gy + rows * (ch + 2) + 4, ph = btnY() - 6 - py;                                            // história da raça / descrição da profissão
         net.minecraft.network.chat.Component body = jobMode ? Component.translatable("etherealms.job." + Profile.JOBS[job] + ".desc") : Races.desc(race());
         panel(g, x, py, w, ph);
-        boolean bard = jobMode && "bard".equals(Profile.JOBS[job]);
-        if (bard) {
-            g.renderItem(jobStack(job), x + 4, py + 2);
-            g.drawString(font, RaceStyle.cut(font, t("etherealms.job.bard.title"), w - 28), x + 23, py + 6, GOLD);
-            body = Component.empty().append(jobStack(job).getHoverName().copy().withColor(GOLD))
-                    .append("\n\n").append(body);
-        } else g.drawString(font, RaceStyle.c(jobMode ? Component.translatable("etherealms.jobname." + Profile.JOBS[job]) : Races.name(race())), x + 5, py + 4, GOLD);
+        g.drawString(font, RaceStyle.c(jobMode ? Component.translatable("etherealms.jobname." + Profile.JOBS[job]) : Races.name(race())), x + 5, py + 4, GOLD);
         if (!jobMode) button(g, mx, my, x + w - 72, py + 2, 68, 11, t("etherealms.story"), false, !storyOpen, () -> { storyOpen = true; storyAt = Util.getMillis(); });
-        int bodyTop = bard ? 22 : 17;
-        g.enableScissor(x + 4, py + bodyTop - 1, x + w - 4, py + ph - 3);
-        g.drawWordWrap(font, body, x + 5, py + bodyTop - scroll, w - 10, SUB);
+        g.enableScissor(x + 4, py + 16, x + w - 4, py + ph - 3);
+        g.drawWordWrap(font, body, x + 5, py + 17 - scroll, w - 10, SUB);
         g.disableScissor();
-        histMax = Math.max(0, font.split(body, w - 10).size() * 9 - (ph - bodyTop - 5));
+        histMax = Math.max(0, font.split(body, w - 10).size() * 9 - (ph - 22));
         if (!jobMode && hovIdx >= 0 && !storyOpen) bonusTip(g, mx, my, now);
         if (storyOpen && !jobMode) storyModal(g, now);
         skillsPanel(g, mx, my, M, skillsY(), aw());
@@ -823,9 +725,9 @@ public class RealmCreateScreen extends Screen {
         g.drawString(font, RaceStyle.cut(font, t(sk.nameKey()), tw), tx, ty, a > 0F ? col : TXT);
         if (a < 0.5F) return;
         float f = (a - 0.5F) / 0.5F;
-        boolean dmg = sk.id().equals("headbutt") || (i == 0 && !sk.id().equals("forest_blessing") && !sk.id().equals("peak_leap"));
+        boolean dmg = i == 0 && !sk.id().equals("forest_blessing");
         int tc = dmg ? 0xFFFF7B7B : 0xFF7EE787, cy0 = ty + 11;
-        String tag = t(sk.id().equals("peak_leap") ? "etherealms.skill.type.mobility" : dmg ? "etherealms.skill.type.dmg" : "etherealms.skill.type.util"), cd = sk.cooldown() + "s";
+        String tag = t(dmg ? "etherealms.skill.type.dmg" : "etherealms.skill.type.util"), cd = sk.cooldown() + "s";
         int cw = RaceStyle.w(font, tag) + 8;                                                         // chip do tipo (DANO / UTILIDADE)
         g.fill(tx, cy0, tx + cw, cy0 + 11, al(tc, 0.22F * f)); g.renderOutline(tx, cy0, cw, 11, al(tc, 0.75F * f));
         g.drawString(font, RaceStyle.c(tag), tx + 4, cy0 + 2, al(tc, f));
@@ -924,16 +826,12 @@ public class RealmCreateScreen extends Screen {
                 for (int i = 0; i < 2; i++) { int gi = i; button(g, mx, my, x + lab + i * (gw + 4), y - 1, gw, 16, t(i == 0 ? "etherealms.male" : "etherealms.female"), gender == i, true, () -> gender = gi); }
                 y += pitch;
             }
-            if ("naga".equals(raceId()) || "slime".equals(raceId()) || "human".equals(raceId()) || "celestial".equals(raceId())) return;
+            if ("naga".equals(raceId()) || "slime".equals(raceId())) return;
             g.drawString(font, RaceStyle.c(t("etherealms.create.modskin")), x, y + 4, SUB);
             button(g, mx, my, x + lab, y - 1, fw, 16, t(modSkin ? "etherealms.create.on" : "etherealms.create.off"), modSkin, true, () -> modSkin = !modSkin);
             return;
         }
         wR = 0; vh = 0;                                                                                    // (sem roda neste quadro = sem clique na roda)
-        if ("human".equals(raceId())) {
-            g.drawString(font, RaceStyle.c(t("etherealms.create.human_skin")), x, y, SUB);
-            return;
-        }
         List<Integer> colorCats = new ArrayList<>(), optCats = new ArrayList<>();
         for (int c : RaceTraits.cats(raceId())) (isColor(c) ? colorCats : optCats).add(c);
         if (editCat < 0 || !has(editCat) || !isColor(editCat)) selectCat(firstColorCat());
@@ -948,7 +846,7 @@ public class RealmCreateScreen extends Screen {
             int gx = x + (w - (perRow[0] * sz + (perRow[0] - 1) * 4)) / 2;
             for (int i = 0; i < p.length; i++) {
                 int sx = gx + (i % perRow[0]) * (sz + 4), sy = ty + 5 + (i / perRow[0]) * (sz + 4), col = p[i];
-                boolean cur = (paletteColors()[editCat] & 0xFFFFFF) == (col & 0xFFFFFF), hv = in(mx, my, sx, sy, sz, sz);
+                boolean cur = (colors[editCat] & 0xFFFFFF) == (col & 0xFFFFFF), hv = in(mx, my, sx, sy, sz, sz);
                 g.fill(sx, sy, sx + sz, sy + sz, col);
                 g.renderOutline(sx - 1, sy - 1, sz + 2, sz + 2, cur ? GOLD : hv ? SEL : MenuTheme.c(0xFF0C0618));
                 if (cur) g.renderOutline(sx - 2, sy - 2, sz + 4, sz + 4, MenuTheme.c(0xFF0C0618));
@@ -964,7 +862,7 @@ public class RealmCreateScreen extends Screen {
                 if (hw > 30) {
                     g.drawString(font, RaceStyle.c("Hex"), hx, cy - r + 1, SUB);
                     panel(g, hx, cy - r + 11, hw, 16); hexBox.setPosition(hx + 5, cy - r + 15); hexBox.setWidth(hw - 10); hexBox.render(g, mx, my, 0F);
-                    g.fill(hx, cy - r + 33, hx + hw - 18, cy - r + 47, 0xFF000000 | paletteColors()[editCat]); g.renderOutline(hx - 1, cy - r + 32, hw - 16, 16, MenuTheme.c(0xFF0C0618));
+                    g.fill(hx, cy - r + 33, hx + hw - 18, cy - r + 47, 0xFF000000 | colors[editCat]); g.renderOutline(hx - 1, cy - r + 32, hw - 16, 16, MenuTheme.c(0xFF0C0618));
                     dropperButton(g, mx, my, hx + hw - 16, cy - r + 33, 16, 14);                      // GOTA: pegar a cor direto da skin do jogador
                 }
                 ty += r * 2 + 8 + 5;

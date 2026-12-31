@@ -34,11 +34,11 @@ public final class MaskFxRenderer {
     private static final float PULSE_EVERY = 0.07F, PULSE_LIFE = 0.28F;
     private static final int PULSES = 5, RING = 16;
     private static final float CAM_RANGE = 20F;
-    private static final Map<Integer, Boolean> STARTED = new HashMap<>();
-    private static final Map<Integer, Long> LAST_TICK = new HashMap<>();
-    private static final Map<Integer, Integer> STAGE = new HashMap<>();
-    private static final Map<Integer, Integer> OFF_STAGE = new HashMap<>();
-    private static final Map<Integer, Long> LAST_AURA = new HashMap<>();
+    private static final Map<Integer, Boolean> STARTED = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Long> LAST_TICK = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Integer> STAGE = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Integer> OFF_STAGE = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Long> LAST_AURA = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
     private static final float[] AT = {MaskState.GRAB, 0.58F, MaskState.PRESENT, MaskState.PUT, 1.90F};
     private static final float[] OFF_AT = {MaskState.OFF_CUT, 0.70F, 1.00F};
 
@@ -93,7 +93,7 @@ public final class MaskFxRenderer {
             switch (done) {
                 case 0 -> {
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.7F, 0.85F, false);
-                    MaskPhotonFx.play(p, "oni/mask_off", h.subtract(p.getEyePosition(pt)), true);
+                    PhotonFx.play(p, "oni/mask_off", h.subtract(p.getEyePosition(pt)), true);
                     for (int i = 0; i < 5; i++) mc.level.addParticle(ParticleTypes.SMOKE, h.x, h.y, h.z, pull.x, pull.y, pull.z);
                 }
                 case 1 -> {
@@ -102,7 +102,7 @@ public final class MaskFxRenderer {
                 }
                 default -> {
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.65F, 0.62F, false);
-                    MaskPhotonFx.play(p, "oni/kar_seal", waist.subtract(p.getEyePosition(pt)), false);
+                    PhotonFx.play(p, "oni/kar_seal", waist.subtract(p.getEyePosition(pt)), false);
                     for (int i = 0; i < 6; i++) mc.level.addParticle(new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 1.15F), waist.x, waist.y, waist.z, (r.nextDouble() - 0.5) * 0.04, 0.03, (r.nextDouble() - 0.5) * 0.04);
                 }
             }
@@ -122,7 +122,7 @@ public final class MaskFxRenderer {
                     for (int i = 0; i < 4; i++) mc.level.addParticle(ParticleTypes.SMOKE, wpos.x, wpos.y, wpos.z, 0, 0.02, 0);
                 }
                 case 1 -> {
-                    MaskPhotonFx.play(p, "oni/kar_break", wpos.subtract(p.getEyePosition(pt)), false);
+                    PhotonFx.play(p, "oni/kar_break", wpos.subtract(p.getEyePosition(pt)), false);
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.15F, 0.52F, false);
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.75F, 0.68F, false);
                     for (int i = 0; i < 10; i++) mc.level.addParticle(new DustParticleOptions(new Vector3f(1.0F, i % 2 == 0 ? 0.16F : 0.40F, 0.04F), 1.35F), wpos.x, wpos.y + 0.12, wpos.z, (r.nextDouble() - 0.5) * 0.16, 0.08 + r.nextDouble() * 0.08, (r.nextDouble() - 0.5) * 0.16);
@@ -130,7 +130,7 @@ public final class MaskFxRenderer {
                 }
                 case 2 -> mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.7F, 0.58F, false);
                 case 3 -> {
-                    MaskPhotonFx.play(p, "oni/mask_lock", h.subtract(p.getEyePosition(pt)), true);
+                    PhotonFx.play(p, "oni/mask_lock", h.subtract(p.getEyePosition(pt)), true);
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.7F, 1.35F, false);
                     mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 0.55F, 1.15F, false);
                     for (int i = 0; i < 6; i++) mc.level.addParticle(ParticleTypes.CRIT, h.x, h.y, h.z, (r.nextDouble() - 0.5) * 0.12, (r.nextDouble() - 0.4) * 0.08, (r.nextDouble() - 0.5) * 0.12);
@@ -194,7 +194,7 @@ public final class MaskFxRenderer {
 
     private static void burst(Minecraft mc, AbstractClientPlayer p, float pt) {
         Vec3 f = p.position(), m = mouth(p, MaskState.ROAR, pt), d = faceDir(p, MaskState.ROAR + 0.1F, pt);
-        MaskPhotonFx.play(p, "oni/roar", m.subtract(p.getEyePosition(pt)), false);
+        PhotonFx.play(p, "oni/roar", m.subtract(p.getEyePosition(pt)), false);
         mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 2.4F, 0.46F, false);
         mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.15F, 0.62F, false);
         mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.7F, 0.42F, false);

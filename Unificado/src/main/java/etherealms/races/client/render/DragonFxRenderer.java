@@ -26,8 +26,8 @@ import org.joml.Vector3f;
  * Partículas só 1x por tick de jogo (não por quadro).
  */
 public final class DragonFxRenderer {
-    private static final Map<Integer, Long> LAST_TICK = new HashMap<>();
-    private static final Map<Integer, Integer> BSTAGE = new HashMap<>(), SSTAGE = new HashMap<>();
+    private static final Map<Integer, Long> LAST_TICK = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
+    private static final Map<Integer, Integer> BSTAGE = etherealms.races.client.render.EntityMaps.track(new HashMap<>()), SSTAGE = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
     private static final float[] B_AT = {0.00F, BreathState.PREP, BreathState.CHARGE, BreathState.BLOW, BreathState.BLOW_END};
 
     public static void onRender(RenderLevelStageEvent e) {
@@ -88,7 +88,9 @@ public final class DragonFxRenderer {
             case 3 -> {                                                                                                                                                                                                                                         // SOPRO
                 mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.PLAYERS, 1.2F, 0.8F, false);
                 mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.3F, 0.6F, false);
-                mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.9F, 1.1F, false);
+                mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 2.0F, 0.75F, false);   // RUGIDO brabo: dragão grave + devastador + warden (volume > 1 = ouvido de longe)
+                mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.6F, 0.6F, false);
+                mc.level.playLocalSound(f.x, f.y, f.z, SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 0.8F, 1.25F, false);
                 DragonFlame.emit(mc, p, m, d, 40);
                 Vec3 side = d.cross(Math.abs(d.y) > .9 ? new Vec3(1,0,0) : new Vec3(0,1,0)).normalize();
                 Vec3 up = d.cross(side).normalize();

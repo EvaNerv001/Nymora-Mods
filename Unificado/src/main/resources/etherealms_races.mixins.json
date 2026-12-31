@@ -3,7 +3,16 @@
   "minVersion": "0.8",
   "package": "etherealms.races.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["NagaTravelMixin"],
-  "client": ["SatyrRamMoveMixin", "AbstractClientPlayerMixin", "NagaSprintParticlesMixin", "PlayerModelMixin", "BodyArmorMixin", "SummonCameraMixin", "LuteHandMixin", "DemonPenMixin", "DemonScribeViewMixin", "ProfaneContractMixin", "ProfaneNamesMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "EntityFireMixin"
+  ],
+  "client": [
+    "AbstractClientPlayerMixin",
+    "PlayerModelMixin",
+    "BodyArmorMixin",
+    "ElytraLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

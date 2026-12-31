@@ -29,10 +29,10 @@ public class ChestLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     public ChestLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> p) { super(p); }
 
     private static boolean female(AbstractClientPlayer p) {
-        if (RaceLayer.PREVIEW != null && p == Minecraft.getInstance().player) return !"human".equals(RaceLayer.PREVIEW.race()) && RaceTraits.gender(RaceLayer.PREVIEW.race()) && RaceLayer.PREVIEW.gender() == 1 && !RaceLayer.PREVIEW.race().isEmpty();
+        if (RaceLayer.PREVIEW != null && p == Minecraft.getInstance().player) return RaceTraits.gender(RaceLayer.PREVIEW.race()) && RaceLayer.PREVIEW.gender() == 1 && !RaceLayer.PREVIEW.race().isEmpty();
         if (!p.hasData(ModData.CUSTOM)) return false;
         Customization.Data d = p.getData(ModData.CUSTOM);
-        return !"human".equals(d.race()) && !d.race().isEmpty() && RaceTraits.gender(d.race()) && d.gender() == 1;
+        return !d.race().isEmpty() && RaceTraits.gender(d.race()) && d.gender() == 1;
     }
 
     private static Customization.Data data(AbstractClientPlayer p) {
@@ -42,7 +42,7 @@ public class ChestLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
 
     @Override
     public void render(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, float swing, float amount, float pt, float age, float headYaw, float headPitch) {
-        if (p.isInvisible() || RaceLayer.shape(p,"slime") || RaceLayer.shape(p,"celestial") || SkinFit.uses(RaceLayer.raceOf(p)) || !female(p) || !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) return;
+        if (p.isInvisible() || RaceLayer.shape(p,"slime") || SkinFit.uses(RaceLayer.raceOf(p)) || !female(p) || !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) return;
         var tex = p.getSkin().texture();
         VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(tex));
         int ov = LivingEntityRenderer.getOverlayCoords(p, 0F);

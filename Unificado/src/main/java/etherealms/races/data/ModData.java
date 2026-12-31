@@ -16,10 +16,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class ModData {
     private static final DeferredRegister<AttachmentType<?>> REG = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EtherealmsRaces.ID);
-    // Derived on the server. Only the visible state is sent to tracking clients.
-    public static final Supplier<AttachmentType<Long>> LUTE_POSE = REG.register("lute_pose", () ->
-        AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
-
     /** Raça + aparência. Raça vazia = personagem ainda não criado. */
     public static final Supplier<AttachmentType<Customization.Data>> CUSTOM = REG.register("customization", () ->
         AttachmentType.builder(() -> Customization.Data.DEFAULT)

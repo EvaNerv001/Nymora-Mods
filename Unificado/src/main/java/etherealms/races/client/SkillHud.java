@@ -50,40 +50,38 @@ public final class SkillHud {
         modBus.addListener((RegisterKeyMappingsEvent e) -> { for (KeyMapping k : KEYS) e.register(k); });
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "skills"), SkillHud::render));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener(SkillHud::attack);                       // Tridente de Água: botão esquerdo dispara
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.Key e) -> { if (e.getAction() == 1) press(InputConstants.getKey(e.getKey(), e.getScanCode())); });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre e) -> { if (e.getAction() == 1) press(InputConstants.Type.MOUSE.getOrCreate(e.getButton())); });
     }
 
-    private static void tick() {
+    /** TRIDENTE DE ÁGUA: com o tridente na mão (Z), o BOTÃO ESQUERDO dispara (e não bate/quebra bloco). */
+    private static boolean TRIDENT_LOCK;
+    private static void attack(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) { charging=null; SkillState.clear(); return; }
-        if (charging!=null) {
-            boolean abort = mc.player!=charging || !charging.isAlive() || !"satyr".equals(ModData.race(charging))
-                    || mc.screen!=null || !mc.isWindowActive();
-            if (abort || !held(mc,0)) {
-                PacketDistributor.sendToServer(new etherealms.races.network.PeakReleasePacket(abort));
-                charging=null;
-            }
-        }
+        if (!e.isAttack() || mc.player == null) return;
+        boolean holding = etherealms.races.client.render.WaterTridentFx.holding(mc.player.getId());
+        if (!holding && !TRIDENT_LOCK) return;
+        e.setCanceled(true); e.setSwingHand(false);                                 // não bate nem quebra bloco
+        if (holding && mc.gameMode != null) mc.gameMode.stopDestroyBlock();
+        if (!holding) return;                                                           // já atirou e o botão continua apertado: só segura
+        TRIDENT_LOCK = true;                                                            // trava o botão esquerdo até ele ser solto
+        if (!RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); }
+    }
+
+    private static void tick() {
+        if (TRIDENT_LOCK) { Minecraft m0 = Minecraft.getInstance(); if (!m0.options.keyAttack.isDown()) TRIDENT_LOCK = false; else if (m0.gameMode != null) m0.gameMode.stopDestroyBlock(); }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) { SkillState.clear(); return; }
         int me = mc.player.getId();                                               // SEGURAR o Sopro de Fogo: avisa o servidor quando a tecla do slot 0 é solta
-        if (etherealms.races.race.BreathState.holding(me)) { if (!held(mc, 0) && !RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); } }
-        else RELEASE_SENT = false;
+        if (etherealms.races.race.BreathState.holding(me) || etherealms.races.client.render.CelestialOverload.holding(me)) { if (!held(mc, 0) && !RELEASE_SENT) { RELEASE_SENT = true; PacketDistributor.sendToServer(new etherealms.races.network.BreathHoldPacket(false)); } }
+        else if (!etherealms.races.client.render.WaterTridentFx.holding(me)) RELEASE_SENT = false;
         for (int i = 0; i < KEYS.length; i++) {                                   // rede de segurança: clique que o evento NÃO tratou ainda dispara aqui (sem janela de tempo: nada se perde nem duplica)
             while (KEYS[i].consumeClick()) { if (PENDING[i] > 0) PENDING[i]--; else fire(i); }
             PENDING[i] = 0;
         }
     }
     private static boolean RELEASE_SENT;
-    private static LocalPlayer charging;
-
-    private static void peakBar(GuiGraphics g,int x,int y,int color,float charge) {
-        if (charge>=1F) g.fill(x-2,y-9,x+SLOT+2,y-1,0x44FFCE72);
-        g.fill(x,y-8,x+SLOT,y-3,color);
-        g.fill(x+1,y-7,x+SLOT-1,y-4,0xFF21180F);
-        int end=x+1+Math.round((SLOT-2)*charge);
-        g.fill(x+1,y-7,end,y-4,charge>=1F ? 0xFFFFDD87 : color);
-        g.fill(x+1,y-7,end,y-6,0x66FFFFFF);
-    }
     /** Tecla do slot apertada agora (lê direto do teclado/mouse: Ctrl/Shift apertados não atrapalham). */
     private static boolean held(Minecraft mc, int slot) {
         var k = KEYS[slot].getKey(); long w = mc.getWindow().getWindow();
@@ -125,12 +123,8 @@ public final class SkillHud {
         List<Skills.Skill> l = Skills.of(ModData.race(p));
         if (i >= l.size()) return false;
         long now = System.currentTimeMillis();
-        if (l.get(i).id().equals("peak_leap")) {
-            if (charging==p) return true;
-            charging=p;
-        }
         SHOWN[i] = now;
-        PacketDistributor.sendToServer(new SkillPacket(i));
+        PacketDistributor.sendToServer(new SkillPacket(i, p.getYRot(), p.getXRot()));   // mira do centro da tela no instante do aperto (o servidor ainda pode estar 1 tick atrasado)
         return true;
     }
 
@@ -193,13 +187,11 @@ public final class SkillHud {
             SkillFrame.keycap(g, font, key, x + SLOT - kw + 3, y + SLOT - SkillFrame.KEY_H + 2 + dy, sk.color(), cooling);
 
             // nome acima do botão por 1,6 s (com fundo, dentro da tela)
-            float charge = charging==p && sk.id().equals("peak_leap") ? etherealms.races.race.PeakLeapState.charge(p.getId()) : -1F;
-            if (charge>=0) peakBar(g,x,y+dy,color,charge);
             if (SHOWN[i] != 0L && since < 1600L) {
                 Component name = Component.translatable(sk.nameKey());
                 int a = since < 1200L ? 255 : (int) (255 * (1600L - since) / 400L);
                 if (a > 8) {
-                    int tw = font.width(name), tx = Mth.clamp(x + SLOT / 2 - tw / 2, 2, W - tw - 2), ty = Math.max(1, y - 13 - (charge>=0 ? 8 : 0));
+                    int tw = font.width(name), tx = Mth.clamp(x + SLOT / 2 - tw / 2, 2, W - tw - 2), ty = Math.max(1, y - 13);
                     g.fill(tx - 2, ty - 1, tx + tw + 2, ty + font.lineHeight, (a * 0x90 / 255) << 24);
                     g.drawString(font, name, tx, ty, a << 24 | 0xFFFFFF, true);
                 }

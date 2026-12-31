@@ -62,7 +62,7 @@ final class PentagramFx {
     }
 
     private static int argb(float a, int rgb) { return (int) (Mth.clamp(a, 0F, 1F) * 255) << 24 | rgb; }
-    static void arc(VertexConsumer vc, PoseStack.Pose p, float r, float w, float part, float from, int c, float y) {
+    private static void arc(VertexConsumer vc, PoseStack.Pose p, float r, float w, float part, float from, int c, float y) {
         int n = (int) Math.ceil(64 * part);
         for (int i = 0; i < n; i++) {
             float a0 = from + i * TAU / 64, a1 = from + Math.min((i + 1) / 64F, part) * TAU;
@@ -70,13 +70,13 @@ final class PentagramFx {
                 Mth.cos(a1) * (r + w), y, Mth.sin(a1) * (r + w), Mth.cos(a1) * (r - w), y, Mth.sin(a1) * (r - w), c, c);
         }
     }
-    static void line(VertexConsumer vc, PoseStack.Pose p, float x0, float z0, float x1, float z1, float w, float y, int c) {
+    private static void line(VertexConsumer vc, PoseStack.Pose p, float x0, float z0, float x1, float z1, float w, float y, int c) {
         float dx = x1 - x0, dz = z1 - z0, len = Mth.sqrt(dx * dx + dz * dz);
         if (len < 1.0E-4F) return;
         float ox = -dz / len * w, oz = dx / len * w;
         quad(vc, p, x0 + ox, y, z0 + oz, x0 - ox, y, z0 - oz, x1 - ox, y, z1 - oz, x1 + ox, y, z1 + oz, c, c);
     }
-    static void disc(VertexConsumer vc, PoseStack.Pose p, float r, float y, int c) {
+    private static void disc(VertexConsumer vc, PoseStack.Pose p, float r, float y, int c) {
         for (int i = 0; i < 32; i++) {
             float a0 = i * TAU / 32, a1 = (i + 1) * TAU / 32;
             quad(vc, p, 0, y, 0, 0, y, 0, Mth.cos(a1) * r, y, Mth.sin(a1) * r, Mth.cos(a0) * r, y, Mth.sin(a0) * r, c, c);
@@ -85,7 +85,7 @@ final class PentagramFx {
     private static void disc2(VertexConsumer vc, PoseStack.Pose p, float x, float z, float r, float y, int c) {
         quad(vc, p, x - r, y, z, x, y, z - r, x + r, y, z, x, y, z + r, c, c);
     }
-    static void flame(VertexConsumer vc, PoseStack.Pose p, float x, float z, float w, float h, int c) {
+    private static void flame(VertexConsumer vc, PoseStack.Pose p, float x, float z, float w, float h, int c) {
         quad(vc, p, x - w, 0.04F, z, x + w, 0.04F, z, x, h, z, x, h, z, c, c);
         quad(vc, p, x, 0.04F, z - w, x, 0.04F, z + w, x, h, z, x, h, z, c, c);
     }

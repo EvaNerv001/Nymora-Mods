@@ -49,41 +49,10 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     private static final Set<String> NAMED = new HashSet<>();   // raças cujo nome já foi avisado ao RaceModels
 
     private static final class Phys {
-        float aquatic; long aquaticTime;
-        float satyrJumpStart = Float.NaN;
-        int satyrTarget = -1;
-        float satyrBlendStart;
-        final float[] satyrWeights = new float[5], satyrFrom = new float[5];
         float x, z, vx, vz, ex, ez, evx, evz, jb, jv, lastVy, lastHurt; boolean hasVy; long last; final float[] w = new float[BbModel.K_N];
         float maskX, maskZ, maskVX, maskVZ, maskLastVy, maskLastFwd, maskLastSide; boolean maskInit; long maskTick = Long.MIN_VALUE; float oniFit, oniStart, oniTarget; long oniFitTime; float cordR, cordStart, cordTarget; long cordTime; float ty, tv, rate, lastYaw; boolean hasYaw; final float[] fx = new float[6];   // rabo: água, voo/nado, velocidade, vertical, ataque, montado
         // rabo: ângulo e velocidade da mola, velocidade de giro suavizada (°/s) e giro anterior
         final float[] th = new float[192], td = new float[192]; int hp;   // histórico do ângulo (e do dt de cada quadro): as juntas seguintes usam valores mais antigos = onda até a ponta
-    }
-    static final String[] SATYR_LOCOMOTION = {"idle", "walk", "run", "sneak_idle", "sneak_walk"};
-    /** Crossfade de 6 ticks (300 ms), inclusive quando o jogador muda de direção de transição. */
-    private static float satyrLocomotion(Phys ph, BbModel.Anim an, int target, float age) {
-        if (ph.satyrTarget < 0 || age < ph.satyrBlendStart) {
-            java.util.Arrays.fill(ph.satyrWeights, 0F);
-            ph.satyrWeights[target] = 1F;
-            System.arraycopy(ph.satyrWeights, 0, ph.satyrFrom, 0, 5);
-            ph.satyrTarget = target;
-            ph.satyrBlendStart = age;
-        }
-        float u = Mth.clamp((age - ph.satyrBlendStart) / 6F, 0F, 1F);
-        u = u * u * (3F - 2F * u);
-        for (int i = 0; i < 5; i++)
-            ph.satyrWeights[i] = Mth.lerp(u, ph.satyrFrom[i], i == ph.satyrTarget ? 1F : 0F);
-        if (target != ph.satyrTarget) {
-            System.arraycopy(ph.satyrWeights, 0, ph.satyrFrom, 0, 5);
-            ph.satyrTarget = target;
-            ph.satyrBlendStart = age;
-        }
-        an.playOnPose(SATYR_LOCOMOTION[target], target == 3 ? 0F : age / 20F, true).mix(ph.satyrWeights[target]);
-        for (int i = 0; i < 5; i++) {
-            if (i != target && ph.satyrWeights[i] > 0F)
-                an.layer(SATYR_LOCOMOTION[i], i == 3 ? 0F : age / 20F, ph.satyrWeights[i], true);
-        }
-        return 1F - ph.satyrWeights[0];
     }
     /** Ângulo do rabo de `delay` segundos atrás. */
     private static float tailAt(Phys ph, float delay) {
@@ -162,10 +131,10 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         float k = Math.min(1F, dt * 8F);
         for (int i = 0; i < ph.w.length; i++) ph.w[i] += (t[i] - ph.w[i]) * k;                // troca suave entre animações
         // RABO (com animação própria, ex.: Draconato): virar para a direita joga o rabo para a esquerda e vice-versa, com inércia (mola), e a onda sobe da base até a ponta
-        float yawNow = Mth.rotLerp(pt, p.yHeadRotO, p.yHeadRot);
+        float yawNow = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot);                         // o rabo sai do QUADRIL: segue o giro do corpo (não só da cabeça)
         if (!ph.hasYaw) { ph.lastYaw = yawNow; ph.hasYaw = true; }
         if (dt > 0.004F) { float raw = Mth.wrapDegrees(yawNow - ph.lastYaw) / dt; ph.lastYaw = yawNow; ph.rate += (raw - ph.rate) * Math.min(1F, dt * 14F); }
-        float tu = Mth.clamp(ph.rate * 0.0045F, -0.9F, 0.9F);
+        float tu = Mth.clamp(-ph.rate * 0.0045F, -0.9F, 0.9F);                             // CORRIGIDO: o rabo fica para TRÁS do giro (antes ia para o mesmo lado)
         for (int i = 0; i < n; i++) { ph.tv += (-70F * (ph.ty - tu) - 7F * ph.tv) * h; ph.ty += ph.tv * h; }
         ph.ty = Mth.clamp(ph.ty, -1.1F, 1.1F);
         ph.th[ph.hp] = ph.ty; ph.td[ph.hp] = dt; ph.hp = (ph.hp + 1) % ph.th.length;
@@ -190,19 +159,23 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         m.head.x = 0F; m.head.z = 0F; m.body.x = 0F; m.body.z = 0F; m.hat.x = 0F; m.hat.z = 0F; m.jacket.x = 0F; m.jacket.z = 0F;
         // PlayerRenderer resets visibility for each player. Armor has its own model.
         String shown=PREVIEW!=null && p==Minecraft.getInstance().player ? PREVIEW.race() : race;
-        if (("slime".equals(shown) || "celestial".equals(shown)) && dataOf(p)!=null) m.setAllVisible(false);
-        if (("satyr".equals(shown) || "naga".equals(shown)) && !p.isInvisible() && dataOf(p)!=null) {
+        if ("slime".equals(shown) && dataOf(p)!=null) m.setAllVisible(false);
+        if (("satyr".equals(shown) || "naga".equals(shown) || ("merling".equals(shown) && p.isInWater())) && !p.isInvisible() && dataOf(p)!=null) {
             m.leftLeg.visible=m.rightLeg.visible=m.leftPants.visible=m.rightPants.visible=false;
+        }
+        if ("merling".equals(shown) && p.isInWater() && dataOf(p) != null) {          // Tritão na água é SEREIA: braços quietos ao lado do corpo (sem braçadas), só um balanço leve
+            float t = p.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+            m.rightArm.xRot = Mth.sin(t * .09F) * .05F; m.rightArm.yRot = 0F; m.rightArm.zRot = .12F + Mth.sin(t * .07F) * .03F;
+            m.leftArm.xRot = Mth.sin(t * .09F + 1.3F) * .05F; m.leftArm.yRot = 0F; m.leftArm.zRot = -.12F - Mth.sin(t * .07F + 1.3F) * .03F;
+            m.rightSleeve.copyFrom(m.rightArm); m.leftSleeve.copyFrom(m.leftArm);
+        }
+        if (WaterTridentFx.holding(p.getId())) {                                  // Tridente de Água na mão: braço direito erguido, pronto para arremessar
+            m.rightArm.xRot = m.rightArm.xRot * 0.5F - Mth.PI; m.rightArm.yRot = 0F; m.rightSleeve.copyFrom(m.rightArm);
         }
         ImpPet.apply(p, m);   // carinho no diabrete (todas as raças)
         ImpFriend.apply(p, m);   // toque / risada com o diabrete (todas as raças)
+        GrappleFx.pose(p, m);    // Gancho Mecânico: braço principal aponta para o gancho
         m.head.zRot = 0F; m.body.zRot = 0F;   // o jogo NÃO zera o roll de cabeça/tronco a cada quadro: sem isto o "+=" das poses acumulava e a cabeça ficava torta depois
-        if ("satyr".equals(race)) {
-            float s = etherealms.races.race.SatyrDashState.elapsed(p.getId());
-            float t = s>=0 ? s : PeakLeapMotion.time(p);
-            if (t>=0) PeakLeapMotion.pose(m,t,p.getId(),s>=0);
-            return;
-        }
         if ("oni".equals(race)) {
             float z = etherealms.races.race.SmashState.elapsed(p.getId());
             if (z >= 0F && z <= SmashMotion.LEN) { SmashMotion.apply(m, z); return; }                                      // GRITO DE FÚRIA do Oni (skill "oni_mask"): pose no esqueleto do próprio jogador (ver MaskMotion)
@@ -215,6 +188,9 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         if ("draconian".equals(race)) {
             float b = etherealms.races.race.BreathState.elapsed(p.getId());
             if (b >= 0F) { DragonMotion.breath(m, b); return; }                                                        // SOPRO DE FOGO do Draconato (ver DragonMotion)
+            var cv = etherealms.races.race.CrystalState.get(p.getId());
+            float sc = cv == null || cv.endAt != 0 ? -1F : cv.age();
+            if (sc >= 0F && sc < .65F) DragonMotion.scales(m, sc * (etherealms.races.race.ScaleState.GROW_LEN / .65F));              // gesto discreto enquanto as escamas crescem
             return;
         }
         if ("demon".equals(race)) {   // CORRENTES DO INFERNO / PORTAL PROFANO: corpo inteiro (ver DemonMotion)
@@ -222,6 +198,7 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             if (d >= 0F) DemonMotion.apply(m, etherealms.races.race.DemonState.kind(p.getId()), d);
             return;
         }
+        if ("celestial".equals(race)) { CelestialOverload.limbs(p, m); return; }   // SOBRECARGA CRÍTICA (Z segurado): corpo inteiro (ver CelestialOverload)
         if (!"feline".equals(race)) return;
         float s = PounceState.elapsed(p.getId());
         if (s >= 0F) PounceMotion.apply(m, s);   // corpo inteiro: agacha, salta, golpeia com a direita e depois com a esquerda, pousa (ver PounceMotion)
@@ -235,6 +212,100 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     }
 
     private static final Map<ResourceLocation, Boolean> HAT_OPAQUE = new HashMap<>();
+    /** Tritão na água: cauda ondula de cima para baixo (batida de golfinho), da base até a nadadeira. Parado/andando = devagar e suave; nadando rápido = mais rápido e mais forte. */
+    private static final String[] MER_SEG = {"agua_cauda_1", "agua_cauda_2", "agua_cauda_3", "agua_cauda_4", "agua_cauda_5", "agua_cauda_caudal"};
+    private static final float[] MER_AMP = {3F, 5F, 7F, 9F, 11F, 16F};   // graus: a ponta mexe mais que a base
+    private static final String[] WINGS = {"Right_Wing_Upper", "Right_Wing_Lower", "Left_Wing_Upper", "Left_Wing_Lower"};
+    private static final Map<Integer, float[]> FAIRY = etherealms.races.client.render.EntityMaps.track(new HashMap<>());   // id -> {fase, último tempo, para trás, amplitude, frequência, inclinação}
+    private static final float[] FAIRY_OUT = new float[5];
+    /** Asas da Fada: PARADA balançam devagar; ANDANDO vão um pouco para trás, CORRENDO mais; NO AR (voando/planando) batem rápido e forte.
+     *  Tudo suavizado (sem tranco ao trocar). Devolve {batida de cima, batida de baixo, para trás, inclinação} em graus. */
+    private static float[] fairyWings(AbstractClientPlayer p, float amount, float pt) {
+        float[] s = FAIRY.computeIfAbsent(p.getId(), k -> new float[10]);   // + {para frente, fim do impulso, velocidade do último tick, último tick}
+        float t = p.tickCount + pt, dt = s[1] == 0F ? 0F : Mth.clamp(t - s[1], 0F, 3F); s[1] = t;
+        boolean glide = p.isFallFlying();
+        if (glide && p.tickCount != (int) s[9]) {                                          // impulso do FOGUETE: o foguete fica preso no jogador enquanto empurra
+            s[9] = p.tickCount;                                                            // (1 busca por tick, só planando: leve)
+            if (!p.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, p.getBoundingBox().inflate(1.0)).isEmpty())
+                s[7] = t + 8F;                                                             // bate forte enquanto o foguete empurra (+0,4 s)
+        }
+        boolean boost = glide && t < s[7];
+        boolean air = !p.onGround() && !p.isInWater() && !p.isPassenger() && !p.isFallFlying();
+        boolean flying = air && (p.getAbilities().flying || p.getDeltaMovement().y > -0.6);
+        float walk = Mth.clamp(amount * 1.6F, 0F, 1F);
+        // PLANANDO (elytra): asas bem abertas, em V, pontas para a frente (para a cabeça), batendo devagar e de leve.
+        // FOGUETE: batidas fortes e rápidas, varrendo para trás.
+        float back = boost ? 30F : glide ? 20F : flying ? 14F : p.isSprinting() ? 34F * walk : 18F * walk;   // para trás (planando = V)
+        float amp = boost ? 42F : glide ? 14F : flying ? 34F : 5F + 3F * walk;
+        float hz = boost ? 1.45F : glide ? .55F : flying ? .95F : .09F + .06F * walk;
+        float tilt = boost ? 6F : glide ? 0F : flying ? 10F : p.isSprinting() ? 8F * walk : 3F * walk;
+        float fwd = boost ? 0F : glide ? 18F : 0F;                                        // pontas para a frente
+        float k = 1F - (float) Math.pow(.82, dt);
+        s[2] += (back - s[2]) * k; s[3] += (amp - s[3]) * k; s[4] += (hz - s[4]) * k; s[5] += (tilt - s[5]) * k; s[6] += (fwd - s[6]) * k;
+        s[0] += s[4] * dt;
+        FAIRY_OUT[0] = Mth.sin(s[0]) * s[3]; FAIRY_OUT[1] = Mth.sin(s[0] - .55F) * s[3] * .85F; FAIRY_OUT[2] = s[2]; FAIRY_OUT[3] = s[5]; FAIRY_OUT[4] = s[6];
+        if (FAIRY.size() > 64) FAIRY.keySet().removeIf(id -> id != p.getId() && (p.level().getEntity(id) == null));
+        return FAIRY_OUT;
+    }
+    private static final Map<Integer, float[]> MER = etherealms.races.client.render.EntityMaps.track(new HashMap<>());   // id -> {fase, último tempo, velocidade suavizada, último tick, dobra alvo x6, dobra atual x6}
+    private static final float[] MER_LEN = {4.8F, 6.4F, 6.4F, 6.2F, 5.8F, 6.5F};   // px: comprimento de cada segmento (pivô até o próximo; o último = nadadeira)
+    /** COLISÃO da cauda: percorre os segmentos no mundo, da base até a ponta; o que entraria num bloco sólido dobra para trás (até deitar no chão). */
+    private static void merlingCollide(AbstractClientPlayer p, float pt, float[] out) {
+        var lv = p.level();
+        float yaw = Mth.lerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);                                    // frente do corpo (as costas = -frente)
+        float phi = p.getSwimAmount(pt) * (90F + p.getXRot()) * Mth.DEG_TO_RAD;         // nadando deitado: o corpo tomba para a frente
+        double x = Mth.lerp(pt, p.xo, p.getX()), y = Mth.lerp(pt, p.yo, p.getY()), z = Mth.lerp(pt, p.zo, p.getZ());
+        double hip = 12.0 / 16.0;
+        x += fx * Math.sin(phi) * hip; z += fz * Math.sin(phi) * hip; y += Math.cos(phi) * hip;   // quadril (base da cauda)
+        float acc = phi;                                                                  // ângulo a partir de "para baixo", para trás = positivo
+        for (int i = 0; i < 6; i++) {
+            float bend = 0F;
+            for (; bend <= 110F; bend += 10F) {
+                float th = acc + bend * Mth.DEG_TO_RAD;
+                double len = MER_LEN[i] / 16.0, dx = -fx * Math.sin(th), dz = -fz * Math.sin(th), dy = -Math.cos(th);
+                if (!solidAt(lv, x + dx * len, y + dy * len, z + dz * len) && !solidAt(lv, x + dx * len * .5, y + dy * len * .5, z + dz * len * .5)) break;
+            }
+            bend = Math.min(bend, 110F);
+            if (acc / Mth.DEG_TO_RAD + bend > 105F) bend = Math.max(0F, 105F - acc / Mth.DEG_TO_RAD);   // no máximo deitada (um pouco para cima), nunca enrola
+            out[i] = bend;
+            acc += bend * Mth.DEG_TO_RAD;
+            double len = MER_LEN[i] / 16.0;
+            x += -fx * Math.sin(acc) * len; z += -fz * Math.sin(acc) * len; y += -Math.cos(acc) * len;
+        }
+    }
+    private static boolean solidAt(net.minecraft.world.level.Level lv, double x, double y, double z) {
+        net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(x, y, z);
+        var sh = lv.getBlockState(bp).getCollisionShape(lv, bp);
+        if (sh.isEmpty()) return false;
+        double lx = x - bp.getX(), ly = y - bp.getY(), lz = z - bp.getZ();
+        for (var b : sh.toAabbs()) if (lx >= b.minX && lx <= b.maxX && ly >= b.minY - .02 && ly <= b.maxY + .02 && lz >= b.minZ && lz <= b.maxZ) return true;
+        return false;
+    }
+    private static void merlingTail(AbstractClientPlayer p, BbModel.Anim an, float pt) {
+        float now = p.tickCount + pt;
+        float[] st = MER.computeIfAbsent(p.getId(), k -> new float[16]);
+        if (st[1] == 0F) st[1] = now;
+        float dt = Mth.clamp(now - st[1], 0F, 3F); st[1] = now;
+        var v = p.getDeltaMovement();
+        float target = Mth.clamp((float) v.length() / 0.28F, 0F, 1F);                 // 0 = parado | 1 = nadando rápido
+        st[2] += (target - st[2]) * Math.min(1F, dt * 0.15F);                            // acelera/desacelera aos poucos, sem tranco
+        float s = st[2];
+        float hz = 0.35F + 1.45F * s;                                                     // batidas por segundo
+        st[0] = (st[0] + dt / 20F * hz * Mth.TWO_PI) % (Mth.TWO_PI * 64F);
+        float amp = 0.55F + 0.7F * s;
+        if (st[3] != p.tickCount) { st[3] = p.tickCount; float[] tg = new float[6]; merlingCollide(p, pt, tg); System.arraycopy(tg, 0, st, 4, 6); }   // 1 vez por tick
+        float k = Math.min(1F, dt * 0.5F);                                                // dobra/desdobra suave (sem estalar)
+        boolean touching = false;
+        for (int i = 0; i < MER_SEG.length; i++) {
+            st[10 + i] += (st[4 + i] - st[10 + i]) * k;
+            if (st[4 + i] > 0F) touching = true;
+            float wave = Mth.sin(st[0] - i * 0.78F) * MER_AMP[i] * amp * (touching ? 0.35F : 1F);   // encostada no chão: ondula menos
+            an.bone(MER_SEG[i], wave - st[10 + i], 0F, 0F, 0F, 0F, 0F, 1F);              // negativo = para trás
+        }
+        if (MER.size() > 64) MER.keySet().removeIf(id -> p.level().getEntity(id) == null);
+    }
+    private static final float[] HIDE_BONE = {0F, 0F, 0F, 0F, 0F, 0F, 0F};   // escala 0 = osso escondido (só leitura)
 
     /**
      * Raio interno da corda: cabeça 4,0; camada hat 4,5 só se ela estiver ligada e opaca; capacete 5,0.
@@ -285,11 +356,6 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     /** Escolhas de cor/opções + a raça; null se a raça não tem modelo (skin normal). */
     /** Tela de criação: aparência ainda não salva que o boneco do jogador mostra (null = usa o dado real). Só vale para o jogador local e raças de acessório. */
     public static Customization.Data PREVIEW;
-    public static boolean PREVIEW_NAGA;
-    public static boolean nagaMenu(AbstractClientPlayer p) {
-        return PREVIEW_NAGA && PREVIEW != null && "naga".equals(PREVIEW.race()) && p == Minecraft.getInstance().player;
-    }
-
     public static boolean PREVIEW_MASK;   // só na tela de criação: mostra a máscara do Oni no rosto
 
     public static boolean shape(AbstractClientPlayer p,String id) {
@@ -297,27 +363,16 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         return id.equals(shown) && RaceModels.has(id);
     }
 
-    // A prévia pode mostrar ambos os estados. No mundo a água é a única fonte da forma.
-    public static float aquatic(AbstractClientPlayer p) {
-        if (!shape(p,"merling") || dataOf(p)==null) return 0;
-        if (PREVIEW!=null && p==Minecraft.getInstance().player) return PREVIEW.style()==2 ? 1F : 0F;
-        Phys ph=PHYS.computeIfAbsent(p,k->new Phys());
-        long now=System.nanoTime();
-        float target=p.isInWaterOrBubble() ? 1F : 0F;
-        float step=(now-ph.aquaticTime)/380_000_000F;
-        ph.aquatic=ph.aquaticTime==0 ? target : Mth.approach(ph.aquatic,target,step);
-        ph.aquaticTime=now;
-        return ph.aquatic*ph.aquatic*(3-2*ph.aquatic);
-    }
-
     private static boolean fixedShape(String id) { return "slime".equals(id) || "naga".equals(id); }
 
+    /** Modelo do Celestial escolhido (1..5 = AL-01..AL-05); 0 = não é Celestial. Usado pelo colar para encaixar no peitoral certo. */
+    public static int celestialModel(AbstractClientPlayer p) { Customization.Data d = dataOf(p); return d != null && "celestial".equals(d.race()) ? Math.max(1, Math.min(5, d.style())) : 0; }
     static Customization.Data dataOf(AbstractClientPlayer p) {
-        if (PREVIEW != null && p == Minecraft.getInstance().player) return RaceModels.overlay(PREVIEW.race()) && RaceModels.has(PREVIEW.race()) && (PREVIEW.modSkin() || fixedShape(PREVIEW.race()) || "celestial".equals(PREVIEW.race())) ? PREVIEW : null;
+        if (PREVIEW != null && p == Minecraft.getInstance().player) return RaceModels.overlay(PREVIEW.race()) && RaceModels.has(PREVIEW.race()) && (PREVIEW.modSkin() || fixedShape(PREVIEW.race())) ? PREVIEW : null;
         String race = raceOf(p);
         if (race.isEmpty() || !RaceModels.has(race)) return null;
         Customization.Data cd = p.getData(ModData.CUSTOM);
-        if (fixedShape(race) || "celestial".equals(race)) return race.equals(cd.race()) ? cd : cd.withRace(race);
+        if (fixedShape(race)) return race.equals(cd.race()) ? cd : cd.withRace(race);
         if (RaceModels.overlay(race)) return cd.modSkin() ? cd : null;   // modelo de acessórios (orelhas/cauda): só aparece com "Skin do mod" ligada
         return cd.modSkin() ? cd : null;                     // skin do mod desligada => skin própria do jogador                    // raça não vazia => o dado existe e já traz essa raça (sem criar cópia a cada chamada)
     }
@@ -327,18 +382,10 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     /** Chamado pelo mixin de getSkin: devolve a skin trocada ou null para deixar a original. */
     public static PlayerSkin override(AbstractClientPlayer p, PlayerSkin orig) {
         Customization.Data d = dataOf(p);
-        if (etherealms.races.race.CrystalState.get(p.getId()) != null && "draconian".equals(ModData.race(p))
-                && (PREVIEW == null || p != Minecraft.getInstance().player || "draconian".equals(PREVIEW.race()))) {
-            var colors = d != null ? d : p.getData(ModData.CUSTOM);
-            return HardenedSkin.apply(p, orig, colors.skin());
-        }
-        if (d != null && ("slime".equals(d.race()) || "celestial".equals(d.race())))
-            return new PlayerSkin(RaceModels.blankSkin(), null, null, null, orig.model(), true);
         if (d == null || RaceModels.overlay(d.race())) return null;   // acessórios: skin original intacta (null = o mixin não mexe)
         Minecraft mc = Minecraft.getInstance();
         // Mão em 1ª pessoa = desenhada no passe do MUNDO (sólido: skin transparente ficaria PRETA). Dentro do passe de TELA (inventário E, criativo, ESC, criação...) o boneco é desenhado por nós: skin transparente.
-        boolean hand = p == mc.player && !SCREEN_PASS && mc.options.getCameraType().isFirstPerson()
-                && !BardRecitalFx.externalView();
+        boolean hand = p == mc.player && !SCREEN_PASS && mc.options.getCameraType().isFirstPerson();
         if (SkinFit.uses(d.race())) {
             SkinFit.ORIGINAL.put(p, orig);
             if (hand) return null;                       // 1ª pessoa do anão: a mão normal, com a skin do jogador
@@ -353,15 +400,15 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         Customization.Data d = dataOf(p);
         if (d == null || SkinFit.uses(d.race())) return;
         if ("slime".equals(d.race())) { e.setCanceled(true); return; }
-        BbModel m = RaceModels.model(d);
-        boolean right = e.getArm() == HumanoidArm.RIGHT, overlay = RaceModels.overlay(d.race()) && !"celestial".equals(d.race());
+        BbModel m = RaceModels.model(d.race());
+        boolean right = e.getArm() == HumanoidArm.RIGHT, overlay = RaceModels.overlay(d.race());
         if (m == null || (!overlay && !m.hasArm(right))) return;          // sem modelo/braço: fica a mão normal (com a cor do braço)
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         try {
             ps.translate(0F, 1.501F, 0F);                                // mesma conversão do corpo, mas no espaço da mão do jogo (sem o flip da entidade)
             ps.scale(1F / 16F, -1F / 16F, 1F / 16F);
-            VertexConsumer vc = e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(RaceModels.tex(d)));
+            VertexConsumer vc = e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(RaceModels.tex(d.race())));
             if (!overlay || m.hasArm(right)) m.renderArm(ps, vc, e.getPackedLight(), OverlayTexture.NO_OVERLAY, d, right);   // acessório de braço (ex.: punho peludo do lince)
             float s = PounceState.elapsed(p.getId());
             if (s >= 0F) {                                               // bote em 1ª pessoa: garras na mão (modelo Feline_Pounce), crescendo/recolhendo no tempo da animação
@@ -382,116 +429,48 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     public void render(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, float swing, float amount, float pt, float age, float headYaw, float headPitch) {
         Customization.Data d = dataOf(p);
         if (d == null || p.isInvisible()) return;
-        BbModel m = RaceModels.model(d);
+        BbModel m = RaceModels.model(d.race());
         if (m == null) return;
         // (o buffer do modelo só é pedido DEPOIS da camada de escamas: pedir outro RenderType invalida o buffer anterior e o modelo dava erro e sumia)
-        // A boca da investida fica desativada. skill_presas.bbmodel segue editável.
-        ResourceLocation body = "naga".equals(d.race()) ? NagaColors.texture(p.getUUID(), d, m) : RaceModels.tex(d);
+        if ("celestial".equals(d.race()) && !SCREEN_PASS) CelestialRepair.render(ps, buf, light, p, getParentModel(), pt);
+        if (!SCREEN_PASS && WaterTridentFx.holding(p.getId())) { ps.pushPose(); getParentModel().rightArm.translateAndRotate(ps); WaterTridentFx.renderInArm(ps, buf, p, pt); ps.popPose(); }   // Tridente de Água preso na mão (antes do buffer do modelo)   // drones da Autorreparação (antes do buffer do modelo)
+        ResourceLocation body = RaceModels.tex(d.race());
         VertexConsumer vc = buf.getBuffer("slime".equals(d.race()) || "fairy".equals(d.race())
             ? RenderType.entityTranslucent(body) : RenderType.entityCutoutNoCull(body));
         ps.pushPose();
         try {
-            if ("unicorn".equals(d.race())) {
-                // Steve e Alex compartilham o pivô da cabeça em (0,24,0) no Blockbench.
-                // A matriz vanilla já inclui posição, rotação e escala. Aplicá-la uma única vez.
-                getParentModel().head.translateAndRotate(ps);
-                ps.scale(1F/16F,-1F/16F,1F/16F);
-                ps.translate(0F,-24F,0F);
-                m.render(ps,vc,light,LivingEntityRenderer.getOverlayCoords(p,0F),d,BbModel.Anim.NONE);
-                return;
-            }
             ps.translate(0F, 1.501F, 0F);                 // pés do jogador
             ps.scale(1F / 16F, -1F / 16F, 1F / 16F);      // pixels do Blockbench (Y para cima); o Z fica igual ao do vanilla: frente (norte, -Z) = frente do jogador
             // menu de criação: o jogo fica pausado (tickCount parado) e a animação do rabo congelava; na prévia o relógio vem do tempo real (24000 é múltiplo de 40 = 2 s do ciclo)
             float aAge = PREVIEW != null && p == Minecraft.getInstance().player ? (float) ((System.currentTimeMillis() / 50.0) % 24000.0) : age;
-            BbModel.Anim an = fixedShape(d.race()) ? null : animOf(p, aAge, amount, pt);
+            BbModel.Anim an = animOf(p, aAge, amount, pt);
             boolean moving=amount>.06f && !p.isPassenger();
             float attack=p.getAttackAnim(pt);
             switch (d.race()) {
                 case "satyr" -> {
-                    // The overlay must follow the vanilla skin at head and hips.
-                    // The BBModel owns only the articulated leg rotations and tail.
-                    Phys ph = PHYS.get(p);
-                    boolean vanillaPose = p.isInWater() || p.getSwimAmount(pt) > .1F
-                        || p.isPassenger() || p.isFallFlying() || p.isSleeping()
-                        || p.getAbilities().flying;
-                    boolean jumping = !p.onGround() && !vanillaPose;
-                    if (!jumping) ph.satyrJumpStart = Float.NaN;
-                    else if (Float.isNaN(ph.satyrJumpStart) || aAge < ph.satyrJumpStart)
-                        ph.satyrJumpStart = aAge;
-                    if (vanillaPose) {
-                        ph.satyrTarget = -1;
-                        an.playOnPose("idle", aAge / 20F, true);
-                    } else {
-                        float customHip;
-                        float dashTime = etherealms.races.race.SatyrDashState.elapsed(p.getId());
-                        float leap = PeakLeapMotion.time(p);
-                        if (dashTime >= 0F) {
-                            int target = p.isCrouching() ? (moving ? 4 : 3) : !moving ? 0 : p.isSprinting() ? 2 : 1;
-                            customHip = satyrLocomotion(ph, an, target, aAge);
-                            float w = etherealms.races.race.SatyrDashState.weight(dashTime);
-                            // Reweight the locomotion layers before adding the non-looping skill.
-                            an.mix(ph.satyrWeights[target] * (1F-w));
-                            for (int i=0; i<5; i++) if (i != target && ph.satyrWeights[i]>0F)
-                                an.layer(SATYR_LOCOMOTION[i], i == 3 ? 0F : aAge/20F, ph.satyrWeights[i]*(1F-w), true);
-                            an.layer(etherealms.races.race.SatyrDashState.clip(p.getId()), dashTime, w, false);
-                            an.peakHead=true;
-                            an.v[7]=an.v[8]=an.v[9]=0;
-                            customHip = customHip*(1F-w)+w;
-                        } else if (leap >= 0F) {
-                            int target = !moving ? 0 : p.isSprinting() ? 2 : 1;
-                            customHip = satyrLocomotion(ph,an,target,aAge);
-                            float w = PeakLeapMotion.overlay(an,leap,ph.satyrWeights,target,aAge,p.getId());
-                            customHip = customHip*(1-w)+w;
-                        } else if (jumping || attack > 0F) {
-                            ph.satyrTarget = -1;
-                            an.playOnPose(jumping ? "jump" : "attack",
-                                jumping ? Math.min(1F, (aAge - ph.satyrJumpStart) / 20F) : attack * .7F, false);
-                            customHip = 1F;
-                        } else {
-                            int target = p.isCrouching() ? (moving ? 4 : 3)
-                                : !moving ? 0 : p.isSprinting() ? 2 : 1;
-                            customHip = satyrLocomotion(ph, an, target, aAge);
-                        }
-                        // Preserve crouch compensation and fade vanilla hip rotations with the custom clips.
-                        if (p.isCrouching() && !jumping) {
-                            for (int part = 4; part <= 5; part++) an.v[part * 6 + 1] -= 1.0F;
-                        }
-                        for (int part = 4; part <= 5; part++)
-                            for (int axis = 3; axis < 6; axis++) an.v[part * 6 + axis] *= 1F - customHip;
-                    }
+                    boolean jumping=!p.onGround() && !p.isInWater() && !p.isPassenger() && !p.isFallFlying();
+                    String clip=attack>0 ? "attack" : jumping ? "jump" : !moving ? "idle"
+                        : p.isCrouching() ? "sneak_walk" : p.isSprinting() ? "run" : "walk";
+                    an.playOnPose(clip,attack>0 ? attack*.7f : aAge/20f,attack<=0);
+                    // The goat gait already rotates both hips. Keep vanilla riding and swimming.
+                    if (moving && p.onGround() && !p.isSwimming() && attack<=0)
+                        an.v[4*6+3]=an.v[5*6+3]=0;
                 }
-                case "celestial" -> {
-                    an.playOnPose("acessorios_idle",aAge/20F,true);
-                    an.robotHelmet=p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ArmorItem;
-                    an.robotChest=p.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem;
-                    an.robotLegs=p.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ArmorItem;
-                    an.robotBoots=p.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ArmorItem;
-                }
-                case "merling" -> {
-                    float wet=aquatic(p);
-                    an.playOnPose("nadar",aAge/20F,true).mix(wet);
-                    float swim=PREVIEW==null ? p.getSwimAmount(pt) : 0;
-                    an.bone("tritao_forma_aquatica_agua",65F*swim,0,0,0,0,0,wet);
-                    an.bone("terra_perna_dir",0,0,0,0,6*wet,0,1-wet);
-                    an.bone("terra_perna_esq",0,0,0,0,6*wet,0,1-wet);
-                }
-                case "fairy" -> {
-                    boolean fly=PREVIEW==null && !p.onGround() && !p.isPassenger();
-                    float beat=(float)Math.sin(aAge*(fly?.64F:.16F))*(fly?24F:6F);
-                    float lower=(float)Math.sin(aAge*(fly?.64F:.16F)-.38F)*(fly?18F:4F);
-                    an.bone("Right_Wing_Upper",0,-beat,0,0,0,0,1);
-                    an.bone("Left_Wing_Upper",0,beat,0,0,0,0,1);
-                    an.bone("Right_Wing_Lower",0,-lower,0,0,0,0,1);
-                    an.bone("Left_Wing_Lower",0,lower,0,0,0,0,1);
-                }
-                case "vampire" -> {
-                    float beat=5F*(float)Math.sin(aAge*.14F);
-                    an.bone("ears1_Right_Wing",0,-beat,0,0,0,0,1);
-                    an.bone("ears1_Left_Wing",0,beat,0,0,0,0,1);
-                }
-                case "naga" -> an=nagaMenu(p) ? NagaMenuPose.of(m) : GroundMotion.tail(p,m,aAge,pt,attack,getParentModel(),ps);
+                case "naga" -> an=GroundMotion.tail(p,m,aAge,pt,attack);
                 case "slime" -> an=GroundMotion.slime(p,aAge);
+            }
+            if ("fairy".equals(d.race())) {                                                  // asas: batendo / para trás ao andar; Casulo Feérico: dobram e se recolhem
+                float fw = CocoonFx.fold(p.getId(), pt);
+                float[] wgA = fairyWings(p, amount, pt);
+                for (int wi = 0; wi < 4; wi++) {
+                    String wg = WINGS[wi];
+                    float sd = wi < 2 ? 1F : -1F, lo = (wi & 1) == 1 ? 1F : 0F, live = 1F - fw;
+                    float flap = wgA[lo > 0 ? 1 : 0];                                          // a de baixo acompanha atrasada
+                    float yr = (-wgA[2] - flap) * sd * live - 78F * fw * sd;                   // para trás (velocidade) + batida
+                    float xr = (wgA[3] * (lo > 0 ? .6F : 1F)) * live - 20F * fw * (lo > 0 ? -1F : 1F);   // inclina um pouco ao correr/voar
+                    float zr = wgA[4] * (lo > 0 ? .55F : 1F) * sd * live;                        // planando: pontas para a frente
+                    an.bone(wg, xr, yr, zr, 0F, 0F, 0F, 1F - .82F * fw);
+                }
             }
             int ov = LivingEntityRenderer.getOverlayCoords(p, 0F);
             boolean oni = "oni".equals(d.race());                                              // Máscara Oni: guardada na presilha da cintura / no rosto (só aparece com a skill ativa)
@@ -538,10 +517,25 @@ public class RaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 an.bone("breathon_mouth", 0F, 0F, 0F, 0F, 0F, 0F, .35F + .65F * jaw);
                 an.bone("breathon_jaw", -12F * jaw, 0F, 0F, 0F, 0F, 0F, 1F);
             }
-            // The lute layer renders the original racial arm geometry at both IK joints.
-            if (LuteLayer.replacesArms(p,getParentModel()) && an!=BbModel.Anim.NONE)
-                an.luteHalf=-1;
-            m.render(ps, vc, light, ov, d, an);   // pose = a do esqueleto do jogador (agachar, nadar, montar, atacar...)
+            boolean cel = "celestial".equals(d.race());
+            if (cel) { CelestialDamage.pose(p, an, pt); CelestialRepair.pose(p, an, pt); CelestialOverload.pose(p, an, pt); }
+            if ("merling".equals(d.race())) {                                                   // Tritão: na água as pernas viram cauda; fora dela, pernas com barbatanas
+                if (p.isInWater()) { an.bone("terra_perna_dir", 0F, 0F, 0F, 0F, 0F, 0F, 0F); an.bone("terra_perna_esq", 0F, 0F, 0F, 0F, 0F, 0F, 0F); merlingTail(p, an, pt); }
+                else an.bone("cauda_aquatica", 0F, 0F, 0F, 0F, 0F, 0F, 0F);
+            }                                           // Celestial: peças soltas com física, peças caídas, panes de robô
+            boolean probe = cel && !SCREEN_PASS && CelestialOverload.active(p.getId());              // Sobrecarga: lê do modelo onde estão o núcleo e as frestas (efeitos presos nas peças de verdade)
+            if (probe) CelestialVfx.beginProbe(p);
+            m.render(ps, vc, cel ? CelestialOverload.light(p, pt, light) : light, ov, d, an);   // (Celestial: a armadura acende com o núcleo na Sobrecarga) pose = a do esqueleto do jogador (agachar, nadar, montar, atacar...)
+            if (cel && an.hasGlow()) { VertexConsumer gv = buf.getBuffer(RenderType.eyes(body)); an.glowPass(true); m.render(ps, gv, 0xF000F0, ov, d, an); an.glowPass(false); }   // 2 passes aditivos = brilho forte   // núcleo e peças da Sobrecarga BRILHAM (aditivo: aparece de dia também)
+            if (probe) CelestialVfx.endProbe();
+            int cst = cel ? CelestialRepair.overlayStage(p, CelestialDamage.stage(p)) : 0;
+            if (cst > 0) {
+                int fixedParts = CelestialRepair.repaired(p); float[][] keep = new float[CelestialRepair.PART.length][];   // partes já consertadas pelos drones: sem rachadura
+                for (int k = 0; k < keep.length; k++) if ((fixedParts >> k & 1) != 0) keep[k] = an.swapBone(CelestialRepair.PART[k], HIDE_BONE);                                                                      // rachaduras e estrago da armadura por cima (mesma pose e UV), brilho das fendas sem sombra
+                m.render(ps, buf.getBuffer(RenderType.entityTranslucent(CelestialDamage.DMG[cst])), light, ov, d, an);
+                m.render(ps, buf.getBuffer(RenderType.entityTranslucentEmissive(CelestialDamage.GLOW[cst])), 0xF000F0, ov, d, an);
+                for (int k = 0; k < keep.length; k++) if ((fixedParts >> k & 1) != 0) an.swapBone(CelestialRepair.PART[k], keep[k]);
+            }
             if (ks) { KitsuneTailFx.afterModel(p, buf, pt, an.fold); BbModel.TIPS = null; NinefoldFx.afterModel(p, buf, pt); }   // pozinho do recolher; TIPS só some depois do pó; chamas da Ruptura intactas
             float ms = oni ? MaskState.elapsed(p.getId()) : -1F;
             if (oni && ms < 0F) { float to = MaskState.takeoff(p.getId()); if (to >= 0F) ms = MaskState.LEN + to; }   // tirar: continua o MESMO clipe (3,4 s em diante: a máscara sai do rosto, encolhe e volta à cintura)

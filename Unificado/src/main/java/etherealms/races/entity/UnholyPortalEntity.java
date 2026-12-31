@@ -18,7 +18,6 @@ import net.minecraft.world.level.Level;
 /** Círculo ritualístico no chão: activation, idle, summoning (o diabrete sobe) e deactivation. Relógio do mundo, igual no servidor e no cliente. */
 public class UnholyPortalEntity extends Entity {
     public static final int IDLE_AT = 60, SUMMON_AT = 64, CLOSE_AT = 104, END = 128;
-    private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(UnholyPortalEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(UnholyPortalEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> SHADOW = SynchedEntityData.defineId(UnholyPortalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> INTRO = SynchedEntityData.defineId(UnholyPortalEntity.class, EntityDataSerializers.BOOLEAN);
@@ -38,12 +37,6 @@ public class UnholyPortalEntity extends Entity {
         entityData.set(SHADOW, shadow);
         entityData.set(BORN, level().getGameTime());
     }
-    public int phase() { return entityData.get(PHASE); }
-    public void phase(int stage) {
-        entityData.set(BORN, level().getGameTime());
-        entityData.set(PHASE, stage);
-    }
-
     public boolean shadow() { return entityData.get(SHADOW); }
     public boolean intro() { return entityData.get(INTRO); }
     public int caster() { return entityData.get(CASTER); }
@@ -69,10 +62,6 @@ public class UnholyPortalEntity extends Entity {
         float t = age(0F);
         ServerLevel sl = (ServerLevel) level();
         if (owner == null) { discard(); return; }
-        if (phase() != 0) {
-            DemonSuccession.tick(this, sl, owner);
-            return;
-        }
         if (shadow()) {
             if (!(sl.getPlayerByUUID(owner) instanceof net.minecraft.server.level.ServerPlayer p)
                     || !p.isAlive() || p.isSpectator()) {
@@ -82,7 +71,7 @@ public class UnholyPortalEntity extends Entity {
             if (t >= SummonPresentation.SHADOW.duration(intro())) {
                 // Recheck the bond at handoff: another companion may have returned during the cinematic.
                 if (!summoned && "demon".equals(ModData.race(p)) && !ImpBond.has(p)
-                        && ImpProgress.selected(p) == 2) {
+                        && ImpProgress.skin(ImpProgress.read(p)) == 2) {
                     summon(sl);
                     if (intro() && summon != null && !summon.isRemoved()) SummonPresentation.SHADOW.complete(p);
                 }
@@ -132,7 +121,6 @@ public class UnholyPortalEntity extends Entity {
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
-        b.define(PHASE, 0);
         b.define(BORN, 0L);
         b.define(SHADOW, false);
         b.define(INTRO, false);

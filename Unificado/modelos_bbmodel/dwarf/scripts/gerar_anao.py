@@ -120,8 +120,6 @@ for x in elements:
     x['from'][1] += 7; x['to'][1] += 7
     if 'origin' in x: x['origin'][1] += 7
 for g in groups: g['origin'][1] += 7
-for g in groups:
-    if g['name'].startswith(('hair', 'ears')): g['origin'] = [0, 24, 0]   # barba rígida gira no pescoço
 out.update(elements=elements, groups=groups, outliner=[head])
 (ROOT / 'modelos_bbmodel/dwarf/dwarf.bbmodel').write_text(json.dumps(out), encoding='utf-8')
 print(len(elements), 'cubos')

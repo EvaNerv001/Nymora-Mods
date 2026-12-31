@@ -99,3 +99,25 @@ config="${mod_id}.mixins.json"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# ---- Nymora Portais Runicos (segundo mod do mesmo projeto) ----
+[[mods]]
+modId="nymora_runas"
+version="0.6.0"
+displayName="Nymora - Portais Runicos"
+authors="Nymora"
+description="Rituais de viagem e vinculos pessoais."
+[[dependencies.nymora_runas]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.nymora_runas]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[mixins]]
+config="nymora_runas.mixins.json"

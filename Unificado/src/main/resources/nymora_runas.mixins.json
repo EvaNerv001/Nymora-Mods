@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "br.com.nymora.runas.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CameraMixin","TravelLift","RitePose","ScribeScope","ScribeJoint","BrushHand","SpiritHand","ResonanceSound","NecklaceHead"],
+  "injectors": {"defaultRequire": 0}
+}

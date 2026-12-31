@@ -14,7 +14,7 @@ final class ImpLiving {
         float still;                       // há quanto tempo está parado (s)
         int act = -1; float g, p;          // brincadeira atual, força (0..1) e progresso (0..1)
     }
-    private static final Map<Integer, State> STATES = new HashMap<>();
+    private static final Map<Integer, State> STATES = etherealms.races.client.render.EntityMaps.track(new HashMap<>());
 
     static BbModel.Anim apply(UnholySummonEntity e, float pt, BbModel.Anim a) {
         if (STATES.size() > 128) STATES.clear();

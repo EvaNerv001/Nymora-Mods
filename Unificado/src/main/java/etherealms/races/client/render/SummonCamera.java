@@ -44,13 +44,6 @@ public final class SummonCamera {
     }
 
     @SubscribeEvent
-    public static void hideRitualHud(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) {
-        if(active() && current.anchor instanceof etherealms.races.entity.UnholyPortalEntity circle
-            && (circle.phase()==etherealms.races.entity.DemonSuccession.WRITE
-             || circle.phase()==etherealms.races.entity.DemonSuccession.AWAKEN)) event.setCanceled(true);
-    }
-
-    @SubscribeEvent
     public static void input(MovementInputUpdateEvent e) {
         if (!active() || e.getEntity()!=Minecraft.getInstance().player) return;
         var input=e.getInput();

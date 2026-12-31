@@ -22,13 +22,7 @@ sourceSets.main.resources {
 }
 
 repositories {
-    ivy {
-        url = uri('https://cdn.modrinth.com/data')
-        patternLayout { artifact '[organisation]/versions/[revision]/[artifact].[ext]' }
-        metadataSources { artifact() }
-        content { includeGroup 'B1CBVXHX'; includeGroup 'gzevkJbM' }
-    }
-
+    // Add here additional repositories if required by some of the dependencies below.
 }
 
 base {
@@ -117,19 +111,8 @@ configurations {
 }
 
 dependencies {
-    // Cópias do launcher ou dependências fixadas para um clone independente
-    def libs = [
-        'ldlib2-neoforge-1.21.1-2.2.52-all': ['B1CBVXHX','KAvbtdoP'],
-        'photon-neoforge-1.21.1-2.2.14-all': ['gzevkJbM','4gBP3JjV']
-    ]
-    libs.each { artifact, location ->
-        def localJar = file("../mods/" + artifact + ".jar")
-        if (localJar.isFile()) {
-            implementation files(localJar)
-        } else {
-            implementation(location[0] + ':' + artifact + ':' + location[1] + '@jar')
-        }
-    }
+    // Photon + LDLib2: só para COMPILAR (MaskPhotonFx e PhotonPreview). No jogo eles são carregados de run/mods.
+    compileOnly fileTree(dir: 'run/mods', include: ['photon-*.jar', 'ldlib2-*.jar'])
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -169,12 +152,13 @@ idea {
 }
 
 // Copia os modelos das raças (modelos_bbmodel/<raça>/*.bbmodel) para dentro do mod, em assets/etherealms/bbmodel/
+// O mods.toml antigo de src/main/resources é ignorado: vale o de src/main/templates (declara os dois mods).
+def oldModsToml = file('src/main/resources/META-INF/neoforge.mods.toml')
 tasks.named('processResources') {
+    eachFile { details -> if (details.file == oldModsToml) details.exclude() }
     from('modelos_bbmodel') {
         include '**/*.bbmodel'
         include '**/*.png'
         into 'assets/etherealms_races/bbmodel'
     }
 }
-
-

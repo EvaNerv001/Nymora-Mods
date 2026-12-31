@@ -19,17 +19,6 @@ final class ShadowPassage implements VertexConsumer {
     private final float[][] quad = new float[4][8], polygon = new float[8][8];
     private int count, color, light;
     private float plane;
-    private java.util.function.ToDoubleFunction<String> depth;
-    private float offset;
-
-    // Mesmo recorte poligonal, com outro plano local e sem a deformacao do Shadow.
-    static VertexConsumer slice(PoseStack.Pose pose, VertexConsumer out, float limit,
-                                java.util.function.ToDoubleFunction<String> depth) {
-        ShadowPassage clip = new ShadowPassage(pose, out, -1, 1);
-        clip.plane = limit;
-        clip.depth = depth;
-        return clip;
-    }
 
     private final float opacity;
 
@@ -132,7 +121,6 @@ final class ShadowPassage implements VertexConsumer {
     }
 
     void part(String name) {
-        if (depth != null) { offset = (float)depth.applyAsDouble(name); return; }
         if (time<0) { plane=Float.POSITIVE_INFINITY; return; }
         // Keep the grip readable before the face crosses the same world-space seam.
         boolean reach = name.startsWith("palm") || name.startsWith("finger") || name.startsWith("thumb")
@@ -159,7 +147,7 @@ final class ShadowPassage implements VertexConsumer {
             z+=spread*bodySize*Mth.sin(2*z/bodySize+.4f);
             y=Mth.lerp(melt,y,-.014f);
         }
-        q[0]=x; q[1]=y; q[2]=z+offset;
+        q[0]=x; q[1]=y; q[2]=z;
         return this;
     }
     @Override public VertexConsumer setColor(int r,int g,int b,int a) {

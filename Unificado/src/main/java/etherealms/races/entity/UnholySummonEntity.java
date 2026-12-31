@@ -48,7 +48,7 @@ public class UnholySummonEntity extends PathfinderMob {
     private static final EntityDataAccessor<Long> BEHAVIOR_AT = SynchedEntityData.defineId(UnholySummonEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> BEHAVIOR_VAR = SynchedEntityData.defineId(UnholySummonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> STAYING = SynchedEntityData.defineId(UnholySummonEntity.class, EntityDataSerializers.BOOLEAN);
-    private int castLeft;
+    private int boltWait = 40, novaWait = 100, castLeft;
     private static final byte CAST_EVENT = 71, SLASH_EVENT = 72, SPIT_EVENT = 73;
     // ===== SHADOW IMP (skin 2): menos dano direto que o Original; Wither pequeno e aleatório; ataques à distância =====
     public static final float SHADOW_DAMAGE = 0.75F;                          // multiplicador do dano base (Original = 1.0)
@@ -64,8 +64,6 @@ public class UnholySummonEntity extends PathfinderMob {
     private static final class Shot { Vec3 pos, dir; int kind, life; final java.util.Set<Integer> hit = new java.util.HashSet<>(); Shot(Vec3 p, Vec3 d, int k) { pos = p; dir = d; kind = k; } }
     /** CLIENTE: início da última conjuração (cetro na boca). */
     public int castStart = -1000;
-    private static final byte CUTE_RELEASE = 74, CUTE_CAST_STOP = 75;
-    public int cuteRelease = -1000;
     private boolean leavingSound;
     private UUID owner;
     /** CLIENTE: quando começou o último golpe (tickCount). */
@@ -87,11 +85,7 @@ public class UnholySummonEntity extends PathfinderMob {
     // ---------------- interações (tecla do jogador): 0 carinho, 1 brincar, 2 assustar, 3 mimo (vem até o dono), 4/5 brincadeiras das evoluções do Cute Imp ----------------
     private static final float[][] ACT_LEN = {{2.4F, 2.2F, 1.4F, 2.4F}, {2.0F, 0.9F, 0.8F, 2.0F}, {3.24F, 2.97F, 1.89F, 3.24F}};   // segundos, por aparência (ver clipes dos modelos)
     public static final int ACT_BUMP = 6, ACT_INTIMIDATE = 7, ACT_CHALLENGE = 8, ACT_CHEER = 9, ACT_TOUCH = 10;
-    public static final int ACT_PLAY = 11, ACT_PAW = 12, ACT_TRICK = 13, ACT_TICKLE = 14;
-    public static float actLen(int skin, int act) {
-        if (skin == 1 && act >= ACT_PLAY && act <= ACT_TICKLE)
-            return switch (act) { case ACT_PLAY -> 2.4F; case ACT_PAW -> 3F; case ACT_TRICK -> 3.2F; default -> 3.6F; };
-        return act == ACT_TOUCH ? 1.2F : skin == 2 && act == 0 ? 2.4F : act == ACT_BUMP ? 2.0F : act == ACT_INTIMIDATE ? 3.0F : act == ACT_CHALLENGE ? 2.4F : act == ACT_CHEER ? 2.6F : act >= 4 ? 3.5F : ACT_LEN[Math.max(0, Math.min(2, skin))][Math.max(0, act)]; }
+    public static float actLen(int skin, int act) { return act == ACT_TOUCH ? 1.2F : skin == 2 && act == 0 ? 2.4F : act == ACT_BUMP ? 2.0F : act == ACT_INTIMIDATE ? 3.0F : act == ACT_CHALLENGE ? 2.4F : act == ACT_CHEER ? 2.6F : act >= 4 ? 3.5F : ACT_LEN[Math.max(0, Math.min(2, skin))][Math.max(0, act)]; }
     public int act() { return entityData.get(ACT); }
     public UUID ownerId() { return entityData.get(OWNER_ID).orElse(null); }
     public float actAge(float partial) { return Math.max(0F, level().getGameTime() - entityData.get(ACT_AT) + partial) / 20F; }
@@ -99,57 +93,27 @@ public class UnholySummonEntity extends PathfinderMob {
     /** Medidas do punho no clipe "bump" do ORIGINAL, por forma (blocos): alcance à frente, altura e desvio lateral. Tiradas dos modelos. */
     public static final double[] FIST_REACH = {0.62, 1.49, 2.07}, FIST_HEIGHT = {0.60, 1.59, 2.40}, FIST_SIDE = {0.22, 0.79, 0.62};
     private static final int JUMP_TICKS = 14;
-    private Vec3 jumpFrom, spot, partnerStart;
-    private float partnerYaw, startYaw;
-    private int approachTicks;
-    private static final int ALIGNING = -2;
-    public boolean pairedCute() {
-        return skin() == 1 && isAlive() && !leaving() && (act() == ALIGNING || act() >= 0);
-    }
+    private Vec3 jumpFrom, spot;
     /** Servidor: o dono pediu a interação. O diabrete SALTA até a frente dele, de qualquer direção (mesmo parado ou atrás). */
     /** Interação padrão de cada aparência (como sempre): Original = toque, Cute = carinho, Shadow = risada. */
     public boolean interact(ServerPlayer p) { return interact(p, skin() == 0 ? ACT_BUMP : skin() == 2 ? ACT_INTIMIDATE : 0); }
     private static boolean allowed(int skin, int act) {
-        return skin == 0 ? (act == 0 || act == 1 || act == 2 || act == ACT_BUMP || act == ACT_CHALLENGE || act == ACT_CHEER) : skin == 1 ? (act == 0 || act == ACT_PLAY || act == ACT_PAW || act == ACT_TICKLE) : skin == 2 && (act == ACT_INTIMIDATE || act == ACT_TOUCH || act == 0);
+        return skin == 0 ? (act == 0 || act == 1 || act == 2 || act == ACT_BUMP || act == ACT_CHALLENGE || act == ACT_CHEER) : skin == 1 ? act == 0 : skin == 2 && (act == ACT_INTIMIDATE || act == ACT_TOUCH || act == 0);
     }
     /** Interação ESCOLHIDA no menu radial (0 carinho, 1 brincar, 2 assustar, 6 toque, 8 desafiar, 9 comemorar). */
     public boolean interact(ServerPlayer p, int act) {
         if (!allowed(skin(), act)) return false;
-        if (skin() == 1) {
-            if (getTarget() != null && !getTarget().isAlive()) setTarget(null);
-            if (!cuteCanInteract(p) || !onGround() || castLeft > 0) return false;
-        }
         if (!fighting() || leaving() || getTarget() != null || act() >= 0 || coming || hurtTime > 0) return false;
         quiet = 0; if (mood() != CALM) setMood(CALM, 0);
-        interruptGesture(); pendingAct = act;       // cada aparência tem a sua: toque / carinho / risada
+        brain.interrupt(); pendingAct = act;       // cada aparência tem a sua: toque / carinho / risada
         spot = spotFor(p, pendingAct);
         if (spot == null) { p.displayClientMessage(Component.literal("§cSem espaço para o diabrete chegar perto"), true); return false; }
-        if (skin() == 1) {
-            partnerStart = p.position();
-            partnerYaw = p.getYRot();
-            startYaw = getYRot();
-            approachTicks = Math.clamp((int)Math.ceil(position().distanceTo(spot) * 5), 12, 32);
-            entityData.set(ACT, ALIGNING);
-        }
         jumpFrom = position(); coming = true; approach = 0; getNavigation().stop(); setNoGravity(true);
         playSound(SoundEvents.BAT_TAKEOFF, 0.6F, 1.2F);
         return true;
     }
     /** Ponto à frente do olhar do dono, na distância certa para o tamanho; se houver parede, tenta o lado em que o diabrete está. */
     private Vec3 spotFor(ServerPlayer p, int a) {
-        if (skin() == 1) {
-            Vec3 forward = Vec3.directionFromRotation(0, p.getYRot());
-            double scale = p.getScale();
-            double d = switch (a) {
-                case ACT_PLAY -> 1.05 + .55 * scale;
-                case ACT_PAW -> .46 + .63 * scale;
-                case ACT_TICKLE -> .35 + .64 * scale;
-                default -> .30 + .87 * scale;
-            };
-            Vec3 at = p.position().add(forward.scale(d));
-            if (a == ACT_TICKLE) at = at.add(-.12 * forward.z, 0, .12 * forward.x);
-            return supported(at) ? at : null;
-        }
         int st = Math.min(2, stage());
         double d = a == ACT_BUMP ? FIST_REACH[st] + 0.6 : a == ACT_INTIMIDATE ? Math.max(1.3, getBbWidth() + 0.7) : a == ACT_CHALLENGE ? 2.0 : a == ACT_CHEER ? Math.max(1.4, getBbWidth() + 0.8) : Math.max(0.9, getBbWidth() * 0.5 + 0.55);
         Vec3 look = Vec3.directionFromRotation(0F, p.getYRot()), toImp = position().subtract(p.position()).multiply(1, 0, 1);
@@ -160,34 +124,12 @@ public class UnholySummonEntity extends PathfinderMob {
         }
         return null;
     }
-    private boolean supported(Vec3 at) {
-        var box = getBoundingBox().move(at.subtract(position())).deflate(.015);
-        return level().noCollision(this, box) && !level().noCollision(this, box.move(0, -.055, 0));
-    }
-
     private void face(ServerPlayer p) {
-        if (skin() == 1) {
-            float u = coming ? (float)approach / approachTicks : 1;
-            float yaw = net.minecraft.util.Mth.rotLerp(u*u*(3-2*u), startYaw,
-                partnerYaw + (pendingAct == ACT_TICKLE ? -90F : 180F));
-            setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
-            return;
-        }
         float yaw = (float) Math.toDegrees(Math.atan2(-(p.getX() - getX()), p.getZ() - getZ()));
         if (act() == ACT_BUMP || pendingAct == ACT_BUMP) yaw = p.getYRot() + 180F;        // punhos alinhados
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
     }
-    private void endAct() {
-        coming = false;
-        setNoGravity(false);
-        if (act() != -1) entityData.set(ACT, -1);
-        if (skin() == 1) {
-            approach = fxDone = quiet = 0;
-            pendingAct = -1;
-            jumpFrom = spot = partnerStart = null;
-            nextGesture = Math.max(nextGesture, tickCount + 60);
-        }
-    }
+    private void endAct() { coming = false; setNoGravity(false); if (act() >= 0) entityData.set(ACT, -1); }
     private void beginAct(int a) {
         entityData.set(ACT, a); entityData.set(ACT_AT, level().getGameTime()); fxDone = 0;
         getNavigation().stop(); if (a < ACT_BUMP) playSound(a == 2 ? SoundEvents.ENDERMAN_TELEPORT : SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, skin() == 1 ? 1.5F : skin() == 2 ? 0.7F : 1F);
@@ -201,59 +143,7 @@ public class UnholySummonEntity extends PathfinderMob {
     public int behavior() { return entityData.get(BEHAVIOR); }
     public int behaviorVar() { return entityData.get(BEHAVIOR_VAR); }
     public float behaviorAge(float partial) { return Math.max(0F, level().getGameTime() - entityData.get(BEHAVIOR_AT) + partial) / 20F; }
-    public static final int VICTORY = 20, ARCANE = 21, MISCHIEF = 22, YAWN = 23, PRIDE = 24;
-    private static final int[] CUTE_COOLDOWN = {200, 840, 740, 1100, 960};
-    private int[] cuteReady;
-    private int victoryUntil, nextGesture = 70;
-
-    private boolean cuteCanInteract(ServerPlayer p) {
-        return p != null && p.isAlive() && !p.isSpectator() && p.onGround() && !p.isShiftKeyDown()
-            && !p.isPassenger() && !p.isSleeping() && !p.isUsingItem() && p.hurtTime == 0 && ownedBy(p.getUUID()) && level() == p.level()
-            && isAlive() && !isInWater() && !isInLava() && !cuteFlying() && !isPassenger()
-            && distanceToSqr(p) <= 36 && hasLineOfSight(p) && hurtTime == 0 && getTarget() == null;
-    }
-
-    @Override public boolean killedEntity(ServerLevel level, LivingEntity victim) {
-        if (skin() == 1) victoryUntil = tickCount + 120;
-        return super.killedEntity(level, victim);
-    }
-
-    private void interruptGesture() {
-        if (skin() != 1) brain.interrupt();
-        else if (busy()) setBehavior(0, 0);
-    }
-
-    private void cuteGesture(ServerPlayer p) {
-        boolean ready = p != null && p.isAlive() && peaceful() && mood() == CALM && onGround()
-            && !cuteFlying() && !isPassenger() && !isInLava() && distanceToSqr(p) <= 36;
-        if (busy()) {
-            if (!ready || behaviorAge(0) >= behaviorLen(behavior())) setBehavior(0, 0);
-            else getNavigation().stop();
-            return;
-        }
-        if (!ready || !getNavigation().isDone() || getDeltaMovement().horizontalDistanceSqr() > .0025) return;
-        if (cuteReady == null) cuteReady = new int[CUTE_COOLDOWN.length];
-        int i = 0;
-        if (tickCount > victoryUntil || tickCount < cuteReady[0]) {
-            if (tickCount < nextGesture || quiet < 25) return;
-            nextGesture = tickCount + 40;
-            int start = random.nextInt(4);
-            for (int j = 0; j < 4; j++) {
-                i = 1 + (start + j) % 4;
-                if (tickCount >= cuteReady[i]) break;
-            }
-            if (tickCount < cuteReady[i]) return;
-        } else victoryUntil = 0;
-        quiet = 0;
-        cuteReady[i] = tickCount + CUTE_COOLDOWN[i];
-        nextGesture = tickCount + 320 + random.nextInt(181);
-        setBehavior(VICTORY + i, 0);
-    }
-
-    public static float behaviorLen(int b) {
-        if (b >= VICTORY && b <= PRIDE)
-            return switch (b) { case VICTORY, PRIDE -> 2.4F; case ARCANE -> 3.2F; case MISCHIEF -> 2.8F; default -> 3.6F; };
-        return b > 0 && b < ImpAutonomy.COUNT ? ImpAutonomy.LEN[b] : 0F; }
+    public static float behaviorLen(int b) { return b > 0 && b < ImpAutonomy.COUNT ? ImpAutonomy.LEN[b] : 0F; }
     void setBehavior(int b, int var) { entityData.set(BEHAVIOR, b); entityData.set(BEHAVIOR_AT, level().getGameTime()); entityData.set(BEHAVIOR_VAR, var); }
     /** Em paz: sem alvo, sem interacao do jogador, sem dano recente e fora d'agua. */
     boolean peaceful() { return fighting() && getTarget() == null && act() < 0 && !coming && hurtTime == 0 && !isInWater() && !leaving(); }
@@ -263,28 +153,6 @@ public class UnholySummonEntity extends PathfinderMob {
     void swingFx() { level().broadcastEntityEvent(this, ATTACK_EVENT); playSound(SoundEvents.PLAYER_ATTACK_WEAK, 0.6F, 1.3F); }
 
     private void tickAct(ServerPlayer p, ServerLevel sl) {
-        if (skin() == 1 && (coming || act() >= 0)) {
-            if (!cuteCanInteract(p) || partnerStart == null || p.distanceToSqr(partnerStart) > .04
-                    || Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - partnerYaw)) > 55 || !supported(spot)) {
-                endAct(); return;
-            }
-            if (coming) {
-                double t = (double)++approach / approachTicks, u = t*t*(3-2*t);
-                Vec3 from = jumpFrom.subtract(partnerStart), to = spot.subtract(partnerStart);
-                // Contorna o dono mesmo quando o Cute vem de tras.
-                double a = Math.atan2(from.x, from.z), turn = Math.atan2(to.x, to.z) - a;
-                a += Math.atan2(Math.sin(turn), Math.cos(turn)) * u;
-                double radius = from.horizontalDistance() * (1-u) + to.horizontalDistance() * u;
-                Vec3 at = partnerStart.add(Math.sin(a)*radius, from.y*(1-u) + .42*Math.sin(Math.PI*t), Math.cos(a)*radius);
-                if (!level().noCollision(this, getBoundingBox().deflate(.015).expandTowards(at.subtract(position())))) {
-                    endAct(); return;
-                }
-                getNavigation().stop();
-                setPos(at.x, at.y, at.z); setDeltaMovement(Vec3.ZERO); fallDistance = 0; face(p);
-                if (approach >= approachTicks) { coming = false; beginAct(pendingAct); }
-                return;
-            }
-        }
         if (coming) {                                                  // salto em arco até o ponto
             if (p == null || getTarget() != null || hurtTime > 0) { endAct(); return; }
             float k = Math.min(1F, ++approach / (float) JUMP_TICKS);
@@ -312,10 +180,6 @@ public class UnholySummonEntity extends PathfinderMob {
                 double mx = (p.getX() + getX()) / 2, my = getY() + getBbHeight() * 0.55, mz = (p.getZ() + getZ()) / 2;
                 playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.6F, 1.7F); sl.sendParticles(ParticleTypes.CRIT, mx, my, mz, 10, 0.12, 0.12, 0.12, 0.2); sl.sendParticles(ParticleTypes.FLAME, mx, my, mz, 4, 0.08, 0.08, 0.08, 0.02);
             }
-        }
-        if (skin() == 1 && a == ACT_TICKLE && age >= .94F && (fxDone & 2) == 0) {
-            fxDone |= 2;
-            playSound(SoundEvents.ALLAY_AMBIENT_WITH_ITEM, .36F, 1.55F);
         }
         if (a == ACT_INTIMIDATE && age >= .62f && (fxDone & 2) == 0) {
             fxDone |= 2;
@@ -350,7 +214,7 @@ public class UnholySummonEntity extends PathfinderMob {
     }
 
     public int stage() { return 0; } // compatibility for first-form animation helpers
-    private String stageName() { return ImpProgress.name(skin()); }
+    private String stageName() { return skin() == 2 ? "Shadow" : skin() == 1 ? "Cute Imp" : "Diabrete"; }
     public int skin() { return entityData.get(SKIN); }
 
     // ---------------- humor do Cute Imp (decidido no servidor, igual para todos os jogadores) ----------------
@@ -369,7 +233,6 @@ public class UnholySummonEntity extends PathfinderMob {
     }
     private void updateMood(ServerPlayer p) {
         if (skin() != 1) return;
-        if (coming || act() >= 0 || busy()) { quiet = 0; return; }
         boolean ownerStill = staying() || (p != null && p.position().distanceToSqr(ownerAt) < 0.0025);
         if (p != null) ownerAt = p.position();
         boolean peace = fighting() && getTarget() == null && onGround() && !isInWater() && (staying() || (p != null && distanceToSqr(p) < 36));
@@ -386,12 +249,12 @@ public class UnholySummonEntity extends PathfinderMob {
 
     /** Aplica a forma e as melhorias salvas no dono. */
     public void refresh(ServerPlayer p, boolean heal) {
-        int selected = ImpProgress.selected(p);
+        var data = ImpProgress.read(p);
         ImpProgress.clearLegacy(p);
         entityData.set(STAGE, 0);
-        entityData.set(SKIN, selected);
+        entityData.set(SKIN, ImpProgress.skin(data));
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(ImpProgress.HEALTH);
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ImpProgress.DAMAGE * (selected == 2 ? SHADOW_DAMAGE : 1.0));
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ImpProgress.DAMAGE * (ImpProgress.skin(data) == 2 ? SHADOW_DAMAGE : 1.0));
         // Guerreiro Infernal (original): hitbox cresce junto com o modelo (que já nasce maior): ~1,2 -> ~2,5 -> ~3,1 blocos
         getAttribute(Attributes.SCALE).setBaseValue(ImpProgress.SCALE);
         if (heal) setHealth(getMaxHealth());
@@ -409,8 +272,7 @@ public class UnholySummonEntity extends PathfinderMob {
 
     private void toggleStay(ServerPlayer p) {
         entityData.set(STAYING, !staying());
-        if (skin() == 1 && (coming || act() >= 0)) endAct();
-        interruptGesture();
+        brain.interrupt();
         setTarget(null);
         getNavigation().stop();
         quiet = 0;
@@ -420,194 +282,44 @@ public class UnholySummonEntity extends PathfinderMob {
         playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, staying() ? 0.6F : 1.2F);
     }
 
-    // A navegação em terra continua responsável por perseguir alvos sem linha de visão.
-    private int flightTicks, nextLaunch, blockedTicks, strafe = 1;
-    private boolean landing;
-    public boolean cuteFlying() { return skin() == 1 && entityData.get(CUTE_AIR); }
-
-    private void cancelCuteCast() {
-        if (castLeft > 0) {
-            if(!leaving())entityData.set(CAST_AT,-1L);
-            level().broadcastEntityEvent(this, CUTE_CAST_STOP);
-        }
-        focus=null;
-        stable=0;
-        castLeft = 0;
-    }
-
-    private void groundCute() {
-        cancelCuteCast();
-        entityData.set(CUTE_AIR, false);
-        nextLaunch = tickCount + 52;
-        flightTicks = blockedTicks = 0;
-        landing = false;
-    }
-
-    private boolean clearFlight(Vec3 v) {
-        return level().noCollision(this, getBoundingBox().inflate(.33, 0, .33).expandTowards(v));
-    }
-
-    private void cuteFlight(ServerPlayer p) {
-        LivingEntity target = getTarget();
-        boolean combat = p != null && !staying() && fighting() && hostile(p,target);
-        engaged=combat?Math.min(24,engaged+1):0;
-        if (!combat) cancelCuteCast();
-        if (coming || act() >= 0 || isInWater() || isInLava() || isPassenger()) {
-            if (cuteFlying()) groundCute();
-            return;
-        }
-        if (!cuteFlying()) {
-            if (!combat || !onGround() || tickCount < nextLaunch || engaged<24 || !ready(p)
-                    || distanceToSqr(target) > 196 || !hasLineOfSight(target)) return;
-            if (!clearFlight(new Vec3(0, 2.1, 0))) { nextLaunch = tickCount + 24; return; }
-            entityData.set(CUTE_AIR, true);
-            strafe = (getId() & 1) == 0 ? 1 : -1;
-        }
-        getNavigation().stop();
-        flightTicks++;
-        // O movimento passa pela colisão vanilla no próximo tick, inclusive durante a descida.
-        if (!combat || (flightTicks > 116 && castLeft == 0) || blockedTicks > 16 || (flightTicks > 7 && onGround())) landing = true;
-        if (landing) {
-            cancelCuteCast();
-            if (onGround()) { groundCute(); return; }
-            Vec3 v = getDeltaMovement();
-            boolean near = !level().noCollision(this, getBoundingBox().move(0, -.4, 0));
-            setDeltaMovement(v.x * .67, near ? -.085 : -.18, v.z * .67);
-            return;
-        }
-        Vec3 delta = target.position().subtract(position());
-        double range = delta.horizontalDistance();
-        Vec3 forward = range < .01 ? new Vec3(0, 0, 1) : new Vec3(delta.x / range, 0, delta.z / range);
-        double desired = 6.4;
-        double rise = Math.clamp((delta.y + 2.1) * .21, -.13, .24);
-        if (flightTicks < 7) rise = .24;
-        if (rise > 0 && !clearFlight(new Vec3(0, rise + .32, 0))) rise = 0;
-        double radial = Math.clamp((range - desired) * .095, -.19, .28);
-        double side = (castLeft>0 ? 0 : Math.abs(range-desired)<1 ? .016 : .105) * strafe;
-        Vec3 lateral = new Vec3(-forward.z * side, 0, forward.x * side);
-        Vec3 steer = forward.scale(radial).add(0, rise, 0);
-        Vec3 wish = steer.add(lateral);
-        if (!clearFlight(wish.scale(3))) {
-            wish = steer.subtract(lateral);
-            if (clearFlight(wish.scale(3))) strafe = -strafe;
-            else wish = lateral.scale(1.3).add(0, .09, 0);
-        }
-        Vec3 motion = getDeltaMovement().lerp(wish, .54);
-        if (!clearFlight(motion.scale(2))) {
-            motion = clearFlight(new Vec3(0, .36, 0)) ? new Vec3(0, .12, 0) : Vec3.ZERO;
-            blockedTicks++;
-        } else if (!hasLineOfSight(target)) blockedTicks++;
-        else blockedTicks = 0;
-        setDeltaMovement(motion);
-        float yaw = (float)Math.toDegrees(Math.atan2(-forward.x, forward.z));
-        setYRot(yaw);
-        setYBodyRot(yaw);
-    }
-
-    public static boolean marvinReturning(ServerPlayer p){return ImpProgress.read(p).getLong("marvinReturning")>clock(p);}
-    public static final int CAST_TICKS=30, MARVIN_RECALL=32;
-    private static final String ABYSS_READY="abyssFlameReady";
-    private static final int ABYSS=2;
-    private static final EntityDataAccessor<Long> CAST_AT=SynchedEntityData.defineId(UnholySummonEntity.class,EntityDataSerializers.LONG);
-    private int engaged,stable;
-    private LivingEntity focus;
-
-    public float castAge(float pt){
-        long start=entityData.get(CAST_AT);
-        return start<0 ? 1000 : Math.max(0,level().getGameTime()-start+pt);
-    }
-    private static long clock(ServerPlayer player){return player.server.overworld().getGameTime();}
-    private static boolean ready(ServerPlayer player){
-        return clock(player)>=ImpProgress.read(player).getLong(ABYSS_READY);
-    }
-    private boolean hostile(ServerPlayer p,LivingEntity victim){
-        if(!ok(p,victim) || victim==p || p.isAlliedTo(victim) || isAlliedTo(victim))return false;
-        if(victim instanceof UnholySummonEntity pet){
-            var master=pet.owner();
-            if(master==null || master==p || p.isAlliedTo(master) || !p.canHarmPlayer(master))return false;
-        }
-        return true;
-    }
-    private static boolean wall(ServerLevel sl,LivingEntity source,Vec3 from,Vec3 to){
-        return sl.clip(new net.minecraft.world.level.ClipContext(from,to,
-            net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,source))
-            .getType()!=net.minecraft.world.phys.HitResult.Type.MISS;
-    }
-
-    // A magia usa o mesmo simulador de tiros dos familiares. O prazo pertence ao jogador.
-    private void powers(ServerLevel sl, ServerPlayer p){
-        LivingEntity target=getTarget();
-        if(!cuteFlying() || landing || onGround() || flightTicks<8 || !hostile(p,target)
-                || !hasLineOfSight(target) || !ready(p) || (focus!=null && focus!=target)){
-            cancelCuteCast();
-            return;
-        }
-        double range=target.position().subtract(position()).horizontalDistance();
-        if(castLeft==0){
-            if(range<5 || range>8 || Math.abs(getDeltaMovement().y)>.16 || getDeltaMovement().horizontalDistance()>.095){
-                stable=0;
+    /** Poderes: forma 2 lança fogo à distância; forma 3 também explode em área. Não quebra nem incendeia blocos. */
+    private void powers(ServerLevel sl, ServerPlayer p) {
+        if (boltWait > 0) boltWait--;
+        if (novaWait > 0) novaWait--;
+        LivingEntity e = getTarget();
+        if (stage() < 1 || skin() == 0 || e == null || !ok(p, e) || !hasLineOfSight(e)) return;
+        float dmg = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (skin() == 2) return;                                   // Shadow Imp usa shadowPowers (tick separado)
+        // Cute Imp nível 3: antes do feitiço pega o cetro com a boca (14 ticks)
+        if (skin() == 1 && stage() >= 2) {
+            if (castLeft == 0) {
+                if ((novaWait == 0 && distanceToSqr(e) < 16) || (boltWait == 0 && distanceToSqr(e) < 144)) { castLeft = 14; level().broadcastEntityEvent(this, CAST_EVENT); }
                 return;
             }
-            if(++stable<4)return;
-            focus=target;
-            castLeft=CAST_TICKS;
-            entityData.set(CAST_AT,sl.getGameTime());
-            level().broadcastEntityEvent(this,CAST_EVENT);
-            playSound(SoundEvents.CHAIN_BREAK,.26F,1.65F);
-            return;
+            if (--castLeft > 0) { getLookControl().setLookAt(e, 30F, 30F); return; }
         }
-        if(range>12 || range<2){cancelCuteCast();landing=true;return;}
-        getLookControl().setLookAt(target,35,35);
-        if(castLeft==24)playSound(SoundEvents.BOOK_PAGE_TURN,.61F,.82F);
-        if(castLeft==17)playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE,.38F,1.42F);
-        if(castLeft>1){castLeft--;return;}
-        Vec3 from=position().add(Vec3.directionFromRotation(0,yBodyRot).scale(.98*getScale())).add(0,1.05*getScale(),0);
-        Vec3 aim=target.getBoundingBox().getCenter();
-        if(wall(sl,this,getEyePosition(),from) || wall(sl,this,from,aim)){
-            cancelCuteCast();landing=true;return;
+        if (stage() >= 2 && novaWait == 0 && distanceToSqr(e) < 16) {
+            novaWait = 160;
+            for (LivingEntity x : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4), x -> (x == e || x instanceof Enemy) && ok(p, x))) {
+                x.hurt(damageSources().mobAttack(this), dmg);
+                x.igniteForSeconds(4F);
+            }
+            sl.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.6, getZ(), 120, 0.3, 0.3, 0.3, 0.25);
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.6, getZ(), 30, 1.5, 0.4, 1.5, 0.02);
+            playSound(SoundEvents.DRAGON_FIREBALL_EXPLODE, 1F, 1.1F);
+        } else if (boltWait == 0 && distanceToSqr(e) < 144) {
+            boltWait = 70;
+            Vec3 from = getEyePosition(), step = e.getBoundingBox().getCenter().subtract(from).scale(1.0 / 16);
+            for (int i = 1; i <= 16; i++) {
+                Vec3 at = from.add(step.scale(i));
+                sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.005);
+            }
+            e.hurt(damageSources().mobAttack(this), dmg * 0.8F);
+            e.igniteForSeconds(3F);
+            playSound(SoundEvents.BLAZE_SHOOT, 1F, 1.2F);
         }
-        shots.add(new Shot(from,aim.subtract(from).normalize(),ABYSS));
-        var data=ImpProgress.read(p);
-        data.putLong(ABYSS_READY,clock(p)+400L);
-        ImpProgress.write(p,data);
-        castLeft=stable=0;
-        focus=null;
-        landing=true;
-        sl.broadcastEntityEvent(this,CUTE_RELEASE);
-        playSound(SoundEvents.BLAZE_SHOOT,.83F,1.23F);
     }
 
-    private static final net.minecraft.core.particles.DustParticleOptions PINK=dust(1,.17F,.62F,1.12F),
-        BLOOD=dust(.83F,.014F,.08F,.86F),COAL=dust(.035F,.005F,.022F,.76F);
-    private static net.minecraft.core.particles.DustParticleOptions dust(float r,float g,float b,float size){
-        return new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(r,g,b),size);
-    }
-    private boolean abyssStep(ServerLevel sl,ServerPlayer p,Shot s){
-        if(p==null || !p.isAlive() || ++s.life>24)return true;
-        Vec3 next=s.pos.add(s.dir.scale(.69));
-        var block=sl.clip(new net.minecraft.world.level.ClipContext(s.pos,next,
-            net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this));
-        boolean hit=block.getType()!=net.minecraft.world.phys.HitResult.Type.MISS;
-        Vec3 end=hit?block.getLocation():next;
-        LivingEntity victim=null;
-        for(var x:sl.getEntitiesOfClass(LivingEntity.class,new net.minecraft.world.phys.AABB(s.pos,end).inflate(.16),v->hostile(p,v))){
-            var bounds=x.getBoundingBox().inflate(.13);
-            Vec3 contact=bounds.contains(s.pos)?s.pos:bounds.clip(s.pos,end).orElse(null);
-            if(contact==null || wall(sl,this,contact,x.getBoundingBox().getCenter()))continue;
-            end=contact;victim=x;hit=true;
-        }
-        Vec3 mid=s.pos.lerp(end,.5);
-        sl.sendParticles(COAL,s.pos.x,s.pos.y,s.pos.z,hit?17:3,.11,.11,.11,.034);
-        sl.sendParticles(BLOOD,mid.x,mid.y,mid.z,6,.085,.085,.085,.024);
-        sl.sendParticles(PINK,end.x,end.y,end.z,hit?13:5,.059,.059,.059,hit?.13:.009);
-        if(hit){
-            sl.sendParticles(BLOOD,end.x,end.y,end.z,23,.15,.15,.15,.14);
-            sl.playSound(null,end.x,end.y,end.z,SoundEvents.FIRECHARGE_USE,net.minecraft.sounds.SoundSource.HOSTILE,.66F,.78F);
-            if(victim!=null && victim.hurt(damageSources().mobAttack(this),6F))victim.igniteForSeconds(3F);
-        }
-        s.pos=end;
-        return hit;
-    }
 
     // ---------------- Shadow Imp: corte de foice à distância (nível 2+) e cuspe de fogo azul (nível 3) ----------------
     private void wither(LivingEntity e, float bonus) {
@@ -650,9 +362,7 @@ public class UnholySummonEntity extends PathfinderMob {
     private void tickShots(ServerLevel sl, ServerPlayer p) {
         float dmg = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
         for (var it = shots.iterator(); it.hasNext(); ) {
-            Shot s = it.next();
-            if(s.kind==ABYSS){if(abyssStep(sl,p,s))it.remove();continue;}
-            boolean slash = s.kind == 0;
+            Shot s = it.next(); boolean slash = s.kind == 0;
             double speed = slash ? 1.1 : 0.8; int max = slash ? 15 : 26;
             Vec3 next = s.pos.add(s.dir.scale(speed)); boolean end = ++s.life > max;
             if (!sl.getBlockState(net.minecraft.core.BlockPos.containing(next)).getCollisionShape(sl, net.minecraft.core.BlockPos.containing(next)).isEmpty()) end = true;   // para na parede, sem quebrar nada
@@ -694,7 +404,6 @@ public class UnholySummonEntity extends PathfinderMob {
 
     /** Começa a sumir agora (X apertado de novo). */
     private static final EntityDataAccessor<Float> RECALL_YAW = SynchedEntityData.defineId(UnholySummonEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Boolean> CUTE_AIR = SynchedEntityData.defineId(UnholySummonEntity.class, EntityDataSerializers.BOOLEAN);
     public float recallYaw() { return entityData.get(RECALL_YAW); }
 
     @Override protected void tickDeath() {
@@ -712,18 +421,7 @@ public class UnholySummonEntity extends PathfinderMob {
             entityData.set(RECALL_YAW,p==null ? yBodyRot : (float)Math.toDegrees(Math.atan2(getX()-p.getX(),p.getZ()-getZ())));
             endAct();
         }
-        if (leaving()) return;
-        entityData.set(LEAVING, level().getGameTime());
-        if(skin()==1){
-            cancelCuteCast();
-            if(coming || act()>=0)endAct();
-            var p=owner();
-            if(p!=null){
-                var data=ImpProgress.read(p);
-                data.putLong("marvinReturning",clock(p)+MARVIN_RECALL);
-                ImpProgress.write(p,data);
-            }
-        }
+        if (!leaving()) entityData.set(LEAVING, level().getGameTime());
     }
     @Override public void die(DamageSource source) {
         super.die(source);
@@ -749,12 +447,6 @@ public class UnholySummonEntity extends PathfinderMob {
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ImpProgress.DAMAGE * (tag.getInt("ImpSkin") == 2 ? SHADOW_DAMAGE : 1.0));
         setHealth(Math.min(getHealth(), getMaxHealth()));
         entityData.set(SKIN, tag.getInt("ImpSkin"));
-        if (skin() != 0 && !ProfaneContracts.installed()) {
-            entityData.set(SKIN, 0);
-            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ImpProgress.DAMAGE);
-        }
-        // A gravidade vanilla persiste no NBT, mas o salto do radial e temporario.
-        if (tag.getInt("ImpSkin") == 1 && isNoGravity()) endAct();
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
@@ -772,38 +464,17 @@ public class UnholySummonEntity extends PathfinderMob {
         b.define(BEHAVIOR, 0);
         b.define(BEHAVIOR_AT, 0L);
         b.define(BEHAVIOR_VAR, 0);
-        b.define(CUTE_AIR, false);
-        b.define(CAST_AT,-1L);
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new StrikeGoal());
         goalSelector.addGoal(2, new FollowGoal());
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7) { @Override public boolean canUse() { return fighting() && !staying() && !busy() && (skin() != 1 || (!coming && act() < 0 && mood() != SLEEPING)) && super.canUse(); } });
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7) { @Override public boolean canUse() { return fighting() && !staying() && !busy() && super.canUse(); } });
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 6F) { @Override public boolean canUse() { return !busy() && super.canUse(); } @Override public boolean canContinueToUse() { return !busy() && super.canContinueToUse(); } });
         goalSelector.addGoal(5, new RandomLookAroundGoal(this) { @Override public boolean canUse() { return !busy() && super.canUse(); } @Override public boolean canContinueToUse() { return !busy() && super.canContinueToUse(); } });
     }
 
-    // O rel?gio sincronizado da retirada tamb?m serve a quem come?ou a observar no meio dela.
-    private void recallDust() {
-        float age = leaveAge(0);
-        if (age < 5 || age >= MARVIN_RECALL) return;
-        double u = Math.clamp((age - 10) / (MARVIN_RECALL - 10), 0.0, 1.0);
-        double top = 1.39 - 1.43 * u * u * (3 - 2 * u);
-        for (int i = 0; i < 12; i++) {
-            double angle = age * .37 + i * Math.PI / 6;
-            boolean edge = age >= 10 && i % 2 == 0;
-            double radius = edge ? random.nextDouble() * .47 : .52 - .29 * u;
-            double x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
-            double y = Math.max(.02, top) * (edge ? 1 : random.nextDouble());
-            level().addParticle(edge && i % 4 == 0 ? BLOOD : COAL,
-                getX() + x * getScale(), getY() + y * getScale(), getZ() + z * getScale(),
-                x * .08, .025, z * .08);
-        }
-    }
-
     @Override public void aiStep() {
-        if (level().isClientSide && skin() == 1 && leaving() && isAlive()) recallDust();
         super.aiStep();
         if (level().isClientSide && isAlive() && skin() == 2) {            // cuspe azul: chama se acumula na boca durante a preparação
             int c = tickCount - spitStart;
@@ -827,21 +498,12 @@ public class UnholySummonEntity extends PathfinderMob {
             ImpBond.bind(o, this);                                  // guarda a vida atual
         }
         if (leaving()) {
-            if (cuteFlying()) groundCute();
-            if (isNoGravity() || (skin() == 1 && act() >= 0)) endAct();
+            if (isNoGravity()) endAct();
             setTarget(null);
             getNavigation().stop();
             setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
             setCustomNameVisible(false);
             float t = leaveAge(0F), v = t / VANISH;
-            if(skin()==1){
-                if(!leavingSound){leavingSound=true;playSound(SoundEvents.BOOK_PAGE_TURN,.62F,.7F);}
-                if(t==8)playSound(SoundEvents.CHAIN_HIT,.52F,1.72F);
-                if(t==14)playSound(SoundEvents.FIRE_EXTINGUISH,.47F,.63F);
-                if(!shots.isEmpty())tickShots(sl,p);
-                if(t>=MARVIN_RECALL)discard();
-                return;
-            }
             if (skin()==2) {
                 if (!leavingSound) { leavingSound=true; playSound(SoundEvents.ENDERMAN_TELEPORT,.52f,.64f); }
                 if (t>=20) { playSound(SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),.48f,1.5f); discard(); }
@@ -868,16 +530,9 @@ public class UnholySummonEntity extends PathfinderMob {
         if (skin() == 0) brain.tick(p, sl);
         if (staying()) { setTarget(null); getNavigation().stop(); }
         else if (p != null && fighting()) {
-            if (tickCount % 10 == 0 && (skin() == 1 || act() < 0 && !coming)) {
-                setTarget(pick(p));
-                if (skin() == 1 && getTarget() != null && (coming || act() >= 0)) endAct();
-            }
-            if (skin()==1) powers(sl,p);
+            if (tickCount % 10 == 0 && act() < 0 && !coming) setTarget(pick(p));
+            powers(sl, p);
             if (skin() == 2) shadowPowers(sl, p);
-        }
-        if (skin() == 1) {
-            cuteFlight(p);
-            cuteGesture(p);
         }
         if (!shots.isEmpty()) tickShots(sl, p);
     }
@@ -904,12 +559,7 @@ public class UnholySummonEntity extends PathfinderMob {
             if (source.getEntity() != null && owner != null && owner.equals(source.getEntity().getUUID())) return false;   // o dono não machuca
         }
         boolean hit = super.hurt(source, amount);
-        if (hit && !level().isClientSide && skin() == 1) {
-            if (coming || act() >= 0) endAct();
-            interruptGesture();
-            quiet = 0;
-            setMood(SCARED, 16);
-        }
+        if (hit && !level().isClientSide && skin() == 1) { quiet = 0; setMood(SCARED, 16); }
         if (hit && !level().isClientSide && skin() == 0) brain.interrupt();
         return hit;
     }
@@ -920,8 +570,6 @@ public class UnholySummonEntity extends PathfinderMob {
     @Override public void handleEntityEvent(byte id) {
         if (id == ATTACK_EVENT) attackStart = tickCount;
         else if (id == CAST_EVENT) castStart = tickCount;
-        else if (id == CUTE_CAST_STOP && skin() == 1) castStart = -1000;
-        else if (id == CUTE_RELEASE && skin() == 1) cuteRelease = tickCount;
         else if (id == SLASH_EVENT) slashStart = tickCount;
         else if (id == SPIT_EVENT) spitStart = tickCount;
         else super.handleEntityEvent(id);
@@ -938,7 +586,6 @@ public class UnholySummonEntity extends PathfinderMob {
             LivingEntity e = getTarget();
             if (e == null) return;
             getLookControl().setLookAt(e, 30F, 30F);
-            if (cuteFlying()) { swing = 0; return; }
             if (castLeft > 0 || shadowCast > 0) { swing = 0; getNavigation().stop(); return; }      // conjurando: não bate ao mesmo tempo
             double reach = getBbWidth() * 0.5 + e.getBbWidth() * 0.5 + 1.4;
             boolean close = distanceToSqr(e) <= reach * reach && hasLineOfSight(e);
@@ -972,10 +619,7 @@ public class UnholySummonEntity extends PathfinderMob {
             if (!close) getNavigation().moveTo(e, 1.35);
             else {
                 getNavigation().stop();
-                if (pause == 0) {
-                    if (skin() == 1) nextLaunch = Math.max(nextLaunch, tickCount + ATTACK_LEN);
-                    Vec3 d = e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.25); push(d.x, 0.22, d.z); swing = 1; level().broadcastEntityEvent(UnholySummonEntity.this, ATTACK_EVENT);
-                }
+                if (pause == 0) { Vec3 d = e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.25); push(d.x, 0.22, d.z); swing = 1; level().broadcastEntityEvent(UnholySummonEntity.this, ATTACK_EVENT); }
             }
         }
     }
@@ -983,7 +627,7 @@ public class UnholySummonEntity extends PathfinderMob {
     /** Sem alvo: acompanha o dono (teleporta se ficar muito para trás). */
     private final class FollowGoal extends Goal {
         FollowGoal() { setFlags(EnumSet.of(Goal.Flag.MOVE)); }
-        @Override public boolean canUse() { ServerPlayer p = owner(); return !cuteFlying() && fighting() && !staying() && p != null && distanceToSqr(p) > 36; }
+        @Override public boolean canUse() { ServerPlayer p = owner(); return fighting() && !staying() && p != null && distanceToSqr(p) > 36; }
         @Override public void stop() { getNavigation().stop(); }
         @Override public void tick() {
             ServerPlayer p = owner();

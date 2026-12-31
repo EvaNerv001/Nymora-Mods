@@ -36,8 +36,6 @@ public final class UnholyRenderers {
         try {
             ps.mulPose(Axis.YP.rotationDegrees(180F - yaw));
             ps.scale(-1F / 16F, 1F / 16F, 1F / 16F);   // mesma conversão do modelo de raça: frente (-Z) = frente da entidade
-            if ("unholy_summon_cute".equals(file) && anim.cuteBlending)
-                anim.cuteFloor = new org.joml.Matrix4f(ps.last().pose()).invert();
             m.render(ps, buf.getBuffer(RenderType.entityTranslucent(RaceModels.namedTex("demon", file))), light, overlay, NEUTRAL, anim);
         } finally { ps.popPose(); }
     }
@@ -51,10 +49,6 @@ public final class UnholyRenderers {
         Portal(EntityRendererProvider.Context c) { super(c); }
         @Override public void render(UnholyPortalEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
             if (e.shadow()) return;
-            if (e.phase()!=0) {
-                SuccessionRender.portal(e,pt,ps,buf,light);
-                return;
-            }
             float t = e.age(pt);
             BbModel.Anim a;
             if (t >= UnholyPortalEntity.CLOSE_AT) a = BbModel.Anim.clip("deactivation", (t - UnholyPortalEntity.CLOSE_AT) / 20F, false);
@@ -73,11 +67,6 @@ public final class UnholyRenderers {
             float t = e.age(pt);
             float hit = (e.tickCount - e.attackStart + pt) / 20F, loop = (e.tickCount + pt) / 20F;
             boolean rising = !preview && t < UnholySummonEntity.EMERGE && e.deathTime == 0, leaving = !preview && e.leaving() && e.deathTime == 0;
-            if(leaving && e.skin()==1){
-                shadowRadius=0;
-                SuccessionRender.recall(e,pt,ps,buf,light);
-                return;
-            }
             if (!preview && e.skin()==2 && (leaving || e.isDeadOrDying())) {
                 shadowRadius=0;
                 ps.pushPose();
@@ -95,38 +84,33 @@ public final class UnholyRenderers {
                 return;
             }
             BbModel.Anim a;
-            boolean water = !preview && e.isInWater();
-            if (e.skin() == 1) a = cute(e, pt, hit, loop, rising || leaving);
-            else if (e.deathTime > 0) a = pick("death", (e.deathTime + pt) / 20F, false);
+            if (e.deathTime > 0) a = pick("death", (e.deathTime + pt) / 20F, false);
             else if (rising || leaving) a = pick("idle", loop, true);
             else if (e.hurtTime > 0) a = pick("hurt", (e.hurtDuration - e.hurtTime + pt) / 20F, false);
             else if (e.skin() == 2 && (e.tickCount - e.spitStart + pt) / 20F >= 0F && (e.tickCount - e.spitStart + pt) / 20F < 1.6F) a = pick("spit", (e.tickCount - e.spitStart + pt) / 20F, false);
             else if (e.skin() == 2 && (e.tickCount - e.slashStart + pt) / 20F >= 0F && (e.tickCount - e.slashStart + pt) / 20F < 1.0F) a = pick("slash", (e.tickCount - e.slashStart + pt) / 20F, false);
             else if (hit >= 0F && hit < 0.8F) a = pick("attack", hit, false);
-            else if (water) a = swim(e, pt);
-            else if (!e.onGround() && !preview) a = pick("fly", loop, true);
+            else if (!e.onGround() && !e.isInWater() && !preview) a = pick("fly", loop, true);
             else if (e.walkAnimation.speed(pt) > 0.7F) a = pick("run", loop, true);
             else if (e.walkAnimation.speed(pt) > 0.08F) a = pick("walk", loop, true);
             else a = pick("idle", loop, true);
             boolean acting = false;                                       // interação do jogador (tecla V): servidor sorteia, todos veem
-            if (!water && e.skin() != 1 && e.act() >= 0 && e.deathTime == 0 && e.hurtTime == 0 && !rising && !leaving) {
+            if (e.act() >= 0 && e.deathTime == 0 && e.hurtTime == 0 && !rising && !leaving) {
                 float ta = e.actAge(pt);
                 if (ta < UnholySummonEntity.actLen(e.skin(), e.act())) {
                     acting = true;
                     if (e.act() == UnholySummonEntity.ACT_BUMP) a = pick("bump", ta, false); else if (e.act() == UnholySummonEntity.ACT_INTIMIDATE) a = pick("intimidate", ta, false);
                     else if (e.act() == UnholySummonEntity.ACT_TOUCH) a = pick("touch", ta, false);
                     else if (e.act() == UnholySummonEntity.ACT_CHALLENGE) a = pick("challenge", ta, false); else if (e.act() == UnholySummonEntity.ACT_CHEER) a = pick("cheer", ta, false);
-                    else if (e.act() < 4) a = pick(ACT_CLIP[Math.max(0, Math.min(2, e.skin()))][e.act()], ta, false);
+                    else if (e.act() < 4) { a = pick(ACT_CLIP[Math.max(0, Math.min(2, e.skin()))][e.act()], ta, false); if (e.skin() == 1 && e.act() == 1) a.layer("flutter", ta); }
                 }
             }
-            if (!water && !acting && e.skin() == 0 && e.deathTime == 0 && e.hurtTime == 0 && !rising && !leaving) a = behavior(e, pt, a, hit, loop);   // Original: autonomia (so troca o idle)
-            if (!acting && e.skin() != 1 && e.deathTime == 0 && !rising && !leaving) {
-                if (water) { AIR.remove(e.getId()); fade(e, a, loop); }
-                else polish(e, a, pt);
-            }
+            if (!acting && e.skin() == 0 && e.deathTime == 0 && e.hurtTime == 0 && !rising && !leaving) a = behavior(e, pt, a, hit, loop);   // Original: autonomia (so troca o idle)
+            if (!acting && e.skin() == 1 && e.deathTime == 0 && !rising && !leaving) a = cute(e, pt, a, hit);
+            if (e.skin() == 1 && e.stage() >= 1 && e.deathTime == 0 && !rising && !leaving) a = ImpLiving.apply(e, pt, a);
+            else if (!acting && e.skin() != 1 && e.deathTime == 0 && !rising && !leaving) polish(e, a, pt);
             if (acting && e.skin()==2) fade(e,a,loop);
             if (e.skin() == 2) a.textureTicks = e.tickCount + pt;
-            if (e.skin() == 1) a.textureTicks = e.tickCount + pt;
             int overlay = OverlayTexture.pack(OverlayTexture.u(0F), OverlayTexture.v(e.hurtTime > 0));
             float size = 0.85F * (e.skin() == 0 ? 1F : e.getScale()) * (e.skin() == 1 ? 0.8F : e.skin() == 2 ? 1.5F : 1F);   // Cute menor, Shadow V3 (~20 px em vez de 43)   // cresce a cada forma
             float depth = e.getBbHeight() * 1.6F + 0.3F;          // quanto precisa descer para sumir sob o chão (o bloco esconde)
@@ -162,14 +146,11 @@ public final class UnholyRenderers {
                 String file = e.skin() == 1 ? "unholy_summon_cute" : e.skin() == 2 ? "unholy_summon_shadow" : "unholy_summon";
                 if (RaceModels.namedModel("demon", file) == null) file = "unholy_summon";
                 draw(file, ps, buf, Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot) + twist, light, overlay, a);
-                if (e.skin()==1 && !preview && !rising && !leaving && !e.isDeadOrDying())
-                    SuccessionRender.companion(e,pt,ps,buf,light);
-                if (e.skin() == 1 && !preview && (pN.equals("arcane") || pN.equals("trick")))
-                    littleFlames(e, pt, ps, buf, pN.equals("trick"));
                 ps.popPose();
             }
             ps.pushPose();
-            if (!water && !preview && !leaving && e.deathTime == 0 && e.mood() == UnholySummonEntity.SLEEPING) snore(e, pt, ps, buf);
+            if (e.skin() == 1 && e.stage() >= 2 && !preview) ps.translate(0F, 1.1F, 0F);   // flutua alto: nome e "Zzz" sobem junto
+            if (!preview && !leaving && e.deathTime == 0 && e.mood() == UnholySummonEntity.SLEEPING) snore(e, pt, ps, buf);
             if (!rising && !leaving && !preview) super.render(e, yaw, pt, ps, buf, light);   // desenha a vida (nome)
             ps.popPose();
         }
@@ -198,163 +179,25 @@ public final class UnholyRenderers {
             }
             ps.popPose();
         }
-        private static final java.util.Map<UnholySummonEntity, CuteMotion> CUTE = new java.util.WeakHashMap<>();
-        private static BbModel.Anim swim(UnholySummonEntity e, float pt) {
-            float now = e.age(pt) / 20F;
-            float speed = e.walkAnimation.speed(pt);
-            Fade last = FADES.get(e.getId());
-            boolean moving = speed > (last != null && "swim".equals(last.pn) ? .045F : .10F);
-            BbModel.Anim a = pick(moving ? "swim" : "swim_idle", now, true);
-            var owner = e.ownerId() == null ? null : e.level().getPlayerByUUID(e.ownerId());
-            if (owner != null && e.skin() != 2) {
-                float near = 1F - step(3, 20, (float)e.distanceToSqr(owner));
-                if (e.skin() == 1) {
-                    float bounce = Mth.sin(now * 9F) * near;
-                    a.bone("head", 5*near + 2*bounce, 0, 5*bounce, 0, .4F*bounce, 0, 1);
-                    a.bone("jaw", -6*near, 0, 0, 0, -.35F*near, 0, 1);
-                    a.bone("cute_tail_1", 0, 12*bounce, 0, 0, 0, 0, 1);
-                } else a.bone("head", 4*near, 0, 3*near, 0, 0, 0, 1);
-            }
-            return a;
-        }
-
-        // Instancia apenas a chama animada da cauda, no espaco local do Cute.
-        private static void littleFlames(UnholySummonEntity e, float pt, PoseStack ps, MultiBufferSource buf, boolean trick) {
-            float t = trick ? e.actAge(pt) : e.behaviorAge(pt);
-            float k = step(.42F, .95F, t) * (1 - step(2.35F, 2.87F, t));
-            if (k <= 0) return;
-            String file = "unholy_summon_cute";
-            BbModel model = RaceModels.namedModel("demon", file);
-            BbModel.Node flame = model == null ? null : model.find("glowflame");
-            if (flame == null) return;
-            var vc = buf.getBuffer(RenderType.entityTranslucent(RaceModels.namedTex("demon", file)));
-            BbModel.Anim sprite = BbModel.Anim.clip("", t, false);
-            ps.pushPose();
-            ps.mulPose(Axis.YP.rotationDegrees(180F - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
-            ps.scale(-1F/16, 1F/16, 1F/16);
-            for (int i = 0; i < (trick ? 3 : 1); i++) {
-                float angle = t * 4 + i * 2.0944F;
-                float scale = k * (trick ? .44F : .55F);
-                ps.pushPose();
-                ps.translate((trick ? 8 : 4)*Mth.sin(angle), 9 + k*(trick ? 12 : 7) + 1.6F*Mth.cos(angle),
-                    -19 + (trick ? 4*Mth.cos(angle) : 0));
-                ps.scale(scale, scale, scale);
-                ps.translate(-flame.origin[0], -flame.origin[1], -flame.origin[2]);
-                sprite.textureTicks = t*20 + i*3;
-                model.renderNode(ps, vc, flame, 0xF000F0, OverlayTexture.NO_OVERLAY, NEUTRAL, sprite);
-                ps.popPose();
-            }
-            ps.popPose();
-        }
-
-        private static final class CuteMotion {
-            double lastX, lastZ;
-            float last = -1, phase, speed, liftAt = -10, landAt = -10;
-            boolean air, running;
-
-            void update(UnholySummonEntity e, float now, float pt, boolean portal) {
-                double x = Mth.lerp((double)pt, e.xo, e.getX());
-                double z = Mth.lerp((double)pt, e.zo, e.getZ());
-                float dt = now - last;
-                boolean free = !portal && !e.isDeadOrDying() && !e.isInWater() && !e.isNoGravity() && e.act() < 0;
-                boolean flying = free && (e.cuteFlying() || !e.onGround());
-                if (last < 0 || dt < 0 || dt > .4F) {
-                    dt = 0;
-                    air = flying;
-                    landAt = liftAt = -10;
-                    speed = e.walkAnimation.speed(pt);
-                }
-                if (air != flying) {
-                    if (flying) liftAt = now;
-                    else landAt = free && e.onGround() ? now : -10;
-                    air = flying;
-                }
-                if (!free || air) speed = 0;
-                else if (dt > 0) {
-                    // O deslocamento interpolado inclui velocidades acima do teto de walkAnimation.
-                    float travel = (float)Math.hypot(x - lastX, z - lastZ);
-                    if (travel > dt * 12F + .1F) travel = 0;
-                    speed += (travel / (5F * dt) - speed) * (1F - (float)Math.exp(-dt * 21));
-                    running = speed > (running ? .38F : .50F);
-                    float stride = (running ? 7.88F / .35F : 5.16F / .61F) * .68F * e.getScale() / 16F;
-                    phase = (phase + Math.min(travel / stride, dt * 6F)) % 1F;
-                }
-                lastX = x;
-                lastZ = z;
-                last = now;
-            }
-        }
-
-        // Cute REAL: o evento de disparo confirma o momento real do dano, mesmo se a mira for interrompida.
-        private static BbModel.Anim cute(UnholySummonEntity e, float pt, float hit, float now, boolean portal) {
-            if (preview) return BbModel.Anim.clip("idle", now, true);
-            float cast = e.castAge(pt);
-            float release = cast-UnholySummonEntity.CAST_TICKS;
-            CuteMotion motion = CUTE.computeIfAbsent(e, ignored -> new CuteMotion());
-            motion.update(e, now, pt, portal);
-            float mood = Math.max(0, e.tickCount - e.moodStart + pt) / 20F;
-            BbModel.Anim a;
-            if (e.isDeadOrDying()) a = pick("death", Math.min(2.8F, (e.deathTime + pt) * 2.8F / 19F), false);
-            else if (portal) a = pick("idle", now, true);
-            else if (e.hurtTime > 0) a = pick("hurt", .6F * (e.hurtDuration - e.hurtTime + pt) / Math.max(1, e.hurtDuration), false);
-            else if (release>=0 && release<11)
-                a=pick("magic_attack",1.17F+release*(.93F/11),false);
-            else if(cast<UnholySummonEntity.CAST_TICKS)
-                a=cast<21 ? pick("cast_magic",cast*(1.44F/21),false)
-                    :pick("magic_attack",.82F+(cast-21)*(.35F/9),false);
-            else if(hit>=0 && hit<.8F){
-                a=pick("idle",now,true);
-                float swipe=step(.12F,.35F,hit)*(1-step(.35F,.66F,hit));
-                float wind=step(0,.12F,hit)*(1-step(.12F,.32F,hit));
-                String side=(e.attackStart&1)==0?"left":"right";
-                a.bone("body",5*wind-7*swipe,12*(wind-swipe),0,0,0,0,1);
-                a.bone("foreleg_"+side,34*wind+61*swipe,0,side.equals("left")?13*wind:-13*wind,0,0,0,1);
-                a.bone("forearm_"+side,-29*wind+12*swipe,0,0,0,0,0,1);
-                a.bone("paw_front_"+side,-19*swipe,0,0,0,0,0,1);
-            }
-            else if (e.isInWater()) a = swim(e, pt);
-            else if (e.act() >= UnholySummonEntity.ACT_PLAY && e.act() <= UnholySummonEntity.ACT_TICKLE
-                    && e.actAge(pt) < UnholySummonEntity.actLen(1, e.act()))
-                a = pick(switch (e.act()) {
-                    case UnholySummonEntity.ACT_PLAY -> "play";
-                    case UnholySummonEntity.ACT_PAW -> "paw";
-                    case UnholySummonEntity.ACT_TRICK -> "trick";
-                    default -> "tickle";
-                }, e.actAge(pt), false);
-            else if (e.act() == 0 && e.actAge(pt) < UnholySummonEntity.actLen(1, 0))
-                a = pick("petting", e.actAge(pt) * 3.6F / UnholySummonEntity.actLen(1, 0), false);
-            else if (e.isNoGravity()) a = pick("fly", now, true);
-            else if (motion.air) a = now - motion.liftAt < .32F ? pick("takeoff", now - motion.liftAt, false) : pick("fly", now, true);
-            else if (e.mood() == UnholySummonEntity.SLEEPING) a = pick("sleep", mood, true);
-            else if (now - motion.landAt < .41F) a = pick("land", now - motion.landAt, false);
-            else if (e.behavior() >= UnholySummonEntity.VICTORY && e.behaviorAge(pt) < UnholySummonEntity.behaviorLen(e.behavior()))
-                a = pick(switch (e.behavior()) {
-                    case UnholySummonEntity.VICTORY -> "happy";
-                    case UnholySummonEntity.ARCANE -> "arcane";
-                    case UnholySummonEntity.MISCHIEF -> "mischief";
-                    case UnholySummonEntity.YAWN -> "yawn";
-                    default -> "pride";
-                }, e.behaviorAge(pt), false);
-            else if (motion.speed > .065F)
-                a = motion.running ? pick("run", motion.phase * .8F, true) : pick("walk", motion.phase * 1.2F, true);
-            else if (e.mood() == UnholySummonEntity.HAPPY && mood < 2F) a = pick("happy", mood * 1.2F, false);
-            else a = pick("idle", now, true);
+        /** Cute Imp: mistura suave entre estados (0,28 s), gestos espontâneos em camadas (piscar, olhar em volta, inclinar a cabeça, abanar o rabo, asas, pulinho, trocar de postura, espreguiçar) e olhar para o jogador por perto. */
+        private static BbModel.Anim cute(UnholySummonEntity e, float pt, BbModel.Anim normal, float hit) {
+            BbModel.Anim a = cuteBase(e, pt, normal, hit);
+            float now = (e.tickCount + pt) / 20F;
+            boolean sleeping = pN.startsWith("sleep"), idle = pN.equals("idle");
             fade(e, a, now);
-            if (!portal && !e.isInWater() && !e.isDeadOrDying()) {
-                float flap = e.isNoGravity() && e.act() < 0 ? .65F : motion.air ? .45F + .55F * step(0, .14F, now - motion.liftAt)
-                    : 1F - step(0, .26F, now - motion.landAt);
-                if (flap > 0) {
-                    if (pN.equals("cast_magic") || pN.equals("magic_attack")) {
-                        float thrust=step(26,30,cast)*(1-step(30,38,cast));
-                        a.bone("body",-9*thrust,0,0,0,0,-1.8F*thrust,1);
-                        float drift = Mth.sin(now * 15.708F);
-                        a.bone("root", 0, 0, 0, 0, (.6F + .32F * drift) * flap, 0, 1);
-                        a.bone("head", 14*thrust-4 * flap, 0, 0, 0, 0, 0, 1);
-                    }
-                    else if (!pN.equals("fly")) flap *= .5F;
-                    a.layer("wingbeat", now, flap, true);
-                }
+            Fade f = FADES.computeIfAbsent(e.getId(), key -> new Fade());   // estado do olhar (a mistura acima já o criou)
+            gestures(a, now, e.getId(), idle, sleeping);
+            float wantY = 0F, wantX = 0F;
+            net.minecraft.world.entity.player.Player p = sleeping || !idle ? null : e.level().getNearestPlayer(e, 6.0D);
+            if (p != null) {
+                double dx = p.getX() - e.getX(), dz = p.getZ() - e.getZ(), dist = Math.sqrt(dx * dx + dz * dz);
+                float rel = Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * 57.29578D) - 90F - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot));
+                if (Math.abs(rel) < 110F) { wantY = Mth.clamp(rel, -55F, 55F) * 0.85F; wantX = Mth.clamp((float) Math.toDegrees(Math.atan2(p.getEyeY() - (e.getY() + e.getBbHeight() * 0.7D), Math.max(0.3D, dist))), -20F, 25F) * 0.8F; }
             }
+            float dt = Mth.clamp(now - f.lastNow, 0F, 0.1F); f.lastNow = now;
+            float rate = Math.min(1F, dt * 3.2F);                 // acompanha com atraso: não "gruda" na cabeça do jogador
+            f.lookY += (wantY - f.lookY) * rate; f.lookX += (wantX - f.lookX) * rate;
+            if (Math.abs(f.lookY) > 0.2F || Math.abs(f.lookX) > 0.2F) a.look(f.lookY, f.lookX);
             return a;
         }
         /** Mistura suave (0,28 s) com o estado anterior: ninguém "pula" entre idle, andar, correr, voar. */
@@ -364,19 +207,10 @@ public final class UnholyRenderers {
             if (f.pn.isEmpty()) f.pn = pN;
             else if (!f.pn.equals(pN)) { f.from = f.pn; f.fromT = f.pt; f.fromL = f.pl; f.fadeAt = now; }
             f.pn = pN; f.pt = pT; f.pl = pL;
-            float duration = e.skin() != 1 ? .28F : switch (pN) {
-                case "death", "hurt", "magic_attack" -> .075F;
-                case "cast_magic" -> .12F;
-                case "sleep" -> .38F;
-                case "idle", "walk", "run" -> f.from.equals("sleep") ? .42F : .16F;
-                case "takeoff", "land" -> .08F;
-                default -> .18F;
-            };
-            float k = 1F - Mth.clamp((now - f.fadeAt) / duration, 0F, 1F);
-            if (e.skin() == 1) a.cuteBlending = k > 0F && !f.from.isEmpty();
+            float k = 1F - Mth.clamp((now - f.fadeAt) / 0.28F, 0F, 1F);
             if (k > 0F && !f.from.isEmpty()) { k = k * k * (3F - 2F * k); a.mix(1F - k); a.layer(f.from, f.fromT + (now - f.fadeAt), k, f.fromL); }
         }
-        private static final java.util.Map<Integer, Float> AIR = new java.util.HashMap<>();
+        private static final java.util.Map<Integer, Float> AIR = etherealms.races.client.render.EntityMaps.track(new java.util.HashMap<>());
         /** Original e Sombras: mistura + piscar (sem os gestos do Cute) + pouso em camada ao tocar o chão. */
         private static void polish(UnholySummonEntity e, BbModel.Anim a, float pt) {
             float now = (e.tickCount + pt) / 20F;
@@ -439,7 +273,7 @@ public final class UnholyRenderers {
         }
         private static BbModel.Anim pick(String n, float t, boolean l) { pN = n; pT = t; pL = l; return BbModel.Anim.clip(n, t, l); }
         private static final java.util.Map<Integer, Fade> FADES = new java.util.HashMap<>();
-        private static final class Fade { String pn = "", from = ""; float pt, fromT, fadeAt = -99F; boolean pl, fromL; }
+        private static final class Fade { String pn = "", from = ""; float pt, fromT, fadeAt = -99F, lastNow, lookY, lookX; boolean pl, fromL; }
         private static final String[] G_NAME = {"blink", "blink2", "lookaround", "headtilt", "tailwag", "wingtwitch", "flutter", "hop", "shuffle", "stretch"};
         private static final float[] G_LEN = {0.2F, 0.55F, 2.8F, 1.9F, 2.2F, 0.7F, 1.2F, 0.9F, 3.2F, 2.8F};
         private static final float[] G_PER = {3.1F, 9.7F, 9.3F, 6.7F, 7.9F, 5.9F, 8.9F, 13.1F, 10.3F, 23.3F};   // períodos diferentes entre si: os gestos se sobrepõem de forma irregular
@@ -457,11 +291,27 @@ public final class UnholyRenderers {
                 a.layer(g == 5 ? (hash(slot, 99) > 0.5F ? "wingtwitch_r" : "wingtwitch_l") : G_NAME[g], t);
             }
         }
+        /** Cute Imp: assustado > ataque/voo/andar > dormir/feliz/curioso > parado. Piscar (olhos) e bater asas (asas) vão por cima. */
+        private static BbModel.Anim cuteBase(UnholySummonEntity e, float pt, BbModel.Anim normal, float hit) {
+            float since = Math.max(0F, e.tickCount - e.moodStart + pt) / 20F, loop = (e.tickCount + pt) / 20F;
+            int mood = e.mood();
+            long clock = e.level().getGameTime() + e.getId() * 37L;
+            boolean moving = (hit >= 0F && hit < 0.8F) || (!e.onGround() && !e.isInWater() && !preview) || e.walkAnimation.speed(pt) > 0.08F;
+            BbModel.Anim a;
+            boolean idle = false;
+            if (mood == UnholySummonEntity.SCARED) a = pick("scared", since, false);
+            else if (e.hurtTime > 0 || moving) a = normal;
+            else if (mood == UnholySummonEntity.SLEEPING) return since < 1.4F ? pick("sleep_in", since, false) : pick("sleep", since - 1.4F, true);
+            else if (mood == UnholySummonEntity.HAPPY) a = pick("happy", since, false);
+            else if (mood == UnholySummonEntity.CURIOUS) a = pick("curiosity", since, false);
+            else { a = pick("idle", loop, true); idle = true; }
+            return a;
+        }
         @SuppressWarnings("deprecation")
         @Override public ResourceLocation getTextureLocation(UnholySummonEntity e) { return TextureAtlas.LOCATION_BLOCKS; }
     }
-    private static final String[][] ACT_CLIP = {{"pet", "play", "scare", "pet"}, {"petting", "happy", "hurt", "petting"}, {"pet", "play", "scare", "pet"}};   // por aparência: carinho, brincar, assustar, mimo
-    // O Cute quadrúpede permanece no chão também no último estágio.
-    static float hover(UnholySummonEntity e) { return 0F; }
+    private static final String[][] ACT_CLIP = {{"pet", "play", "scare", "pet"}, {"happy", "hop", "scared", "happy"}, {"pet", "play", "scare", "pet"}};   // por aparência: carinho, brincar, assustar, mimo
+    /** Altura em que o diabrete flutua acima do chão (Cute Imp nível 3 paira): a mão do carinho mira a cabeça VISUAL, não a do chão. */
+    static float hover(UnholySummonEntity e) { return e.skin() == 1 && e.stage() >= 2 ? 1.1F : 0F; }
     private UnholyRenderers() {}
 }

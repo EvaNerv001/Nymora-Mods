@@ -287,7 +287,7 @@ public final class PhantomReflexFx {
     }
 
     /** Evasão: o corpo INTEIRO inclina para o lado a partir dos pés (nada se desencaixa). */
-    private static final java.util.Set<Integer> TILTED = new java.util.HashSet<>();
+    private static final java.util.Set<Integer> TILTED = etherealms.races.client.render.EntityMaps.trackSet(new java.util.HashSet<>());
     public static void preRender(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
         if (!(e.getEntity() instanceof AbstractClientPlayer p)) return;
         float w = dodgeWeight(p, e.getPartialTick());

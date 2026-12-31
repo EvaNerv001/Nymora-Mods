@@ -72,7 +72,6 @@ public final class ImpBond {
         if (!"demon".equals(ModData.race(p))) { dismiss(p); return; }            // deixou de ser demônio
         CompoundTag t = read(p);
         UnholySummonEntity imp = find(p);
-        if (imp != null && !imp.leaving() && imp.skin() != ImpProgress.selected(p)) imp.refresh(p, false);
         if (t.getBoolean("stay")) return;                                        // parado: fica onde está, mesmo descarregado
         boolean lost = imp == null || imp.level() != p.level() || imp.distanceToSqr(p) > 32 * 32;
         int missing = lost ? t.getInt("missing") + 1 : 0;

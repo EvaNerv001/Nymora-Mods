@@ -19,65 +19,46 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = EtherealmsRaces.ID)
 public final class ImpProgress {
     public static final double HEALTH = 30, DAMAGE = 3, SCALE = 1.0;
+    /** Aparências: 0 = Original (padrão), 1 = Cute Imp, 2 = Shadow Imp. Salva no jogador; só visual. */
+    public static final int SKINS = 3;
     private static final String KEY = "etherealms_imp";
-
-    public static String name(int skin) { return skin==2 ? "Noxhar" : skin==1 ? "Marvin" : "Varkhan"; }
-    public static String contractTitle(String value) {
-        return value.replace("Contrato do Original","Contrato de Varkhan")
-            .replace("Contrato do Cute","Contrato de Marvin").replace("Contrato do Shadow","Contrato de Noxhar");
-    }
-
-    static boolean pact(ServerPlayer player) {
-        return read(player).getBoolean("cuteSuccession");
-    }
-
-    static void seal(ServerPlayer player) {
-        CompoundTag data = read(player);
-        data.put("boundGrimoire", data.getCompound("ritualBook"));
-        data.remove("ritualBook");
-        data.putBoolean("cuteSuccession", true);
-        data.putInt("skin", 1);
-        data.putBoolean("skinLocked", true);
-        write(player, data);
-    }
-
-    static void learnContracts(ServerPlayer p, int fragments) {
-        CompoundTag t = read(p);
-        int old = t.getInt("profanePages");
-        if ((fragments & ~old) == 0) return;
-        t.putInt("profanePages", old | fragments);
-        write(p, t);
-    }
-
-    public static int selected(ServerPlayer p) {
-        if (!ProfaneContracts.installed()) return 0;
-        CompoundTag t = read(p);
-        // A escolha confirmada do Shadow em mundos anteriores continua valida.
-        // Uma pagina avulsa nunca cria um vinculo.
-        if (t.getBoolean("shadowSuccession") || (t.getInt("skin") == 2 && t.getBoolean("skinLocked"))) return 2;
-        return t.getBoolean("cuteSuccession") ? 1 : 0;
-    }
 
     public static CompoundTag read(ServerPlayer p) {
         return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(KEY);
     }
-    static void write(ServerPlayer p, CompoundTag data) {
+    private static void write(ServerPlayer p, CompoundTag data) {
         CompoundTag kept = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         kept.put(KEY, data);
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
     }
-    /** Trocar de raca encerra a invocacao sem desfazer o pacto. */
+    public static int skin(CompoundTag t) { return Math.max(0, Math.min(SKINS - 1, t.getInt("skin"))); }
+
+    /** Aparência escolhida na hora de invocar (só visual). */
+    /** PERMANENTE: a primeira escolha trava (NBT persistente do jogador, sobrevive a morte/relog/servidor). Quem já tinha uma aparência salva antes desta regra também fica travado nela. */
+    public static boolean locked(CompoundTag t) { return t.getBoolean("skinLocked") || t.contains("skin"); }
+    /** Troca de raça (Cristal de Renascimento ou /raca): desinvoca o diabrete e libera a escolha de novo e volta ao estágio 1 (xp zera). Almas e selos ficam. */
     public static void resetChoice(ServerPlayer p) {
         etherealms.races.race.SkillEffects.cancelImpPortal(p.getUUID());
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new etherealms.races.network.DemonFxPacket(p.getId(), 0));   // portal cancelado: a pose termina junto
         ImpBond.purge(p);   // reset: nada de animação de sumir (era o que podia deixar o diabrete preso no chão)
         CompoundTag t = read(p);
-        t.remove("offeredSkins");
+        t.remove("skin");
+        t.remove("skinLocked");
         t.remove("stage");     // todo reset de raça devolve o diabrete ao estágio 1 (a próxima invocação já nasce como Diabrete)
         t.remove("xp");
         t.remove("upgrades");
         write(p, t);
     }
+    /** Devolve false (e não muda nada) se o jogador já escolheu: pedidos de outro modelo, vindos de cliente adulterado ou não, são ignorados. */
+    public static boolean chooseSkin(ServerPlayer p, int skin) {
+        CompoundTag t = read(p);
+        if (locked(t)) return false;
+        t.putInt("skin", Math.max(0, Math.min(SKINS - 1, skin)));
+        t.putBoolean("skinLocked", true);
+        write(p, t);
+        return true;
+    }
+
     /** Remove legacy progression while preserving the chosen familiar. */
     public static void clearLegacy(ServerPlayer p) {
         CompoundTag t = read(p);

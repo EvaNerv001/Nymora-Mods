@@ -1,0 +1,9 @@
+{
+  "item.nymora_runas.cinzel": "Runic Brush",
+  "item.nymora_runas.vinculo": "Runic Compass",
+  "block.nymora_runas.ritual": "Runic Circle",
+  "item.nymora_runas.grimorio": "Grimoire of Nymora",
+  "death.attack.nymora_runas.veils": "%1$s was unmade, but never rebuilt.",
+  "item.nymora_runas.permanence_necklace": "Necklace of Permanence",
+  "tooltip.nymora_runas.permanence": "The memory of form, preserved between worlds."
+}

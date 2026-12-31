@@ -33,7 +33,6 @@ public record CreatePacket(Profile profile, String signature, Customization.Data
         sp.setData(ModData.PROFILE, p.profile());
         sp.setData(ModData.SIGNATURE, p.signature());
         sp.setData(ModData.CUSTOM, p.data());                                   // por último: é ele que marca "criado" e sincroniza a raça
-        etherealms.races.item.ModItems.grantBardLute(sp);
         RacePowers.refresh(sp);                                                 // (o Cartão de ID, se o mod de Economia estiver instalado, se entrega sozinho)
     }
 }
