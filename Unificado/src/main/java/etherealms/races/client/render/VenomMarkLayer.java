@@ -7,8 +7,11 @@ import etherealms.races.network.NagaBitePacket;
 import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -31,21 +34,52 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
         renderer.addLayer(new VenomMarkLayer<>(renderer));
     }
 
+    private enum Site {
+        CHEEK(.185f), FLANK(.31f), ABDOMEN(.29f), SMALL(.15f), CHEST(.25f), SURFACE(.28f);
+        final float maxSize;
+        Site(float maxSize) { this.maxSize=maxSize; }
+
+        static Site of(LivingEntity e) {
+            EntityType<?> t=e.getType();
+            if(e instanceof Spider) return ABDOMEN;
+            if(e instanceof AbstractHorse || t==EntityType.COW || t==EntityType.MOOSHROOM || t==EntityType.PIG
+                || t==EntityType.SHEEP || t==EntityType.GOAT || t==EntityType.POLAR_BEAR || t==EntityType.PANDA
+                || t==EntityType.RAVAGER || t==EntityType.HOGLIN || t==EntityType.ZOGLIN || t==EntityType.SNIFFER
+                || t==EntityType.WOLF || t==EntityType.FOX || t==EntityType.CAT || t==EntityType.OCELOT
+                || t==EntityType.TURTLE || t==EntityType.DOLPHIN || t==EntityType.AXOLOTL) return FLANK;
+            if(e instanceof AbstractFish || t==EntityType.BEE || t==EntityType.CHICKEN || t==EntityType.PARROT
+                || t==EntityType.RABBIT || t==EntityType.BAT || t==EntityType.FROG || t==EntityType.SILVERFISH
+                || t==EntityType.ENDERMITE || t==EntityType.ALLAY || t==EntityType.ARMADILLO) return SMALL;
+            if(t==EntityType.CREEPER || t==EntityType.IRON_GOLEM || t==EntityType.SNOW_GOLEM
+                || t==EntityType.VILLAGER || t==EntityType.WANDERING_TRADER || t==EntityType.WITCH
+                || t==EntityType.PILLAGER || t==EntityType.VINDICATOR || t==EntityType.EVOKER) return CHEST;
+            if(t==EntityType.PLAYER || t==EntityType.ZOMBIE || t==EntityType.HUSK || t==EntityType.SKELETON
+                || t==EntityType.WITHER_SKELETON || t==EntityType.STRAY || t==EntityType.DROWNED
+                || t==EntityType.ENDERMAN || t==EntityType.BOGGED) return CHEEK;
+            return SURFACE;
+        }
+    }
+
     static void start(LivingEntity target,int phase) {
+        EntityType<?> type=target.getType();
+        // Só o clarão de contato nos chefes. A regra não altera dano nem efeitos de jogo.
+        if(type==EntityType.WARDEN || type==EntityType.WITHER || type==EntityType.ENDER_DRAGON) return;
+        Site site=Site.of(target);
         int x=phase==NagaBitePacket.FANG_LEFT ? 1 : phase==NagaBitePacket.FANG_RIGHT ? -1 : 0;
         int z=x!=0 ? 0 : phase==NagaBitePacket.FANG_BACK ? 1 : -1;
         // Nos quadrúpedes, evitar o focinho e escolher a lateral larga do tronco.
-        if(target instanceof Pig || target instanceof Cow) {
+        if(site==Site.FLANK || site==Site.ABDOMEN || site==Site.SMALL) {
             if(x==0) x=z;
             z=0;
         }
-        marks.put(target,new Mark(target.tickCount,x,z));
+        marks.put(target,new Mark(target.tickCount,x,z,site));
     }
 
     private static final class Mark {
         final int tick,x,z;
         int face=-1;
-        Mark(int tick,int x,int z) { this.tick=tick; this.x=x; this.z=z; }
+        final Site site;
+        Mark(int tick,int x,int z,Site site) { this.site=site; this.tick=tick; this.x=x; this.z=z; }
     }
 
     @Override public void render(PoseStack ps,MultiBufferSource buffers,int light,T e,float swing,float amount,
@@ -61,7 +95,7 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
         ps.pushPose();
         try {
             float size;
-            if(getParentModel() instanceof HumanoidModel<?> human) {
+            if(m.site==Site.CHEEK && !e.isBaby() && getParentModel() instanceof HumanoidModel<?> human) {
                 if(!human.head.visible) return;
                 human.head.translateAndRotate(ps);
                 // A frente da cabeça vanilla fica em Z=-4. A marca fica abaixo dos olhos.
@@ -70,14 +104,19 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
                 float depth=!e.getItemBySlot(EquipmentSlot.HEAD).isEmpty()?5.05f:hat?4.54f:4.04f;
                 int cheek=m.x!=0 ? m.x : m.z;
                 ps.translate(cheek*2.24f/16,-1.55f/16,-depth/16);
-                size=2.95f/16;
+                size=m.site.maxSize;
             } else {
                 // Localizar a superfície no modelo animado, sem usar a caixa de colisão como pele.
                 if(!getParentModel().getClass().getName().startsWith("net.minecraft.client.model.")) return;
-                Surface s=new Surface(m,e.getBbHeight(),e instanceof Pig || e instanceof Cow);
+                Surface s=new Surface(m,e.getBbHeight());
                 getParentModel().renderToBuffer(new PoseStack(),s,light,OverlayTexture.NO_OVERLAY,-1);
                 if(s.size==0) { m.face=-1; return; }
                 m.face=s.selected;
+                // SheepFurModel infla 1,75 px. O slime tem uma casca de 8 px sobre o núcleo de 6.
+                float pad=0;
+                if(e instanceof Sheep sheep && !sheep.isSheared()) pad=1.75f/16*(e.isBaby()?.5f:1);
+                if(e.getType()==EntityType.SLIME) pad=1f/16;
+                s.center.fma(pad,s.normal);
                 ps.translate(s.center.x,s.center.y,s.center.z);
                 size=s.size;
                 // Separar guinada e inclinação evita virar a textura de cabeça para baixo nas costas.
@@ -106,12 +145,14 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
     private static final class Surface implements VertexConsumer {
         final Mark mark;
         final float chest;
-        final boolean flank;
         final Vector3f center=new Vector3f(),a=new Vector3f(),b=new Vector3f(),c=new Vector3f();
         final Vector3f normal=new Vector3f();
         int vertex,selected;
         float score=-Float.MAX_VALUE,size;
-        Surface(Mark mark,float height,boolean flank) { this.flank=flank; this.mark=mark; chest=1.501f-height*.61f; }
+        Surface(Mark mark,float height) {
+            this.mark=mark;
+            chest=1.501f-height*(mark.site==Site.CHEST?.52f:.61f);
+        }
         public VertexConsumer addVertex(float x,float y,float z) {
             switch(vertex++&3) {
                 case 0 -> a.set(x,y,z);
@@ -127,11 +168,17 @@ public final class VenomMarkLayer<T extends LivingEntity,M extends EntityModel<T
                     float facing=b.x*mark.x+b.z*mark.z;
                     if(!Float.isFinite(facing) || (mark.face<0 && facing<.65f)) break;
                     float value=cx*mark.x+cz*mark.z-Math.abs(cy-chest)-Math.abs(cx*mark.z-cz*mark.x)+span*.6f;
-                    if(flank) value=width*height;
+                    // Área e menor dimensão favorecem troncos em vez de patas, asas e barbatanas.
+                    if(mark.site==Site.FLANK || mark.site==Site.SMALL || mark.site==Site.ABDOMEN) {
+                        value=width*height*span*facing;
+                        if(mark.site==Site.ABDOMEN && cz<.14f) value*=.1f;
+                    } else if(mark.site==Site.CHEST) {
+                        value=span+width*height-2*Math.abs(cy-chest)-Math.abs(cx*mark.z-cz*mark.x);
+                    }
                     if(value>score) {
                         score=value; selected=vertex; normal.set(b);
                         center.set(cx,cy,cz).fma(.004f,b);
-                        size=Math.min(.32f,span*.82f);
+                        size=Math.min(mark.site.maxSize,span*.72f);
                     }
                 }
             }
