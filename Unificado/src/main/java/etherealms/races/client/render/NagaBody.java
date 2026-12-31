@@ -20,7 +20,8 @@ final class NagaBody {
     // Direção amostrada por distância percorrida, independente do FPS e da câmera.
     private final double[] pathYaw=new double[128];
     private int pathHead;
-    private double pathRemainder,turnLoad,ledgeBend,ledgeSide=1;
+    private double pathRemainder,turnLoad,stepWeight,idleWeight;
+    private int stillTicks;
     private double crawlPhase,crawlWeight,stairWeight;
     private final double[] arcAt;
     private static final double SAMPLE=.075;
@@ -242,23 +243,23 @@ final class NagaBody {
             }
         }
 
-        // Ao descer junto à parede do degrau, abrir a base para o lado antes de subir a aresta.
-        double bend=0;
-        boolean staircase=false;
-        if(solid) {
-            for(int j=1;j<=n;j++) if(ground[j]>1.08) { staircase=true; break; }
+        // O degrau muda a altura, nunca a direção da trilha. Atenuar só a onda lateral.
+        double relief=0;
+        if(solid && bite<0) {
+            for(int j=1;j<=n;j++) relief=Math.max(relief,Math.abs(supportY[j]-py));
         }
-        if(solid && n>9 && bite<0) {
-            for(int j=2;j<=9;j++) {
-                double reach=clamp((10-j)/6.0,0,1);
-                bend=Math.max(bend,clamp((ground[j]-.18)/.77,0,1)*reach);
-            }
-        }
-        if(first || !solid) ledgeBend=0;
-        if(ledgeBend<.025 && bend>.025) ledgeSide=wave(5,attack)<0?-1:1;
-        stairWeight+=((staircase?1:0)-stairWeight)*(first?1:.4);
-        double response=.66-.31*stairWeight;
-        ledgeBend+=(bend-ledgeBend)*(first?1:bend>ledgeBend?response:.22);
+        double stepTarget=clamp((relief-.08)/.36,0,1);
+        stepWeight=first || !solid || bite>=0 ? stepTarget
+            : stepWeight+(stepTarget-stepWeight)*(stepTarget>stepWeight?.65:.20);
+        stairWeight+=((relief>1.08?1:0)-stairWeight)*(first?1:.4);
+
+        // Dois segundos de repouso, com entrada gradual e saída rápida ao andar.
+        boolean resting=solid && !airborne && bite<0 && attack<=0 && speed<.006
+            && Math.abs(deltaY)<.01 && relief<.08;
+        if(first || !resting) stillTicks=0;
+        else if(stillTicks<40) stillTicks++;
+        if(first || !solid || airborne || bite>=0) idleWeight=0;
+        idleWeight+=((stillTicks>=40?1:0)-idleWeight)*(resting?.065:.35);
 
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
@@ -269,11 +270,7 @@ final class NagaBody {
         for(int i=0;i<n;i++) {
             int j=i+1;
             double u=(double)i/n, l=length[i]*unit;
-            double a=bearing[i]+wave(i,attack);
-            if(ledgeBend>.001 && i<14) {
-                double fade=clamp((14-i)/7.0,0,1);
-                a+=ledgeSide*(1.24-.33*stairWeight)*ledgeBend*fade*fade*(3-2*fade);
-            }
+            double a=bearing[i]+wave(i,attack)*(1-.83*stepWeight);
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
             if(bite>=0) {
@@ -401,6 +398,12 @@ final class NagaBody {
             double muscle=(.18+.12*Math.sin(Math.PI*u)+.06*u)*Math.sin(phaseAt)
                 +.055*Math.sin(2*phaseAt-.7)+.11*u*u*Math.sin(phaseAt-.95);
             ordinary+=(muscle-ordinary)*crawlWeight;
+        }
+        if(idleWeight>.001) {
+            // Onda longa até a ponta, com uma segunda ondulação mais curta no extremo.
+            double tail=clamp((u-.22)/.78,0,1);
+            ordinary+=idleWeight*tail*(.32*Math.sin(idle*1.18-5.2*tail)
+                +.14*tail*Math.sin(idle*1.93-8*tail));
         }
         if(bite>=0) ordinary=ordinary*(1-.87*NagaStrike.pulse(bite,0,3,16,25))+NagaStrike.wave(bite,u);
         return Math.min(1,i*.21)*(ordinary
