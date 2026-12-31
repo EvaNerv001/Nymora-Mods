@@ -6,6 +6,8 @@ final class NagaBody {
     interface Contact { double top(double x,double z,double width,double previous); }
     Contact terrain;
     boolean supported;
+    // Altura do último apoio contíguo. Permite subir vários degraus sem buscar o teto.
+    double surfaceBase;
     private final double[] supportY,contactFloor,dropSpeed;
     final int n;
     final double[] x,y,z,oldX,oldY,oldZ,length,radius;
@@ -170,6 +172,7 @@ final class NagaBody {
         // Sample the displaced chain, then share support across the two sides of a ledge.
         double sx=0,sz=0;
         ground[0]=0;
+        surfaceBase=py;
         if(!solid) java.util.Arrays.fill(supportY,Double.NaN);
 
         for(int i=0;i<n;i++) {
@@ -183,6 +186,7 @@ final class NagaBody {
                 double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
                 supportY[j]=top;
+                surfaceBase=Math.max(py,top);
                 // Apoio em coordenadas do mundo. A rampa entre elos não realimenta a
                 // queda de cada elo, nem se desloca junto com o quadril ao descer.
                 double prev=contactFloor[j];
@@ -207,8 +211,21 @@ final class NagaBody {
                 if(i>0 && (i&1)==1) ground[i]=(ground[i-1]+ground[i+1])*.5;
             }
         }
-        for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*.64);
+        for(int i=n-1;i>=1;i--) ground[i]=Math.max(ground[i],ground[i+1]-length[i]*unit*(solid?.76:.64));
         for(int i=2;i<=n;i++) ground[i]=Math.max(ground[i],ground[i-1]-length[i-1]*unit*.72);
+
+        if(solid) {
+            // Arredondar as duas transições do degrau. A média não rebaixa um ponto de contato.
+            for(int pass=0;pass<3;pass++) {
+                double left=ground[1];
+                for(int j=2;j<n;j++) {
+                    double mid=ground[j];
+                    double blend=.5*mid+.25*(left+ground[j+1]);
+                    ground[j]=Math.max(contactFloor[j]-py,blend);
+                    left=mid;
+                }
+            }
+        }
 
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
