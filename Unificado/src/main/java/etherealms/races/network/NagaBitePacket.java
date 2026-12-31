@@ -10,15 +10,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Sincroniza a animação visual da Investida Venenosa. */
-public record NagaBitePacket(int entityId) implements CustomPacketPayload {
+public record NagaBitePacket(int entityId, int phase) implements CustomPacketPayload {
     public static final Type<NagaBitePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EtherealmsRaces.ID, "naga_bite"));
-    public static final StreamCodec<ByteBuf, NagaBitePacket> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, NagaBitePacket::entityId, NagaBitePacket::new);
+    public static final StreamCodec<ByteBuf, NagaBitePacket> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, NagaBitePacket::entityId, ByteBufCodecs.VAR_INT, NagaBitePacket::phase, NagaBitePacket::new);
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    public static final int CHARGE=0, DRIVE=1, FANG=2, LAND=3;
     private static final java.util.Map<Entity,Integer> starts = new java.util.WeakHashMap<>();
     static void handle(NagaBitePacket p, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Entity naga = ctx.player().level().getEntity(p.entityId());
-            if (naga != null) starts.put(naga, naga.tickCount);
+            if (naga == null) return;
+            if (p.phase == CHARGE) starts.put(naga, naga.tickCount);
+            etherealms.races.client.render.NagaVenomFx.play(naga, p.phase);
         });
     }
 

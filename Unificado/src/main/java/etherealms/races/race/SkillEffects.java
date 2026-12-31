@@ -7,6 +7,7 @@ import etherealms.races.entity.UnholyPortalEntity;
 import etherealms.races.entity.UnholySummonEntity;
 import com.mojang.logging.LogUtils;
 import etherealms.races.network.PounceFxPacket;
+import etherealms.races.network.NagaBitePacket;
 import etherealms.races.network.SkillCooldownPacket;
 import org.slf4j.Logger;
 import java.util.HashMap;
@@ -949,25 +950,14 @@ public final class SkillEffects {
         Vec3 start = sp.position();
         Vec3 dir = t.position().subtract(start).multiply(1, 0, 1).normalize();
         if (dir.lengthSqr() < .01) return false;
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, new etherealms.races.network.NagaBitePacket(sp.getId()));
-        burst(sp, ParticleTypes.ITEM_SLIME, sp.getEyePosition().add(dir.scale(.34)).add(0,-.14,0), 6, .07, .01);
+        venomFx(sp,sp,NagaBitePacket.CHARGE);
         later(4, () -> {
             if (!biteReady(sp, level) || !sp.onGround() || sp.distanceToSqr(start) > 4
                 || t.level()!=level || !valid(sp,t) || !sp.hasLineOfSight(t)) return;
             if (t.position().subtract(sp.position()).dot(dir) <= 0) return;
             double speed = Math.clamp((gapH(sp,t)-.36)*.51, 0, 1.48);
             biteImpulse(sp, dir.scale(speed));
-            // Duas esteiras divergentes saem dos flancos, sem desenhar um projétil.
-            for (int side : new int[]{-1,1}) {
-                Vec3 lateral = new Vec3(-dir.z,0,dir.x).scale(side);
-                Vec3 flank = sp.position().add(0,.31,0).add(lateral.scale(.29));
-                Vec3 jet = dir.scale(-.31).add(lateral.scale(.13));
-                for (int k=0;k<5;k++) {
-                    Vec3 at = flank.add(0,.065*k,0).add(dir.scale(.10*k));
-                    ((ServerLevel)level).sendParticles(ParticleTypes.CLOUD,at.x,at.y,at.z,0,
-                        jet.x,.018*k,jet.z,1);
-                }
-            }
+            venomFx(sp,sp,NagaBitePacket.DRIVE);
             later(4, () -> {
                 if (!biteReady(sp, level) || sp.distanceToSqr(start)>36) return;
                 if (t.level()==level && valid(sp,t) && biteHeight(sp,t) && gapH(sp,t)<=.92
@@ -976,10 +966,9 @@ public final class SkillEffects {
                 }
                 if (sp.onGround()) {
                     biteImpulse(sp,dir.scale(-.74));
-                    burst(sp, ParticleTypes.POOF, sp.position().add(0,.09,0), 5, .17, .024);
                     later(8, () -> {
                         if (biteReady(sp,level) && sp.onGround())
-                            burst(sp,ParticleTypes.POOF,sp.position().add(0,.07,0),8,.32,.035);
+                            venomFx(sp,sp,NagaBitePacket.LAND);
                     });
                 }
             });
@@ -1001,13 +990,15 @@ public final class SkillEffects {
         sp.hurtMarked = true;
     }
 
+    private static void venomFx(ServerPlayer sp, LivingEntity anchor, int phase) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp,new NagaBitePacket(anchor.getId(),phase));
+    }
+
     private static void biteHit(ServerPlayer sp, LivingEntity t) {
         boolean reactive = t.hasEffect(MobEffects.POISON);
         hit(sp, t, reactive ? 7F : 3F); effect(t, MobEffects.POISON, 120, reactive ? 2 : 1); effect(t, MobEffects.WEAKNESS, 100, 0);
         for (LivingEntity e : around(sp, t.position(), 3.0)) if (e != t && t.hasLineOfSight(e)) { effect(e, MobEffects.POISON, 80, 0); effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 0); }
-        Vec3 contact = t.getBoundingBox().getCenter().lerp(sp.getEyePosition(), .28);
-        burst(sp, ParticleTypes.ITEM_SLIME, contact, 20, .14, .09);
-        burst(sp, ParticleTypes.HAPPY_VILLAGER, contact, 9, .21, .05);
+        venomFx(sp,t,NagaBitePacket.FANG);
     }
     /** Pele Serpentina: troca de pele (tira efeitos negativos) e se enrola por 6 s: Resistência II e Regeneração II; inimigos colados são esmagados (dano + lentidão); quem te bater de perto é envenenado. */
     private static void coil(ServerPlayer sp) {

@@ -1,7 +1,6 @@
 package etherealms.races.client.render;
 
 import java.lang.reflect.Method;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -44,7 +43,7 @@ final class MaskPhotonFx {
         READY = ok; GET_FX = getFx; EXEC = exec; SET_OFFSET = setOffset; SET_ALLOW = setAllow; SET_DEATH = setDeath; START = start; ROT_NONE = none; ROT_LOOK = look;
     }
 
-    static boolean play(AbstractClientPlayer p, String path, Vec3 offset, boolean look) {
+    static boolean play(net.minecraft.world.entity.Entity p, String path, Vec3 offset, boolean look) {
         if (!READY || p == null || p.level() == null) return false;
         try {
             Object fx = GET_FX.invoke(null, ResourceLocation.fromNamespaceAndPath("etherealms_races", path));
