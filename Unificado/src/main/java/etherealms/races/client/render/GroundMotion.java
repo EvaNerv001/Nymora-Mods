@@ -130,7 +130,17 @@ public final class GroundMotion {
         float sway=(NagaDrive.muscle(s.phase-1.4f)*(.008f+.055f*travel)+s.reaction*.16f)*(1-.65f*s.air);
         float lean=(.11f*travel+.46f*s.run)*(1-s.hover)+.12f*Mth.sin(s.impact*Mth.PI);
         if(m.crouching) lean*=.14f;
-        m.body.xRot=m.body.xRot+lean;
+        // Preparação, extensão até a mordida (tick 8), giro e retorno ao repouso.
+        float bite=etherealms.races.network.NagaBitePacket.age(p,age);
+        float wind=ease(bite/3)-ease((bite-3)/3);
+        float strike=ease((bite-3)/4)-ease((bite-8)/4);
+        float recoil=ease((bite-8)/4)-ease((bite-12)/7);
+        float weight=ease(bite/3)-ease((bite-14)/6);
+        float twist=.18f*wind-.44f*recoil;
+        sway=sway*(1-weight)+.08f*wind-.16f*recoil;
+        lean=lean*(1-weight)-.16f*wind+.78f*strike-.21f*recoil;
+        m.body.yRot+=twist;
+        m.body.xRot=m.body.xRot*(1-weight)+lean;
         m.body.zRot=sway;
         if(s.swim>.001f) {
             var angles=s.chest.rotationZYX(sway,m.body.yRot,m.body.xRot)
@@ -147,6 +157,7 @@ public final class GroundMotion {
         m.head.x=m.body.x; m.head.y=m.body.y; m.head.z=m.body.z;
         m.head.zRot=sway*.42f;
         m.head.xRot+=lean*.47f*(1-s.swim);
+        m.head.xRot+=.19f*wind-.22f*strike+.13f*recoil;
         boolean relaxed=m.attackTime<=0 && !p.isUsingItem() && !p.swinging && !p.isSwimming()
             && !m.riding && !p.isAutoSpinAttack();
         for(int index=0;index<2;index++) {
@@ -161,6 +172,11 @@ public final class GroundMotion {
                 arm.xRot=.04f+.81f*lean+.026f*Mth.sin(s.stride-.7f)*side;
                 arm.yRot=sway*.5f;
                 arm.zRot=sway-.085f*side;
+                if (weight>0) {
+                    arm.xRot+=.42f*strike-.5f*wind-recoil*(.51f+.49f*side);
+                    arm.yRot+=twist;
+                    arm.zRot-=side*(.31f*strike+.4f*recoil);
+                }
             }
         }
         m.hat.copyFrom(m.head); m.jacket.copyFrom(m.body);
@@ -287,6 +303,9 @@ public final class GroundMotion {
                 };
                 tangent.set(0,-1,0).rotate(s.waist).rotateX(-s.swimTilt).rotateY(p.yBodyRot*Mth.DEG_TO_RAD).normalize();
                 body.rootX=tangent.x; body.rootY=tangent.y; body.rootZ=tangent.z;
+                float bite=preview ? -1 : etherealms.races.network.NagaBitePacket.age(p,now+pt);
+                body.biteCurl=.68* (ease(bite/4)-ease((bite-4)/3))
+                    -1.12*(ease((bite-8)/6)-ease((bite-14)/6));
                 body.step(p.getX(),p.getY(),p.getZ(),p.yBodyRot*Mth.DEG_TO_RAD,p.getScale()*.9375/16,
                     s.waistHeight,preview||warped?0:p.getX()-p.xo,dy,preview||warped?0:p.getZ()-p.zo,
                     flight,wet,up,s.waterY-p.getY(),dive,attack,floor);

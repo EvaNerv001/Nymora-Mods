@@ -255,13 +255,14 @@ final class NagaBody {
         if(first) oldY[0]=h;
     }
 
+    double biteCurl;
     private double wave(int i,double attack) {
         double amplitude=(.065+.55*drive)*(1-.82*flying)*(1-.48*air);
         // Long low-amplitude waves at rest, with an independent finer tip motion.
         double u=(double)i/n;
         double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)
             +.095*u*u*Math.sin(idle*1.31-i*.48));
-        return Math.min(1,i*.21)*(rest+amplitude*Math.sin(phase-i*.39)
+        return Math.min(1,i*.21)*(rest+biteCurl*Math.sin(u*3.9)+amplitude*Math.sin(phase-i*.39)
             +.12*Math.sin(attack*Math.PI)*Math.sin(i*.31));
     }
 }
