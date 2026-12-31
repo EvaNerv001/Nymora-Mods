@@ -156,7 +156,7 @@ final class NagaBody {
                 double window=Math.min(sample,.28+.34*u);
                 if(window>.01) route+=.25*(wrap(trailYaw(sample-window)-route)+wrap(trailYaw(sample+window)-route));
                 // Em voltas fechadas, a ponta prolonga a tangente em vez de fechar um anel.
-                if(bite<0 && u>.57 && turnLoad>.15) {
+                if(bite<0 && u>.57 && turnLoad>.001) {
                     double free=(u-.57)/.43;
                     double tangent=trailYaw(Math.max(0,sample-free*.94));
                     route+=wrap(tangent-route)*free*turnLoad*.74;
@@ -253,7 +253,7 @@ final class NagaBody {
         }
         if(first || !solid) ledgeBend=0;
         if(ledgeBend<.025 && bend>.025) ledgeSide=wave(5,attack)<0?-1:1;
-        ledgeBend+=(bend-ledgeBend)*(first?1:bend>ledgeBend?.66:.24);
+        ledgeBend+=(bend-ledgeBend)*(first?1:bend>ledgeBend?.35:.19);
 
         // Verlet prediction with damped displacement. Project from the fixed pelvis outwards.
         double ax=0,ay=-1,az=0;
@@ -267,7 +267,7 @@ final class NagaBody {
             double a=bearing[i]+wave(i,attack);
             if(ledgeBend>.001 && i<14) {
                 double fade=clamp((14-i)/7.0,0,1);
-                a+=ledgeSide*1.24*ledgeBend*fade*fade*(3-2*fade);
+                a+=ledgeSide*.91*ledgeBend*fade*fade*(3-2*fade);
             }
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
@@ -335,6 +335,13 @@ final class NagaBody {
                 tz+=(rz/l-tz)*(1-spring);
                 ty-=.045*(1-fluid)*(1-flying);
             }
+            // Na escada, amortecer a rotação relativa antes de impor os limites geométricos.
+            if(continuous && bite<0 && i>0 && (ground[j]>.06 || Math.abs(ground[i]-ground[j])>.004)) {
+                double hold=.43*clamp(i/7.0,0,1);
+                tx+=((ox-oldX[i])/l-tx)*hold;
+                ty+=((oy-oldY[i])/l-ty)*hold;
+                tz+=((oz-oldZ[i])/l-tz)*hold;
+            }
             if(floor!=null) ty=Math.max(ty,clamp((support-y[i])/l,-1,1));
             double mag=Math.sqrt(tx*tx+ty*ty+tz*tz);
             if(mag<1e-7) { tx=ax; ty=ay; tz=az; mag=1; }
@@ -384,7 +391,7 @@ final class NagaBody {
         double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)
             +.095*u*u*Math.sin(idle*1.31-i*.48));
         double ordinary=rest+amplitude*Math.sin(phase-i*.39);
-        if(crawlWeight>.001 && bite<0) {
+        if(crawlWeight>.001 && bite<0 && !interpolateFlight) {
             double phaseAt=crawlPhase-arcAt[i]*1.87;
             double muscle=(.18+.12*Math.sin(Math.PI*u)+.06*u)*Math.sin(phaseAt)
                 +.055*Math.sin(2*phaseAt-.7)+.11*u*u*Math.sin(phaseAt-.95);
