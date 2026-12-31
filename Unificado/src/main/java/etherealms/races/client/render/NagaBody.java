@@ -89,7 +89,9 @@ final class NagaBody {
         if(first) forward=yaw;
         // Turn through a reversal instead of interpolating antiparallel vectors through zero.
         // Keep a world-space heading at rest. Body yaw may follow a camera turn.
-        if(speed>.006) forward+=clamp(wrap(travel-forward),-.24,.24);
+        // O recuo é de costas. A direção de deslocamento não deve inverter a espinha.
+        if(bite>=0 && bite<18) forward+=clamp(wrap(yaw-forward),-.28,.28);
+        else if(speed>.006) forward+=clamp(wrap(travel-forward),-.24,.24);
         double h=hip*unit;
         glide+=(clamp(speed/.38,0,1)-glide)*.21;
         double aim=forward;
@@ -104,7 +106,8 @@ final class NagaBody {
             if(!first && i>3 && drive>.08 && flying<.5) {
                 // The previous centreline is a spatial history of the turn.
                 double path=Math.atan2(x[i+1]-dx-gx,z[i+1]+dz-gz);
-                route+=clamp(wrap(path-route),-1.5,1.5)*drive*.72;
+                double history=bite>=0 ? 1-NagaStrike.pulse(bite,0,4,15,22) : 1;
+                route+=clamp(wrap(path-route),-1.5,1.5)*drive*.72*history;
             }
             // Move the change of direction down the spine rather than yawing the chain as a unit.
             if(i>0 && !first) route+=wrap(heading-route)*(.34+.42*u);
@@ -163,6 +166,11 @@ final class NagaBody {
             double a=bearing[i]+wave(i,attack);
             double support=ground[j]+radius[i]*unit+(solid?.012:0);
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
+            if(bite>=0) {
+                // O arco passa pela barriga depois do salto da cintura.
+                float delayed=bite-(float)(u*9);
+                belly+=unit*2.6*NagaStrike.hop(delayed)*Math.exp(-8*u);
+            }
             double fall=air*clamp(sink*2,-1,1)*u;
             double slope=clamp((belly-y[i])/(l*1.65),-.74,.74);
             if(i<4) slope=Math.min(slope,-1+.19*i);
@@ -255,14 +263,16 @@ final class NagaBody {
         if(first) oldY[0]=h;
     }
 
-    double biteCurl;
+    float bite=-1;
     private double wave(int i,double attack) {
         double amplitude=(.065+.55*drive)*(1-.82*flying)*(1-.48*air);
         // Long low-amplitude waves at rest, with an independent finer tip motion.
         double u=(double)i/n;
         double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)
             +.095*u*u*Math.sin(idle*1.31-i*.48));
-        return Math.min(1,i*.21)*(rest+biteCurl*Math.sin(u*3.9)+amplitude*Math.sin(phase-i*.39)
+        double ordinary=rest+amplitude*Math.sin(phase-i*.39);
+        if(bite>=0) ordinary=ordinary*(1-.87*NagaStrike.pulse(bite,0,3,16,25))+NagaStrike.wave(bite,u);
+        return Math.min(1,i*.21)*(ordinary
             +.12*Math.sin(attack*Math.PI)*Math.sin(i*.31));
     }
 }

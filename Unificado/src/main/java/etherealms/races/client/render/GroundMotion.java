@@ -131,14 +131,14 @@ public final class GroundMotion {
         float lean=(.11f*travel+.46f*s.run)*(1-s.hover)+.12f*Mth.sin(s.impact*Mth.PI);
         if(m.crouching) lean*=.14f;
         // Preparação, extensão até a mordida (tick 8), giro e retorno ao repouso.
-        float bite=etherealms.races.network.NagaBitePacket.age(p,age);
-        float wind=ease(bite/3)-ease((bite-3)/3);
-        float strike=ease((bite-3)/4)-ease((bite-8)/4);
-        float recoil=ease((bite-8)/4)-ease((bite-12)/7);
-        float weight=ease(bite/3)-ease((bite-14)/6);
-        float twist=.18f*wind-.44f*recoil;
-        sway=sway*(1-weight)+.08f*wind-.16f*recoil;
-        lean=lean*(1-weight)-.16f*wind+.78f*strike-.21f*recoil;
+        float bite=p.isInWater() || creativeFlight(p) ? -1 : etherealms.races.network.NagaBitePacket.age(p,age);
+        float wind=NagaStrike.wind(bite), strike=NagaStrike.snap(bite);
+        float recoil=NagaStrike.hop(bite), land=NagaStrike.land(bite);
+        float weight=NagaStrike.pulse(bite,0,3,17,22);
+        float twist=.27f*wind-.1f*strike-.54f*recoil+.19f*land;
+        sway=sway*(1-weight)+.13f*wind-.055f*strike-.19f*recoil+.08f*land;
+        lean=lean*(1-weight)+NagaStrike.pitch(bite);
+        m.body.y-=NagaStrike.lift(bite);
         m.body.yRot+=twist;
         m.body.xRot=m.body.xRot*(1-weight)+lean;
         m.body.zRot=sway;
@@ -157,7 +157,8 @@ public final class GroundMotion {
         m.head.x=m.body.x; m.head.y=m.body.y; m.head.z=m.body.z;
         m.head.zRot=sway*.42f;
         m.head.xRot+=lean*.47f*(1-s.swim);
-        m.head.xRot+=.19f*wind-.22f*strike+.13f*recoil;
+        m.head.xRot+=.22f*wind-.39f*strike+.29f*recoil-.14f*land;
+        m.head.zRot-=.1f*twist;
         boolean relaxed=m.attackTime<=0 && !p.isUsingItem() && !p.swinging && !p.isSwimming()
             && !m.riding && !p.isAutoSpinAttack();
         for(int index=0;index<2;index++) {
@@ -173,9 +174,13 @@ public final class GroundMotion {
                 arm.yRot=sway*.5f;
                 arm.zRot=sway-.085f*side;
                 if (weight>0) {
-                    arm.xRot+=.42f*strike-.5f*wind-recoil*(.51f+.49f*side);
-                    arm.yRot+=twist;
-                    arm.zRot-=side*(.31f*strike+.4f*recoil);
+                    // Os braços seguem o peito com atraso e abrem para amortecer a queda.
+                    float delay=bite-(side>0 ? .65f : 1.15f);
+                    float trail=NagaStrike.snap(delay), brace=NagaStrike.hop(delay);
+                    arm.xRot+=.46f*trail-(.38f+.34f*side)*wind
+                        -(.73f+.48f*side)*brace-.45f*land;
+                    arm.yRot+=twist-.24f*side*brace;
+                    arm.zRot-=side*(.26f*trail+.64f*brace+.25f*land);
                 }
             }
         }
@@ -303,9 +308,8 @@ public final class GroundMotion {
                 };
                 tangent.set(0,-1,0).rotate(s.waist).rotateX(-s.swimTilt).rotateY(p.yBodyRot*Mth.DEG_TO_RAD).normalize();
                 body.rootX=tangent.x; body.rootY=tangent.y; body.rootZ=tangent.z;
-                float bite=preview ? -1 : etherealms.races.network.NagaBitePacket.age(p,now+pt);
-                body.biteCurl=.68* (ease(bite/4)-ease((bite-4)/3))
-                    -1.12*(ease((bite-8)/6)-ease((bite-14)/6));
+                body.bite=preview || flight || wet || p.isPassenger() || p.isSleeping() || p.isFallFlying()
+                    ? -1 : etherealms.races.network.NagaBitePacket.age(p,now);
                 body.step(p.getX(),p.getY(),p.getZ(),p.yBodyRot*Mth.DEG_TO_RAD,p.getScale()*.9375/16,
                     s.waistHeight,preview||warped?0:p.getX()-p.xo,dy,preview||warped?0:p.getZ()-p.zo,
                     flight,wet,up,s.waterY-p.getY(),dive,attack,floor);
@@ -316,7 +320,7 @@ public final class GroundMotion {
             float yaw=Mth.rotLerp(pt,p.yBodyRotO,p.yBodyRot)*Mth.DEG_TO_RAD;
             // Transport the tangent first. A separate roll about local Y leaves the endpoints fixed.
             frame.set(s.waist);
-            double drawnY=Mth.lerp(pt,body.oldY[0],body.y[0]);
+            double drawnY=body.bite>=0 ? s.waistHeight*p.getScale()*.9375/16 : Mth.lerp(pt,body.oldY[0],body.y[0]);
             double unit=p.getScale()*.9375/16;
             for(int i=0;i<count;i++) {
                 int j=i+1;

@@ -26,7 +26,7 @@ public record NagaBitePacket(int entityId) implements CustomPacketPayload {
         Integer start = starts.get(naga);
         if (start == null) return -1;
         float t = ticks - start;
-        if (t < 20) return t;
+        if (t < 26) return t;
         starts.remove(naga);
         return -1;
     }
