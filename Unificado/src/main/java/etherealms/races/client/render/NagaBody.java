@@ -21,6 +21,8 @@ final class NagaBody {
     private final double[] pathYaw=new double[128];
     private int pathHead;
     private double pathRemainder,turnLoad,ledgeBend,ledgeSide=1;
+    private double crawlPhase,crawlWeight;
+    private final double[] arcAt;
     private static final double SAMPLE=.075;
 
     private double trailYaw(double distance) {
@@ -42,6 +44,7 @@ final class NagaBody {
 
     NagaBody(int count) {
         n=count;
+        arcAt=new double[n];
         supportY=new double[n+1];
         contactFloor=new double[n+1];
         dropSpeed=new double[n+1];
@@ -127,6 +130,11 @@ final class NagaBody {
                 pathYaw[pathHead]=oldForward+wrap(forward-oldForward)*(1-pathRemainder/speed);
             }
         }
+        // A onda no solo avança com a distância. A câmera e os ticks parados não empurram a ponta.
+        double crawl=cruising && bite<0 ? clamp(speed/.16,0,1) : 0;
+        crawlWeight+=(crawl-crawlWeight)*(crawl>crawlWeight?.32:.21);
+        if(first) { crawlWeight=0; crawlPhase=0; }
+        if(crawl>0) crawlPhase+=Math.min(speed,.38)*1.87;
         double arc=0;
         double h=hip*unit;
         glide+=(clamp(speed/.38,0,1)-glide)*.21;
@@ -139,6 +147,7 @@ final class NagaBody {
         for(int i=0;i<n;i++) {
             double u=(double)i/n;
             double route=aim;
+            arcAt[i]=arc;
             if(cruising) {
                 // Os primeiros elos descem da cintura. Só a projeção horizontal consome trajeto.
                 // Suavizar as quinas das teclas sem cortar uma curva de raio constante.
@@ -146,13 +155,19 @@ final class NagaBody {
                 route=trailYaw(sample);
                 double window=Math.min(sample,.28+.34*u);
                 if(window>.01) route+=.25*(wrap(trailYaw(sample-window)-route)+wrap(trailYaw(sample+window)-route));
+                // Em voltas fechadas, a ponta prolonga a tangente em vez de fechar um anel.
+                if(bite<0 && u>.57 && turnLoad>.15) {
+                    double free=(u-.57)/.43;
+                    double tangent=trailYaw(Math.max(0,sample-free*.94));
+                    route+=wrap(tangent-route)*free*turnLoad*.74;
+                }
                 if(bite>=0) {
                     // Abrir a curva a partir da cintura e recuperar o caminho aos poucos.
                     float local=bite-(float)(u*4);
                     double align=NagaStrike.pulse(local,0,4,11,21)*(1-.52*u);
                     route+=wrap(aim-route)*align;
                 }
-                arc+=length[i]*unit*Math.min(1,i*.30);
+
             } else if(!first && i>3 && drive>.08 && flying<.5) {
                 // The previous centreline is a spatial history of the turn.
                 double path=Math.atan2(x[i+1]-dx-gx,z[i+1]+dz-gz);
@@ -167,6 +182,7 @@ final class NagaBody {
             heading+=clamp(wrap(bearing[i]-heading),-.20,.20);
             bearing[i]=heading;
             double span=length[i]*unit*Math.min(1,i*.30);
+            arc+=span;
             gx+=span*Math.sin(heading); gz+=span*Math.cos(heading);
         }
         // Sample the displaced chain, then share support across the two sides of a ledge.
@@ -368,6 +384,12 @@ final class NagaBody {
         double rest=(1-drive)*(1-flying)*(.115*Math.sin(idle*.73-i*.23)
             +.095*u*u*Math.sin(idle*1.31-i*.48));
         double ordinary=rest+amplitude*Math.sin(phase-i*.39);
+        if(crawlWeight>.001 && bite<0) {
+            double phaseAt=crawlPhase-arcAt[i]*1.87;
+            double muscle=(.18+.12*Math.sin(Math.PI*u)+.06*u)*Math.sin(phaseAt)
+                +.055*Math.sin(2*phaseAt-.7)+.11*u*u*Math.sin(phaseAt-.95);
+            ordinary+=(muscle-ordinary)*crawlWeight;
+        }
         if(bite>=0) ordinary=ordinary*(1-.87*NagaStrike.pulse(bite,0,3,16,25))+NagaStrike.wave(bite,u);
         return Math.min(1,i*.21)*(ordinary
             +.12*Math.sin(attack*Math.PI)*Math.sin(i*.31));
