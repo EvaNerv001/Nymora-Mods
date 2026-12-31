@@ -40,6 +40,11 @@ final class NagaBody {
     private int fallTicks;
     boolean interpolateFlight;
     private static final double LIMIT=.49;
+    private double lipWeight;
+    // Na descida, a base precisa dobrar para cima antes de alcançar a quina.
+    double bendLimit(int i) {
+        return LIMIT+.30*lipWeight*clamp((7-i)/3.0,0,1);
+    }
     private static double clamp(double x,double lo,double hi) { return Math.max(lo,Math.min(x,hi)); }
     private static double wrap(double a) { return Math.atan2(Math.sin(a),Math.cos(a)); }
 
@@ -253,6 +258,10 @@ final class NagaBody {
             : stepWeight+(stepTarget-stepWeight)*(stepTarget>stepWeight?.65:.20);
         stairWeight+=((relief>1.08?1:0)-stairWeight)*(first?1:.4);
 
+        double lipTarget=solid && bite<0 ? clamp((ground[Math.min(n,5)]-.12)/.70,0,1) : 0;
+        lipWeight=first || !solid || bite>=0 ? lipTarget
+            : Math.max(lipTarget,lipWeight*.72);
+
         // Dois segundos de repouso, com entrada gradual e saída rápida ao andar.
         boolean resting=solid && !airborne && bite<0 && attack<=0 && speed<.006
             && Math.abs(deltaY)<.01 && relief<.08;
@@ -351,7 +360,7 @@ final class NagaBody {
             if(i==0) { tx=rootX; ty=rootY; tz=rootZ; }
             if(i>0) {
                 double dot=tx*ax+ty*ay+tz*az;
-                double limit=LIMIT;
+                double limit=bendLimit(i);
                 if(solid && i>=5 && bite<0 && !airborne && Math.abs(ground[j]-ground[i])>.004
                     && y[i]+ty*l>=support-.01) limit=.30;
                 if(dot<Math.cos(limit)) {
@@ -369,7 +378,7 @@ final class NagaBody {
             if(solid && i>0 && y[i]+l*ty<support) {
                 double up=clamp((support-y[i])/l,-1,1);
                 double lateral=Math.sqrt(Math.max(0,1-up*up))/Math.max(1e-9,Math.hypot(tx,tz));
-                if(Math.hypot(tx,tz)>1e-8 && lateral*(tx*ax+tz*az)+up*ay>=Math.cos(LIMIT)-1e-9) {
+                if(Math.hypot(tx,tz)>1e-8 && lateral*(tx*ax+tz*az)+up*ay>=Math.cos(bendLimit(i))-1e-9) {
                     tx*=lateral; tz*=lateral; ty=up;
                 }
             }
