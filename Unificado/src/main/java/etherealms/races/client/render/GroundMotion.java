@@ -294,14 +294,14 @@ public final class GroundMotion {
                         ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
                     return hit.getType()==HitResult.Type.MISS ? p.getY()-8 : hit.getLocation().y;
                 };
-                body.terrain=preview || flight || wet || p.isSprinting() || p.isPassenger() || p.isFallFlying()
+                body.terrain=preview || flight || wet || p.isPassenger() || p.isFallFlying()
                     ? null : (x,z,width,prior)->{
                     if(!refresh && Double.isFinite(prior)) return prior;
                     double ceiling=p.getY()+1.25;
                     var pad=new net.minecraft.world.phys.AABB(x-width,ceiling,z-width,x+width,ceiling+.01,z+width);
                     // VoxelShape.collide respects the individual treads, slabs and cutouts.
                     // Climbing retracts the tip horizontally. Only retain a previously hit face.
-                    double margin=prior>p.getY()+.1 ? .38 : .10;
+                    double margin=Math.min(.09,width*.38);
                     var release=pad.inflate(margin,0,margin);
                     double drop=-3.0;
                     var axis=net.minecraft.core.Direction.Axis.Y;

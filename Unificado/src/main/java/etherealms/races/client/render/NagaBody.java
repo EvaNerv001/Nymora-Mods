@@ -6,7 +6,7 @@ final class NagaBody {
     interface Contact { double top(double x,double z,double width,double previous); }
     Contact terrain;
     boolean supported;
-    private final double[] supportY;
+    private final double[] supportY,contactFloor,dropSpeed;
     final int n;
     final double[] x,y,z,oldX,oldY,oldZ,length,radius;
     private final double[] vx,vy,vz,ground,bearing;
@@ -41,6 +41,8 @@ final class NagaBody {
     NagaBody(int count) {
         n=count;
         supportY=new double[n+1];
+        contactFloor=new double[n+1];
+        dropSpeed=new double[n+1];
         waterline=new double[n+1]; immersion=new double[n+1];
         java.util.Arrays.fill(waterline,Double.NaN);
         x=new double[n+1]; y=new double[n+1]; z=new double[n+1];
@@ -101,7 +103,7 @@ final class NagaBody {
         phase+=.023+drive*.45+water*(.065+.085*drive)+.036*(1-drive)*(1-flying);
         if(first) forward=yaw;
         double oldForward=forward;
-        boolean cruising=!fly && !wet && !airborne;
+        boolean cruising=!fly && !wet && (!airborne || (solid && dy<=0 && deltaY>-.55));
         // Turn through a reversal instead of interpolating antiparallel vectors through zero.
         // Keep a world-space heading at rest. Body yaw may follow a camera turn.
         // O recuo é de costas. A direção de deslocamento não deve inverter a espinha.
@@ -137,7 +139,11 @@ final class NagaBody {
             double route=aim;
             if(cruising) {
                 // Os primeiros elos descem da cintura. Só a projeção horizontal consome trajeto.
-                route=trailYaw(arc);
+                // Suavizar as quinas das teclas sem cortar uma curva de raio constante.
+                double sample=Math.max(0,arc-speed*(.36+1.12*u));
+                route=trailYaw(sample);
+                double window=Math.min(sample,.28+.34*u);
+                if(window>.01) route+=.25*(wrap(trailYaw(sample-window)-route)+wrap(trailYaw(sample+window)-route));
                 if(bite>=0) {
                     // Abrir a curva a partir da cintura e recuperar o caminho aos poucos.
                     float local=bite-(float)(u*4);
@@ -177,15 +183,23 @@ final class NagaBody {
                 double top=terrain.top(px+(first?sx:x[j]),pz-(first?sz:z[j]),width,prior);
                 // Keep the measured contact separate from the smoothed descent.
                 supportY[j]=top;
-                double floorY=top-py;
-                if(continuous) {
-                    double prev=ground[j]-deltaY;
-                    // Ease onto an approaching lip while the extra footprint still clears it.
-                    if(speed<.04 && !airborne && Math.abs(deltaY)<.04)
-                        floorY=Math.min(floorY,prev+.11);
-                    floorY=Math.max(floorY,prev-.085);
+                // Apoio em coordenadas do mundo. A rampa entre elos não realimenta a
+                // queda de cada elo, nem se desloca junto com o quadril ao descer.
+                double prev=contactFloor[j];
+                if(!continuous || !Double.isFinite(prior)) {
+                    dropSpeed[j]=0;
+                    contactFloor[j]=top;
+                } else if(top<prev) {
+                    double gap=prev-top;
+                    dropSpeed[j]=Math.min(.24,dropSpeed[j]+.045+Math.min(speed,.32)*.16);
+                    contactFloor[j]=prev-Math.min(dropSpeed[j],Math.min(gap,.52*gap+.025));
+                    if(contactFloor[j]<=top+1e-5) dropSpeed[j]=0;
+                } else {
+                    dropSpeed[j]=0;
+                    contactFloor[j]=speed<.04 && !airborne && Math.abs(deltaY)<.04
+                        ? Math.min(top,prev+.11) : top;
                 }
-                ground[j]=floorY;
+                ground[j]=contactFloor[j]-py;
             } else if((i&1)==1 || i==n-1) {
                 double qx=first?sx:x[i+1];
                 double qz=first?sz:z[i+1];
@@ -214,8 +228,12 @@ final class NagaBody {
             }
             double fall=air*clamp(sink*2,-1,1)*u;
             double slope=clamp((belly-y[i])/(l*1.65),-.74,.74);
-            if(i<4) slope=Math.min(slope,-1+.19*i);
-            slope+=(fall*.84-.06-slope)*air*.88;
+            if(i<4) {
+                double lip=solid ? clamp(ground[Math.min(n,i+4)]/.54,0,1) : 0;
+                slope=Math.min(slope,-1+.19*i+lip*.91);
+            }
+            double hangingWeight=solid && dy<0 && supportY[j]>=py-.12 ? 0 : air;
+            slope+=(fall*.84-.06-slope)*hangingWeight*.88;
             double waterSlope=clamp(-dy/Math.max(.035,speed3),-.94,.94)*drive;
             double buoyancy=clamp((surface-.52*radius[i]*unit-y[i])*2.3,-.72,.72);
             // Contact belongs to the segment, including when the player's feet are still dry.
