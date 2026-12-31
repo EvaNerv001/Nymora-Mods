@@ -957,6 +957,17 @@ public final class SkillEffects {
             if (t.position().subtract(sp.position()).dot(dir) <= 0) return;
             double speed = Math.clamp((gapH(sp,t)-.36)*.51, 0, 1.48);
             biteImpulse(sp, dir.scale(speed));
+            // Duas esteiras divergentes saem dos flancos, sem desenhar um projétil.
+            for (int side : new int[]{-1,1}) {
+                Vec3 lateral = new Vec3(-dir.z,0,dir.x).scale(side);
+                Vec3 flank = sp.position().add(0,.31,0).add(lateral.scale(.29));
+                Vec3 jet = dir.scale(-.31).add(lateral.scale(.13));
+                for (int k=0;k<5;k++) {
+                    Vec3 at = flank.add(0,.065*k,0).add(dir.scale(.10*k));
+                    ((ServerLevel)level).sendParticles(ParticleTypes.CLOUD,at.x,at.y,at.z,0,
+                        jet.x,.018*k,jet.z,1);
+                }
+            }
             later(4, () -> {
                 if (!biteReady(sp, level) || sp.distanceToSqr(start)>36) return;
                 if (t.level()==level && valid(sp,t) && biteHeight(sp,t) && gapH(sp,t)<=.92
@@ -965,7 +976,11 @@ public final class SkillEffects {
                 }
                 if (sp.onGround()) {
                     biteImpulse(sp,dir.scale(-.74));
-                    burst(sp, ParticleTypes.POOF, sp.position().add(0,.09,0), 7, .24, .025);
+                    burst(sp, ParticleTypes.POOF, sp.position().add(0,.09,0), 5, .17, .024);
+                    later(8, () -> {
+                        if (biteReady(sp,level) && sp.onGround())
+                            burst(sp,ParticleTypes.POOF,sp.position().add(0,.07,0),8,.32,.035);
+                    });
                 }
             });
         });
