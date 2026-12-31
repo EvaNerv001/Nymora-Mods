@@ -29,6 +29,25 @@ final class NagaStrike {
         return .52f*wind(t)-.08f*snap(t)-.83f*hop(t)+.32f*land(t);
     }
 
+    // O pescoço antecipa a investida e amortece a parada depois da mordida.
+    static float nod(float t) {
+        return .26f*wind(t-.35f)-.53f*snap(t+.32f)+.19f*pulse(t,6.8f,8,8,9.6f)
+            +.31f*hop(t-.6f)-.22f*land(t-.55f)+.065f*pulse(t,18,20,20,24);
+    }
+
+    static float shoulder(float t,float side) {
+        float local=t-(side>0?.35f:.75f);
+        return -.64f*wind(local)+.88f*snap(local)-1.05f*hop(local)+.58f*land(local);
+    }
+
+    // Transmissão da força ao longo da barriga, sem escalar nenhum osso.
+    static double arch(float t,double u) {
+        float local=t-(float)(u*8);
+        double load=1.45*wind(local)-.64*snap(local);
+        double rebound=5.2*hop(local)+1.55*pulse(local,14,16,16,20);
+        return Math.max(0,load+rebound)*Math.exp(-4.8*u);
+    }
+
     static double wave(float t,double u) {
         // A extensão abre o S proximal, depois a ponta absorve a frenagem.
         float local=t-(float)(u*6);
@@ -37,7 +56,8 @@ final class NagaStrike {
         double settle=pulse(local,13,16,16,20);
         double opening=Math.sin(u*6.55+.19)*1.84*coil;
         double brake=Math.sin(u*5.55+.64)*1.56*sweep;
-        double flick=Math.sin(u*7.8-.65)*.73*settle;
+        // A ponta continua a onda sem chicotear o corpo inteiro após o pouso.
+        double flick=Math.sin(u*7.8-.65)*(.28+.42*u)*settle;
         return opening-brake+flick-.32*sweep*Math.sin(Math.PI*u);
     }
 }

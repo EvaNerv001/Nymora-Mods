@@ -157,8 +157,11 @@ public final class GroundMotion {
         m.head.x=m.body.x; m.head.y=m.body.y; m.head.z=m.body.z;
         m.head.zRot=sway*.42f;
         m.head.xRot+=lean*.47f*(1-s.swim);
-        m.head.xRot+=.29f*wind-.48f*strike+.37f*recoil-.21f*land;
-        m.head.zRot-=.1f*twist;
+        if(bite>=0) {
+            m.head.xRot+=NagaStrike.nod(bite);
+            m.head.yRot+=.18f*NagaStrike.turn(bite-.6f)-.13f*twist;
+            m.head.zRot-=.10f*NagaStrike.turn(bite-.45f);
+        }
         boolean relaxed=m.attackTime<=0 && !p.isUsingItem() && !p.swinging && !p.isSwimming()
             && !m.riding && !p.isAutoSpinAttack();
         for(int index=0;index<2;index++) {
@@ -173,12 +176,17 @@ public final class GroundMotion {
                 arm.xRot=.04f+.81f*lean+.026f*Mth.sin(s.stride-.7f)*side;
                 arm.yRot=sway*.5f;
                 arm.zRot=sway-.085f*side;
-                if (weight>0) {
+                if (bite>=0) {
                     // Os braços seguem o peito com atraso e abrem para amortecer a queda.
                     float delay=bite-(side>0 ? .65f : 1.15f);
                     float trail=NagaStrike.snap(delay), brace=NagaStrike.hop(delay);
-                    arm.xRot+=.58f*trail-(.65f+.52f*side)*wind
-                        -(.98f+.79f*side)*brace-(.62f-.33f*side)*land;
+                    float shoulder=NagaStrike.shoulder(bite,side);
+                    // Manter o encaixe no tronco e deslocar a articulação menos de um pixel.
+                    arm.y-=.48f*shoulder;
+                    arm.z+=.52f*shoulder;
+                    arm.xRot+=.53f*trail-(.64f+.47f*side)*NagaStrike.wind(delay)
+                        -(.91f+.69f*side)*brace-(.56f-.30f*side)*NagaStrike.land(delay)
+                        +.13f*NagaStrike.pulse(delay,17,19,19,22);
                     arm.yRot+=twist-.24f*side*brace;
                     arm.zRot-=side*(.32f*trail+.84f*brace+.34f*land);
                 }

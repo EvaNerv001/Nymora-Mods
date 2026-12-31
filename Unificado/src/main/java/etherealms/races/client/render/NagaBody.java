@@ -101,7 +101,7 @@ final class NagaBody {
         phase+=.023+drive*.45+water*(.065+.085*drive)+.036*(1-drive)*(1-flying);
         if(first) forward=yaw;
         double oldForward=forward;
-        boolean cruising=!fly && !wet && !airborne && bite<0;
+        boolean cruising=!fly && !wet && !airborne;
         // Turn through a reversal instead of interpolating antiparallel vectors through zero.
         // Keep a world-space heading at rest. Body yaw may follow a camera turn.
         // O recuo é de costas. A direção de deslocamento não deve inverter a espinha.
@@ -111,10 +111,11 @@ final class NagaBody {
             forward+=clamp(wrap(travel-forward),-limit,limit);
         }
         turnLoad+=(clamp(Math.abs(wrap(forward-oldForward))/.075,0,1)-turnLoad)*.26;
-        if(first || fly || wet || bite>=0) {
+        if(first || fly || wet) {
             java.util.Arrays.fill(pathYaw,forward);
             pathRemainder=0;
-        } else if(speed>.006) {
+        } else if(speed>.006 && !(bite>=8 && bite<16)) {
+            // O recuo comprime a espinha, sem gravar uma curva de 180 graus na trilha.
             pathRemainder+=Math.min(2,speed);
             while(pathRemainder>=SAMPLE) {
                 pathRemainder-=SAMPLE;
@@ -137,6 +138,12 @@ final class NagaBody {
             if(cruising) {
                 // Os primeiros elos descem da cintura. Só a projeção horizontal consome trajeto.
                 route=trailYaw(arc);
+                if(bite>=0) {
+                    // Abrir a curva a partir da cintura e recuperar o caminho aos poucos.
+                    float local=bite-(float)(u*4);
+                    double align=NagaStrike.pulse(local,0,4,11,21)*(1-.52*u);
+                    route+=wrap(aim-route)*align;
+                }
                 arc+=length[i]*unit*Math.min(1,i*.30);
             } else if(!first && i>3 && drive>.08 && flying<.5) {
                 // The previous centreline is a spatial history of the turn.
@@ -203,8 +210,7 @@ final class NagaBody {
             double belly=support+.008+.022*drive*(1+Math.cos(2*(phase-i*.39)));
             if(bite>=0) {
                 // O arco passa pela barriga depois do salto da cintura.
-                float delayed=bite-(float)(u*9);
-                belly+=unit*5.2*NagaStrike.hop(delayed)*Math.exp(-5*u);
+                belly+=unit*NagaStrike.arch(bite,u)*(1-immersion[j]);
             }
             double fall=air*clamp(sink*2,-1,1)*u;
             double slope=clamp((belly-y[i])/(l*1.65),-.74,.74);
