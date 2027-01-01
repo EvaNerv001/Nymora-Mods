@@ -1,5 +1,5 @@
 # PROMOÇÃO: transforma uma versão experimental já testada em oficial, sem recompilar.
-# Os mesmos arquivos (mesmos hashes) passam a valer para todos os jogadores. A main avança só por fast-forward.
+# Os mesmos arquivos (mesmos hashes) passam a valer para todos os jogadores. A main não muda.
 name: Nymora Promover
 run-name: "Promover ${{ inputs.tag }} para oficial"
 
@@ -51,13 +51,13 @@ jobs:
         env:
           NYMORA_SIGNING_KEY: ${{ secrets.NYMORA_SIGNING_KEY }}
         run: node .nymora/forge/release.cjs --promote --manifest exp/manifest.json --out official
-      - name: Avançar a main (só fast-forward)
+      # A main guarda só os arquivos do Forge (.github/workflows, .nymora); o código dos mods fica na dev.
+      # Por isso a promoção não mexe na main: só confere que a versão veio da dev.
+      - name: Conferir que a versão veio da dev
         run: |
           SHA=$(node -e "console.log(require('./official/manifest.json').source.sha)")
-          git fetch --no-tags origin dev main
+          git fetch --no-tags origin dev
           git merge-base --is-ancestor "$SHA" origin/dev || { echo "::error::Commit fora da dev"; exit 1; }
-          git merge-base --is-ancestor origin/main "$SHA" || { echo "::error::main tem commits que esta versão não tem"; exit 1; }
-          git push origin "$SHA:refs/heads/main"
       - name: Publicar no canal oficial
         env:
           GH_TOKEN: ${{ secrets.NYMORA_RELEASES_TOKEN }}
