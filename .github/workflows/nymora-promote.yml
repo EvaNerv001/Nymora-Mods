@@ -1,0 +1,71 @@
+# PROMOÇÃO: transforma uma versão experimental já testada em oficial, sem recompilar.
+# Os mesmos arquivos (mesmos hashes) passam a valer para todos os jogadores. A main avança só por fast-forward.
+name: Nymora Promover
+run-name: "Promover ${{ inputs.tag }} para oficial"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag experimental (ex. exp-12)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nymora-promote
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  RELEASES: ${{ vars.NYMORA_RELEASES_REPO }}
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Só administradores promovem
+        env:
+          ADMINS: ${{ vars.NYMORA_ADMINS }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          [[ "$TAG" =~ ^exp-[0-9]+$ ]] || { echo "::error::Tag inválida"; exit 1; }
+          echo ",$ADMINS," | grep -qi ",$ACTOR," || { echo "::error::$ACTOR não está em NYMORA_ADMINS"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dependências do FORGE
+        working-directory: .nymora
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Baixar a versão experimental
+        env:
+          GH_TOKEN: ${{ secrets.NYMORA_RELEASES_TOKEN }}
+        run: gh release download "$TAG" --pattern manifest.json --dir exp --repo "$RELEASES"
+      - name: Assinar como oficial
+        env:
+          NYMORA_SIGNING_KEY: ${{ secrets.NYMORA_SIGNING_KEY }}
+        run: node .nymora/forge/release.cjs --promote --manifest exp/manifest.json --out official
+      - name: Avançar a main (só fast-forward)
+        run: |
+          SHA=$(node -e "console.log(require('./official/manifest.json').source.sha)")
+          git fetch --no-tags origin dev main
+          git merge-base --is-ancestor "$SHA" origin/dev || { echo "::error::Commit fora da dev"; exit 1; }
+          git merge-base --is-ancestor origin/main "$SHA" || { echo "::error::main tem commits que esta versão não tem"; exit 1; }
+          git push origin "$SHA:refs/heads/main"
+      - name: Publicar no canal oficial
+        env:
+          GH_TOKEN: ${{ secrets.NYMORA_RELEASES_TOKEN }}
+        run: |
+          V=$(node -e "console.log(require('./official/manifest.json').version)")
+          node -e 'const m=require("./official/manifest.json");console.log("### Novidades\n"+(m.notes||["(sem lista)"]).map(n=>"- "+n).join("\n")+"\n\nPromovida de '"$TAG"'. Arquivos idênticos aos testados no canal experimental.")' > notes.md
+          gh release create "v$V" official/manifest.json --repo "$RELEASES" --latest \
+            --title "Nymora $V" --notes-file notes.md
+          cp official/manifest.json official.json
+          gh release upload channel official.json --clobber --repo "$RELEASES"
+          echo "### $TAG promovida para oficial (v$V)" >> "$GITHUB_STEP_SUMMARY"
