@@ -34,3 +34,5 @@
 **/backups/
 **/local.properties
 !**/gradle/wrapper/gradle-wrapper.jar
+.nymora/node_modules/
+.nymora-conflicts/

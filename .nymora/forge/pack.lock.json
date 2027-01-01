@@ -1,0 +1,349 @@
+{
+ "generated": "2026-12-31T00:18:48.179Z",
+ "files": [
+  {
+   "path": "config/iris.properties",
+   "size": 320,
+   "sha": "4ec2172726dcd3a61c0b19a05fa37db53cc37363315a1e56dbe12102b8de8555",
+   "origin": "pack"
+  },
+  {
+   "path": "config/nymora_runas/grimorio/01_lore.txt",
+   "size": 2068,
+   "sha": "d35cc08db3e5983d7b43cf3bf4494db8e89f565e1c50b57c15a6a6583082673d",
+   "origin": "pack"
+  },
+  {
+   "path": "config/nymora_runas/grimorio/06_catalisador.txt",
+   "size": 2067,
+   "sha": "0a65e144cf270d1a4cd1a6298da4b077ee15892b2a2de309c3fa21fc08a6f635",
+   "origin": "pack"
+  },
+  {
+   "path": "mods/DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar",
+   "size": 28289212,
+   "sha": "864e70def5b0d54d619b940b66bb2784e91d3f3fc253064fdc1b3fc5786cbfab",
+   "modId": "distanthorizons",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/9w34y8ai/DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar",
+   "project": "distanthorizons",
+   "license": "LGPL-3.0-only"
+  },
+  {
+   "path": "mods/Nymora-Connector-Fix-1.21.1.jar",
+   "size": 4259,
+   "sha": "c1d8184e91175722def77eb6edeed4c67f6b6b8e5ab7babc08af56ac80b52e0b",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/c1d8184e91175722def77eb6.jar"
+  },
+  {
+   "path": "mods/PlayerAnimationLibNeoforge-1.1.6+mc.1.21.1.jar",
+   "size": 1156673,
+   "sha": "e41ee06000fc95444a482018ec24b3f1e79eb111ca6b8ca119e61ceabf9136c5",
+   "modId": "player_animation_library",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/ha1mEyJS/versions/yjxtkvnD/PlayerAnimationLibNeoforge-1.1.6%2Bmc.1.21.1.jar",
+   "project": "player-animation-library",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/ShoulderSurfing-NeoForge-1.21.1-5.4.0.jar",
+   "size": 453520,
+   "sha": "1bc7aef22372c28ce1743a3a6e8f1312393ccf765cc32a4d9859a64a990f6be3",
+   "modId": "shouldersurfing",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/kepjj2sy/versions/3WHToFgZ/ShoulderSurfing-NeoForge-1.21.1-5.4.0.jar",
+   "project": "shoulder-surfing-reloaded",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/SubtleEffects-neoforge-1.21.1-1.15.3(1).jar",
+   "size": 3477966,
+   "sha": "514959b570a7bf60a48a7fff6ca5dfe45c682a9bbe2b5ff4f4e5ca4154a4f0d5",
+   "modId": "subtle_effects",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/4q8UOK1d/versions/1Cj3QYAu/SubtleEffects-neoforge-1.21.1-1.15.3.jar",
+   "project": "subtle-effects",
+   "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+   "path": "mods/architectury-13.0.12-neoforge.jar",
+   "size": 584731,
+   "sha": "aa558d884c9d35399bf5471e042d6be30c32e4a1cf0a5d06a4480ad49dba3ac0",
+   "modId": "architectury",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar",
+   "project": "architectury-api",
+   "license": "LGPL-3.0-only"
+  },
+  {
+   "path": "mods/bbs-2.5-1.21.1.jar",
+   "size": 11082162,
+   "sha": "5928aa1f80a58b23ed99f26db4c2efd2ed0d325ca63a1edb950e9f12c5ed8c2a",
+   "modId": "bbs",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/HNsMvuaQ/versions/nZFxJydO/bbs-2.5-1.21.1.jar",
+   "project": "bbs-mod",
+   "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+   "path": "mods/connector-2.0.0-beta.17+1.21.1-full.jar",
+   "size": 4573244,
+   "sha": "ca70b57df3a7a4e8d211fea7ff3ae77e768482af374f26bf953ff5fd755564f0",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/u58R1TMW/versions/IITF0PRC/connector-2.0.0-beta.17%2B1.21.1-full.jar",
+   "project": "connector",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/e4mc-neoforge-6.2.3.jar",
+   "size": 666469,
+   "sha": "6000692f216faa67f8a6be26fad6dffd54f1c229ee290f355cd42792c4cdbd57",
+   "modId": "e4mc",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/qANg5Jrr/versions/HXD8kS5O/e4mc-neoforge-6.2.3.jar",
+   "project": "e4mc",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/entityculling-neoforge-1.12.3-mc1.21.1.jar",
+   "size": 1526850,
+   "sha": "a56939ac00f863e561c6e366561ccab75c30456ec35d15ecf754e5a6fa9571c4",
+   "modId": "entityculling",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/pp9lpd91/entityculling-neoforge-1.12.3-mc1.21.1.jar",
+   "project": "entityculling",
+   "license": "LicenseRef-tr7zw-Protective-License"
+  },
+  {
+   "path": "mods/etherealms_races-0.1.0.jar",
+   "size": 19814979,
+   "sha": "1c0f59704dc03476118a191c84b95bf1ae1efa0cc5fc01f9ef3a115d53b096c4",
+   "modId": "etherealms_races",
+   "origin": "build",
+   "project": "Unificado"
+  },
+  {
+   "path": "mods/forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar",
+   "size": 5612888,
+   "sha": "bcbb5d8479032690d53debfcf61c0477080ff6d1d4dae9a9a85122b47377646a",
+   "modId": "fabric_api",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/Aqlf1Shp/versions/C4eskNuR/forgified-fabric-api-0.116.15%2B2.3.6%2B1.21.1.jar",
+   "project": "forgified-fabric-api",
+   "license": "Apache-2.0"
+  },
+  {
+   "path": "mods/fzzy_config-0.7.7+fix1+1.21+neoforge.jar",
+   "size": 2392720,
+   "sha": "414782aba00502349da192c1affcd4cbaf653119ec26605453f1b0690b3f8cc5",
+   "modId": "fzzy_config",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/hYykXjDp/versions/jRuOkBAG/fzzy_config-0.7.7%2Bfix1%2B1.21%2Bneoforge.jar",
+   "project": "fzzy-config",
+   "license": "LicenseRef-TDL-M"
+  },
+  {
+   "path": "mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+   "size": 2540723,
+   "sha": "60d5f8bf52f25e9986440f4a4270a6bd986d9cff994510e1108ac1547063b314",
+   "modId": "iris",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar",
+   "project": "iris",
+   "license": "LGPL-3.0-only"
+  },
+  {
+   "path": "mods/jei-1.21.1-neoforge-19.76.1.484.jar",
+   "size": 7104181,
+   "sha": "792672a26e6f301916d2e234ca90311a3d9bc4ca2681fb2e4b967b07a97f0554",
+   "modId": "jei",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar",
+   "project": "jei",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/kotlinforforge-5.13.0-all.jar",
+   "size": 7364729,
+   "sha": "1aa52c3e992d8ee4d1b9e9bdb0c62bf7ad03845195136d63f312ade6f30809de",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/9ZlVvei8/kotlinforforge-5.13.0-all.jar",
+   "project": "kotlin-for-forge",
+   "license": "LGPL-2.1-only"
+  },
+  {
+   "path": "mods/lanserverproperties-1.13.2-neoforge.jar",
+   "size": 44799,
+   "sha": "7a0a065c7412116d8202d48ed05a475e6ac096cff798c99948f17b7140afdb10",
+   "modId": "lanserverproperties",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/7a0a065c7412116d8202d48e.jar"
+  },
+  {
+   "path": "mods/ldlib2-neoforge-1.21.1-2.2.52-all.jar",
+   "size": 8552421,
+   "sha": "44443a6c711ecd0ee027f6ab500dd06823a66c9e297908b2fcd58617bbb2017f",
+   "modId": "ldlib2",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/B1CBVXHX/versions/KAvbtdoP/ldlib2-neoforge-1.21.1-2.2.52-all.jar",
+   "project": "ldlib",
+   "license": "LGPL-3.0-only"
+  },
+  {
+   "path": "mods/mezz_config-1.21.1-neoforge-0.7.3-standalone.jar",
+   "size": 347845,
+   "sha": "8bf3d278444d1ebaec4891a88c05fac96c3b87dad15b118feaa62a45b924ca21",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/20M07wi0/mezz_config-1.21.1-neoforge-0.7.3-standalone.jar",
+   "project": "mezzconfig",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/mru-1.0.41+1.21.1-neoforge.jar",
+   "size": 151764,
+   "sha": "245ebec0b410fb1a7456bb0cd970ea015fb7c243a0f45a4d79d655dc01bb6d89",
+   "modId": "mru",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/SNVQ2c0g/versions/Kpai1paZ/mru-1.0.41%2B1.21.1-neoforge.jar",
+   "project": "mru",
+   "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+   "path": "mods/notenoughanimations-neoforge-1.12.8-mc1.21.1.jar",
+   "size": 1870785,
+   "sha": "6fc7541451bb539d89eccc0cc33422182ab7955863af743230744293be73b738",
+   "modId": "notenoughanimations",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/MPCX6s5C/versions/wu7rqD9A/notenoughanimations-neoforge-1.12.8-mc1.21.1.jar",
+   "project": "not-enough-animations",
+   "license": "LicenseRef-tr7zw-Protective-License"
+  },
+  {
+   "path": "mods/nymora-events-1.6.0.jar",
+   "size": 1053800,
+   "sha": "72d4a8a51e904f959aba600e00bbbfecb922811b2fcbe837e4611d1e70bb88d8",
+   "modId": "nymora_events",
+   "origin": "build",
+   "project": "Eventos"
+  },
+  {
+   "path": "mods/nymora-runas-0.6.0.jar",
+   "size": 1491663,
+   "sha": "e5f602779c8a6577f04a11e344e1ebc1f48b80a18ef75e161a9863d91ce32358",
+   "modId": "nymora_runas",
+   "origin": "build",
+   "project": "Runas"
+  },
+  {
+   "path": "mods/nymora_economy-0.1.0.jar",
+   "size": 327401,
+   "sha": "edae0a75c7b81d7d9e28eb0bd570219f6dccb45cf9953f9ab0bf53b1e75bdd8a",
+   "modId": "nymora_economy",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/edae0a75c7b81d7d9e28eb0b.jar"
+  },
+  {
+   "path": "mods/particlerain-4.0.5-1.21.1-neoforge.jar",
+   "size": 626924,
+   "sha": "ca265f049e0ee3624c00afb7a2f7d673c2e2723c87f7751e0209512948e90b2a",
+   "modId": "particlerain",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/nrikgvxm/versions/fUkofi3G/particlerain-4.0.5%2B1.21.1-neoforge.jar",
+   "project": "particle-rain",
+   "license": "MIT"
+  },
+  {
+   "path": "mods/photon-neoforge-1.21.1-2.2.14-all.jar",
+   "size": 8941625,
+   "sha": "e085ba35d8a3409e5286061faf63f3eb8046d014ce5adc7c5d3dbcd86816bf42",
+   "modId": "photon",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/gzevkJbM/versions/4gBP3JjV/photon-neoforge-1.21.1-2.2.14-all.jar",
+   "project": "photon-editor",
+   "license": "LicenseRef-Custom-License"
+  },
+  {
+   "path": "mods/playeranimationlibrarymorerotation-neoforge-1.21.1-1.3.0.jar",
+   "size": 499888,
+   "sha": "3b11e8528f0ed5e573261ce74aad72a1b877f8388de7d4913eeec580bfdc2182",
+   "modId": "playeranimationlibrarymorerotation",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/wPBs7ljG/versions/dsGRtI9L/playeranimationlibrarymorerotation-neoforge-1.21.1-1.3.0.jar",
+   "project": "playeranimationlibrarymorerotation",
+   "license": "LGPL-3.0-or-later"
+  },
+  {
+   "path": "mods/sodium-neoforge-0.8.13+mc1.21.1.jar",
+   "size": 1292934,
+   "sha": "575d187b15328d7bddd8a9b1bee64333c22c14735f5780ec49eac0cd5503c08d",
+   "modId": "sodium",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/uMOpc5uV/sodium-neoforge-0.8.13%2Bmc1.21.1.jar",
+   "project": "sodium",
+   "license": "LicenseRef-Polyform-Shield-1.0.0"
+  },
+  {
+   "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+   "size": 1118651,
+   "sha": "b5c30321b46cfaa521645a04aff89d2804d8167a25bb23ad4b1ae8da73093a2f",
+   "modId": "yet_another_config_lib_v3",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/7TVdVtxF/yet_another_config_lib_v3-3.8.2%2B1.21.1-neoforge.jar",
+   "project": "yacl",
+   "license": "LGPL-3.0-or-later"
+  },
+  {
+   "path": "resourcepacks/Nymora_Atmosphere_4.9.2_Moon_Size.zip",
+   "size": 195936,
+   "sha": "59782b1932d91138a622b43402e4a7db96b75f32419795a29d23565d5244a0a4",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/59782b1932d91138a622b434.zip"
+  },
+  {
+   "path": "resourcepacks/YFs - 3D torch&lanterns 1.21+.zip",
+   "size": 5043,
+   "sha": "6c478e955b753d88f8ba887e86cd630491fc2a3355e68dc301ba1d460de85798",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/bribeHjy/versions/5wJ5iVuP/YFs%20-%203D%20torch%26lanterns%201.21%2B.zip",
+   "project": "3d-hand-torch-and-lanterns",
+   "license": "LicenseRef-All-Rights-Reserved"
+  },
+  {
+   "path": "shaderpacks/ComplementaryUnbound_r5.10.zip",
+   "size": 567391,
+   "sha": "f19bf3268669576485124b7a717980f46b6200cde146fa181e794a2df0f9c2da",
+   "origin": "modrinth",
+   "url": "https://cdn.modrinth.com/data/R6NEzAwj/versions/QJiYQisE/ComplementaryUnbound_r5.10.zip",
+   "project": "complementary-unbound",
+   "license": "LicenseRef-Custom"
+  },
+  {
+   "path": "shaderpacks/ComplementaryUnbound_r5.10.zip.txt",
+   "size": 123,
+   "sha": "df9b0d4bd2026dc56f6c7deecce6f27923470b5b10ce530732b96f61c4b35b57",
+   "origin": "pack"
+  },
+  {
+   "path": "shaderpacks/Nymora_A10.6_Half_Resolution_Volumetrics.zip",
+   "size": 553513,
+   "sha": "ad0b8695e6776fe392869d527c2aa42663867262e44f5deed46553357244eda7",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/ad0b8695e6776fe392869d52.zip"
+  },
+  {
+   "path": "shaderpacks/Nymora_A10.7_Reflection_Filter_Optimization.zip",
+   "size": 549853,
+   "sha": "8b8f24601eb99ffaf803ac200718783c0d81c3428b0bb52ca7f7740848f48c86",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/8b8f24601eb99ffaf803ac20.zip"
+  },
+  {
+   "path": "shaderpacks/Nymora_A10.8_Eclipse_Transition_Fix.zip",
+   "size": 549904,
+   "sha": "31d363fd5541b39267af223081240a113e9621003378e072c22cb964c108e575",
+   "origin": "pinned",
+   "url": "https://github.com/EvaNerv001/Nymora-Releases/releases/download/pinned/31d363fd5541b39267af2230.zip"
+  }
+ ]
+}

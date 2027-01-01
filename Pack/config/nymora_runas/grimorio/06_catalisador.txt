@@ -1,0 +1,52 @@
+# VIII | Colar da Permanência
+@colar
+
+O Colar da Permanência conserva a memória da forma de seu portador.
+
+A matéria não desaparece durante a travessia. Ela é desfeita em incontáveis fragmentos, conduzidos através da barreira e reunidos do outro lado.
+
+Cada símbolo acolhido pela pedra preserva uma parte da ordem necessária à reconstrução.
+
+@titulo A pedra violeta
+Quando o círculo desperta, suas inscrições abandonam a superfície e procuram o cristal que repousa junto ao peito do viajante.
+
+! Carregar o artefato entre os pertences não será suficiente. É necessário vesti-lo.
+
+@titulo Sem o cristal
+Mesmo na ausência do cristal, as inscrições obedecerão ao chamado do círculo.
+
+Erguer-se-ão da terra e procurarão, junto ao peito do viajante, aquilo que deveria acolhê-las.
+
+# IX | A Travessia
+@passagem
+
+@titulo A fórmula
+Seis fundamentos podem participar de uma passagem. Nem toda reunião deles produz caminho. A corrente precisa cumprir cada função no momento em que essa função ainda faz sentido.
+
+Permaneça três segundos sobre o círculo concluído e escolha uma das memórias gravadas.
+
+@titulo A segunda tentativa
+Não encontrando seu destino, as letras vagarão por breves instantes antes de se desfazerem. A passagem ainda poderá ser aberta. Contudo, nada mais assegurará que aquilo que atravessou será devolvido na mesma forma.
+
+# X | Dissonância Corporal
+@titulo A forma perdida
+Toda a matéria chegou. O erro ocorreu quando a barreira tentou reuni-la.
+
+Um braço ainda obedece à vontade de quem o move, mas pode ocupar o lugar de uma perna.
+
+@titulo Observação de campo
+Veja como as marcas deixam seus lugares. Nenhum fragmento se perdeu. Foi a ordem que mudou.
+
+@dissonante
+
+# XI | Colapso da Matéria
+@risco
+
+! De cada cem viajantes que ousaram atravessar sem a proteção do Colar da Permanência, {{mortes_em_cem}}.
+
+{{dissonancia}}
+
+@titulo À margem do manuscrito
+A barreira poderá devolver tudo aquilo que recebeu, mas não necessariamente na mesma ordem.
+
+! E, por vezes, poderá não devolver tudo.
