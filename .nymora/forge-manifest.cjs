@@ -48,6 +48,7 @@ function check(m){
  if(!m.source||!/^[\w.-]+\/[\w.-]+$/.test(m.source.repo||'')||!/^[0-9a-f]{40}$/.test(m.source.sha||''))fail('origem')
  if(typeof m.created!=='string'||Number.isNaN(Date.parse(m.created)))fail('data')
  validate(m.files)
+ if(m.notes!==undefined&&(!Array.isArray(m.notes)||m.notes.length>20||m.notes.some(n=>typeof n!=='string'||!n||n.length>160||/[\x00-\x1f\x7f]/.test(n))))fail('novidades')
  const ids=new Set()
  for(const f of m.files){
   let u

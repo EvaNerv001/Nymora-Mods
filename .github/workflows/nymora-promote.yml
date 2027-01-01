@@ -63,8 +63,9 @@ jobs:
           GH_TOKEN: ${{ secrets.NYMORA_RELEASES_TOKEN }}
         run: |
           V=$(node -e "console.log(require('./official/manifest.json').version)")
+          node -e 'const m=require("./official/manifest.json");console.log("### Novidades\n"+(m.notes||["(sem lista)"]).map(n=>"- "+n).join("\n")+"\n\nPromovida de '"$TAG"'. Arquivos idênticos aos testados no canal experimental.")' > notes.md
           gh release create "v$V" official/manifest.json --repo "$RELEASES" --latest \
-            --title "Nymora $V" --notes "Promovida de $TAG. Arquivos idênticos aos testados no canal experimental."
+            --title "Nymora $V" --notes-file notes.md
           cp official/manifest.json official.json
           gh release upload channel official.json --clobber --repo "$RELEASES"
           echo "### $TAG promovida para oficial (v$V)" >> "$GITHUB_STEP_SUMMARY"

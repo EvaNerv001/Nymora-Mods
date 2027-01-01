@@ -50,6 +50,7 @@ async function download(url,expect,offline){
 async function main(){
  const lock=JSON.parse(fs.readFileSync(need('lock'),'utf8'))
  const built=need('built'),pack=arg('pack'),channel=need('channel'),sha=need('sha'),repo=need('repo'),releases=need('releases'),tag=need('tag'),out=need('out'),offline=arg('offline')
+ const notes=arg('notes')?JSON.parse(fs.readFileSync(arg('notes'),'utf8')):undefined
  if(!/^[\w.-]+$/.test(tag))throw Error('Tag inválida')
  const key=process.env.NYMORA_SIGNING_KEY
  if(!key)throw Error('Falta NYMORA_SIGNING_KEY')
@@ -83,7 +84,7 @@ async function main(){
  }
  const now=new Date()
  const manifest=M.sign({format:M.FORMAT,product:M.PRODUCT,channel,revision:Math.floor(now.getTime()/1000),
-  version:now.toISOString().slice(0,10).replaceAll('-','.')+'-'+sha.slice(0,8),source:{repo,sha},created:now.toISOString(),tag,files},priv)
+  version:now.toISOString().slice(0,10).replaceAll('-','.')+'-'+sha.slice(0,8),source:{repo,sha},created:now.toISOString(),tag,files,notes},priv)
  M.verify(manifest,crypto.createPublicKey(priv),{channel})
  fs.writeFileSync(p.join(out,'manifest.json'),JSON.stringify(manifest,null,1)+'\n')
  console.log(log.join('\n'))
