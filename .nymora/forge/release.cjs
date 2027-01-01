@@ -47,14 +47,22 @@ async function download(url,expect,offline){
  }
 }
 
+// Lê a chave privada do secret mesmo se foi colada sem quebras de linha, sem as linhas BEGIN/END ou com espaços a mais.
+function privateKey(raw){
+ const s=String(raw||'').trim()
+ if(!s)throw Error('Falta NYMORA_SIGNING_KEY')
+ try{return crypto.createPrivateKey(s)}catch{}
+ const b64=s.replace(/-----(BEGIN|END)[A-Z ]*-----/g,'').replace(/[^A-Za-z0-9+/=]/g,'')
+ try{return crypto.createPrivateKey({key:Buffer.from(b64,'base64'),format:'der',type:'pkcs8'})}
+ catch{throw Error('NYMORA_SIGNING_KEY inválida: cole o conteúdo inteiro de nymora-signing-key.pem')}
+}
+
 async function main(){
  const lock=JSON.parse(fs.readFileSync(need('lock'),'utf8'))
  const built=need('built'),pack=arg('pack'),channel=need('channel'),sha=need('sha'),repo=need('repo'),releases=need('releases'),tag=need('tag'),out=need('out'),offline=arg('offline')
  const notes=arg('notes')?JSON.parse(fs.readFileSync(arg('notes'),'utf8')):undefined
  if(!/^[\w.-]+$/.test(tag))throw Error('Tag inválida')
- const key=process.env.NYMORA_SIGNING_KEY
- if(!key)throw Error('Falta NYMORA_SIGNING_KEY')
- const priv=crypto.createPrivateKey(key)
+ const priv=privateKey(process.env.NYMORA_SIGNING_KEY)
  const assets=p.join(out,'assets');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(assets,{recursive:true})
  const base=`https://github.com/${releases}/releases/download/${tag}/`
  const files=[],log=[]
@@ -94,7 +102,7 @@ async function main(){
 // Promoção: assina o manifesto experimental como oficial, sem recompilar nem trocar arquivos.
 async function promote(){
  const src=JSON.parse(fs.readFileSync(need('manifest'),'utf8')),out=need('out')
- const priv=crypto.createPrivateKey(process.env.NYMORA_SIGNING_KEY||'')
+ const priv=privateKey(process.env.NYMORA_SIGNING_KEY)
  const official=M.promote(src,crypto.createPublicKey(priv),priv,{revision:Math.floor(Date.now()/1000)})
  fs.mkdirSync(out,{recursive:true})
  fs.writeFileSync(p.join(out,'manifest.json'),JSON.stringify(official,null,1)+'\n')
@@ -102,4 +110,4 @@ async function promote(){
 }
 
 if(require.main===module)(process.argv.includes('--promote')?promote():main()).catch(e=>{console.error('FORGE: '+e.message);process.exit(1)})
-module.exports={checkBuiltJar,assetName}
+module.exports={checkBuiltJar,assetName,privateKey}
