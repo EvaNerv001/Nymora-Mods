@@ -1064,7 +1064,6 @@ public final class BbModel {
                 if ((a.robotHelmet || a.robotChest || a.robotLegs || a.robotBoots) && a.covered(n.name,k.name)) continue;
                 node(ps, vc, k, light, overlay, d, a, t, ownBody);
             }
-            for (Node k : n.kids) node(ps, vc, k, light, overlay, d, a, t, ownBody);
         } finally { ps.popPose(); if (enter) inArm--; }
     }
 
